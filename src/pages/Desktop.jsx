@@ -258,5 +258,5 @@ export default function Desktop() {
         currentTime={time}
       />
     </div>
-  );
+  </>);
 }
