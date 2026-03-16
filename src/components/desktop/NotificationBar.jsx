@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageApi, AssignmentApi } from '@/api/supabaseApi';
-import { Bell, X, MessageSquare, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bell, X, MessageSquare, FileText, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDistanceToNow, isAfter, isBefore, addDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -98,8 +98,8 @@ export default function NotificationBar() {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: -48, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="absolute top-0 left-0 right-0 z-[10000] flex items-center gap-2 px-3 h-10"
-        style={{ background: 'rgba(15,15,30,0.92)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+        className="absolute top-0 left-0 right-0 z-[10000] flex items-center gap-2 px-3 h-10 border-b border-white/10"
+        style={{ background: 'rgb(15 23 42 / 0.95)', backdropFilter: 'blur(12px)' }}
       >
         <div className="flex items-center gap-1.5 flex-shrink-0">
           <Bell className="w-4 h-4 text-yellow-400" />
