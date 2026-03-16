@@ -67,6 +67,9 @@ import TeacherCalendar from './pages/TeacherCalendar';
 import TeacherPortal from './pages/TeacherPortal';
 import Teachers from './pages/Teachers';
 import UserManagement from './pages/UserManagement';
+import AcademicRecord from './pages/AcademicRecord';
+import StudentHomework from './pages/StudentHomework';
+import TeacherHomework from './pages/TeacherHomework';
 import Desktop from './pages/Desktop';
 import __Layout from './Layout.jsx';
 
@@ -92,6 +95,9 @@ export const PAGES = {
     "TeacherPortal": TeacherPortal,
     "Teachers": Teachers,
     "UserManagement": UserManagement,
+    "AcademicRecord": AcademicRecord,
+    "StudentHomework": StudentHomework,
+    "TeacherHomework": TeacherHomework,
     "Desktop": Desktop,
 }
 

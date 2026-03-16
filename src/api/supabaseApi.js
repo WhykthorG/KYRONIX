@@ -150,6 +150,10 @@ export const TeacherCalendarApi = createEntityApi('teacher_calendar_events');
  * codebase as:  base44.entities.Student.list() / .create() / etc.
  *              base44.auth.me()
  */
+export const HomeworkApi           = createEntityApi('homework');
+export const HomeworkCompletionApi = createEntityApi('homework_completions');
+export const DirectMessageApi      = createEntityApi('direct_messages');
+
 export const base44 = {
   entities: {
     Student:             StudentApi,
@@ -173,6 +177,9 @@ export const base44 = {
     Payment:             PaymentApi,
     UserProfile:         UserProfileApi,
     TeacherCalendarEvent: TeacherCalendarApi,
+    Homework:            HomeworkApi,
+    HomeworkCompletion:  HomeworkCompletionApi,
+    DirectMessage:       DirectMessageApi,
   },
   auth: {
     async me() {

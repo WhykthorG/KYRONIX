@@ -472,7 +472,7 @@ CREATE TABLE IF NOT EXISTS lesson_plans (
   resources        TEXT,
   evaluation       TEXT,
   homework         TEXT,
-  "references"     TEXT,
+  references       TEXT,
   competencies     TEXT,
   attachment_urls  JSONB DEFAULT '[]',
   status           TEXT DEFAULT 'rascunho' CHECK (status IN ('rascunho','publicado','arquivado')),
@@ -907,3 +907,74 @@ CREATE POLICY "teacher grade submissions" ON submissions
 -- INSERT INTO user_profiles (user_email, full_name, profile_type, status)
 -- VALUES ('admin@escola.com', 'Administrador', 'administrador', 'ativo')
 -- ON CONFLICT (user_email) DO NOTHING;
+
+-- ============================================================
+-- HOMEWORK
+-- ============================================================
+CREATE TABLE IF NOT EXISTS homework (
+  id                 UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  title              TEXT NOT NULL,
+  description        TEXT,
+  subject_id         UUID REFERENCES subjects(id) ON DELETE SET NULL,
+  class_id           UUID REFERENCES classes(id) ON DELETE CASCADE,
+  teacher_id         TEXT,
+  teacher_name       TEXT,
+  due_date           DATE NOT NULL,
+  estimated_minutes  INTEGER,
+  attachment_urls    JSONB DEFAULT '[]',
+  status             TEXT NOT NULL DEFAULT 'ativa' CHECK (status IN ('ativa','encerrada','cancelada')),
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_homework_class ON homework(class_id);
+CREATE INDEX idx_homework_due   ON homework(due_date);
+CREATE TRIGGER trg_homework_updated_at BEFORE UPDATE ON homework FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+ALTER TABLE homework ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "all auth read homework" ON homework FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "teacher write homework" ON homework FOR ALL USING (auth_profile_type() IN ('professor','coordenador','administrador'));
+
+-- ============================================================
+-- HOMEWORK COMPLETIONS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS homework_completions (
+  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  homework_id    UUID NOT NULL REFERENCES homework(id) ON DELETE CASCADE,
+  student_id     UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  student_email  TEXT,
+  status         TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','concluido')),
+  completed_at   TIMESTAMPTZ,
+  notes          TEXT,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_hw_completions_hw      ON homework_completions(homework_id);
+CREATE INDEX idx_hw_completions_student ON homework_completions(student_id);
+CREATE TRIGGER trg_hw_completions_updated_at BEFORE UPDATE ON homework_completions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+ALTER TABLE homework_completions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "student manage own completions" ON homework_completions FOR ALL USING (
+  student_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
+);
+CREATE POLICY "teacher read completions" ON homework_completions FOR SELECT USING (auth_profile_type() IN ('professor','coordenador','administrador'));
+
+-- ============================================================
+-- DIRECT MESSAGES (Chat)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS direct_messages (
+  id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  conversation_id  TEXT NOT NULL,
+  sender_email     TEXT NOT NULL,
+  sender_name      TEXT,
+  recipient_email  TEXT NOT NULL,
+  recipient_name   TEXT,
+  content          TEXT NOT NULL,
+  read             BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_dm_conversation ON direct_messages(conversation_id);
+CREATE INDEX idx_dm_recipient    ON direct_messages(recipient_email);
+CREATE TRIGGER trg_dm_updated_at BEFORE UPDATE ON direct_messages FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+ALTER TABLE direct_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "users manage own messages" ON direct_messages FOR ALL USING (
+  sender_email = auth.jwt() ->> 'email' OR recipient_email = auth.jwt() ->> 'email'
+);

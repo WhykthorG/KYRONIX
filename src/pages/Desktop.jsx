@@ -6,6 +6,8 @@ import {
   Library, BarChart3, Settings, Target, Shield, BookMarked
 } from 'lucide-react';
 import Window from '@/components/desktop/Window';
+import NotificationBar from '@/components/desktop/NotificationBar';
+import ChatHub from '@/components/chat/ChatHub';
 import Taskbar from '@/components/desktop/Taskbar';
 import StartMenu from '@/components/desktop/StartMenu';
 import DesktopIcon from '@/components/desktop/DesktopIcon';
@@ -33,6 +35,9 @@ const ALL_APPS = [
   { id: 'registration',    title: 'Cadastro',         icon: GraduationCap,   iconColor: '#6ee7b7', bgColor: '#064e3b', page: 'Registration',     roles: ['coordenador', 'secretario', 'administrador'] },
   { id: 'users',           title: 'Usuários',         icon: Shield,          iconColor: '#fbbf24', bgColor: '#451a03', page: 'UserManagement',   roles: ['coordenador', 'secretario', 'administrador'] },
   { id: 'settings',        title: 'Configurações',    icon: Settings,        iconColor: '#94a3b8', bgColor: '#1e293b', page: 'SettingsPage',     roles: ['coordenador', 'secretario', 'administrador'] },
+  { id: 'academic',        title: 'Reg. Acadêmico',   icon: ClipboardList,   iconColor: '#a78bfa', bgColor: '#2e1065', page: 'AcademicRecord',   roles: ['professor', 'coordenador', 'administrador'] },
+  { id: 'teacherhomework', title: 'Tarefas (Prof)',    icon: FileText,        iconColor: '#34d399', bgColor: '#022c22', page: 'TeacherHomework',  roles: ['professor', 'coordenador', 'administrador'] },
+  { id: 'studenthomework', title: 'Tarefas de Casa',   icon: BookOpen,        iconColor: '#60a5fa', bgColor: '#1e3a5f', page: 'StudentHomework',  roles: ['aluno'] },
 ];
 
 const getApp = (id) => ALL_APPS.find(a => a.id === id);
@@ -180,6 +185,9 @@ export default function Desktop() {
   });
 
   return (
+    <>
+    <NotificationBar />
+    <ChatHub />
     <div
       className="fixed inset-0 overflow-hidden select-none"
       style={{

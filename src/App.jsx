@@ -6,7 +6,10 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import Login from '@/pages/Login';
+import ChangePasswordModal from '@/components/common/ChangePasswordModal';
 import { Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { UserProfileApi } from '@/api/supabaseApi';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -16,9 +19,42 @@ const LayoutWrapper = ({ children, currentPageName }) =>
   Layout ? <Layout currentPageName={currentPageName}>{children}</Layout> : <>{children}</>;
 
 const AppShell = () => {
-  const { isAuthenticated, isLoadingAuth } = useAuth();
+  const { isAuthenticated, isLoadingAuth, userEmail } = useAuth();
+  const [firstAccess, setFirstAccess] = useState(false);
+  const [profileId, setProfileId]     = useState(null);
+  const [checkedFirst, setCheckedFirst] = useState(false);
 
-  // Aguardando verificação da sessão
+  // Check first access flag after login
+  useEffect(() => {
+    if (!isAuthenticated || !userEmail || checkedFirst) return;
+
+    const checkFirstAccess = async () => {
+      try {
+        const profiles = await UserProfileApi.filter({ user_email: userEmail });
+        const profile = profiles[0];
+        if (profile?.notes?.includes('[primeiro_acesso]')) {
+          setProfileId(profile.id);
+          setFirstAccess(true);
+        }
+      } catch {
+        // silently ignore
+      } finally {
+        setCheckedFirst(true);
+      }
+    };
+
+    checkFirstAccess();
+  }, [isAuthenticated, userEmail, checkedFirst]);
+
+  // Reset on logout
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setFirstAccess(false);
+      setCheckedFirst(false);
+      setProfileId(null);
+    }
+  }, [isAuthenticated]);
+
   if (isLoadingAuth) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-slate-900">
@@ -27,7 +63,6 @@ const AppShell = () => {
     );
   }
 
-  // Não autenticado → mostra tela de login
   if (!isAuthenticated) {
     return (
       <>
@@ -37,33 +72,42 @@ const AppShell = () => {
     );
   }
 
-  // Autenticado → app completo com rotas
   return (
-    <Router>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <LayoutWrapper currentPageName={mainPageKey}>
-              <MainPage />
-            </LayoutWrapper>
-          }
-        />
-        {Object.entries(Pages).map(([path, Page]) => (
+    <>
+      {/* First access modal */}
+      <ChangePasswordModal
+        open={firstAccess}
+        onClose={() => setFirstAccess(false)}
+        userEmail={userEmail}
+        profileId={profileId}
+      />
+
+      <Router>
+        <Routes>
           <Route
-            key={path}
-            path={`/${path}`}
+            path="/"
             element={
-              <LayoutWrapper currentPageName={path}>
-                <Page />
+              <LayoutWrapper currentPageName={mainPageKey}>
+                <MainPage />
               </LayoutWrapper>
             }
           />
-        ))}
-        <Route path="*" element={<PageNotFound />} />
-      </Routes>
-      <Toaster />
-    </Router>
+          {Object.entries(Pages).map(([path, Page]) => (
+            <Route
+              key={path}
+              path={`/${path}`}
+              element={
+                <LayoutWrapper currentPageName={path}>
+                  <Page />
+                </LayoutWrapper>
+              }
+            />
+          ))}
+          <Route path="*" element={<PageNotFound />} />
+        </Routes>
+        <Toaster />
+      </Router>
+    </>
   );
 };
 
