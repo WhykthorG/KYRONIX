@@ -46,7 +46,7 @@ export default function Diary() {
     try {
       const [entriesData, plansData, classesData, subjectsData] = await Promise.all([
         DiaryApi.list('-date', 100),
-        LessonPlanApi.list('-updated_date', 100),
+        LessonPlanApi.list('-updated_at', 100),
         ClassApi.filter({ status: 'ativa' }),
         SubjectApi.list()
       ]);

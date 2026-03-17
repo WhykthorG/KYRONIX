@@ -93,7 +93,7 @@ export default function Teachers() {
 
   const { data: teachers = [], isLoading } = useQuery({
     queryKey: ['teachers'],
-    queryFn: () => TeacherApi.list('-created_date'),
+    queryFn: () => TeacherApi.list('-created_at'),
   });
 
   const { data: subjects = [] } = useQuery({
@@ -481,7 +481,7 @@ export default function Teachers() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 {selectedTeacher ? 'Salvar Alterações' : 'Cadastrar Professor'}
               </Button>
             </DialogFooter>

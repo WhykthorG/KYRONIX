@@ -371,7 +371,7 @@ export default function SchoolCalendar() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 {selectedEvent ? 'Salvar Alterações' : 'Criar Evento'}
               </Button>
             </DialogFooter>

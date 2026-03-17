@@ -36,12 +36,12 @@ export default function LibraryPage() {
 
   const { data: items = [], isLoading } = useQuery({
     queryKey: ['library-items'],
-    queryFn: () => LibraryItemApi.list('-created_date'),
+    queryFn: () => LibraryItemApi.list('-created_at'),
   });
 
   const { data: loans = [] } = useQuery({
     queryKey: ['library-loans'],
-    queryFn: () => LibraryLoanApi.list('-created_date'),
+    queryFn: () => LibraryLoanApi.list('-created_at'),
   });
 
   const { data: students = [] } = useQuery({

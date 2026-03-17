@@ -78,6 +78,7 @@ export default function StudentGoals() {
   const [selectedGoal, setSelectedGoal] = useState(null);
   const [selectedTask, setSelectedTask] = useState(null);
   const [user, setUser] = useState(null);
+  const [studentRecord, setStudentRecord] = useState(null);
   const [activeTab, setActiveTab] = useState('active');
 
   useEffect(() => {
@@ -95,6 +96,8 @@ export default function StudentGoals() {
         setLoading(false);
         return;
       }
+
+      setStudentRecord(student[0]);
 
       const [goalsData, tasksData, subjectsData] = await Promise.all([
         GoalApi.filter({ student_id: student[0].id }),
@@ -114,15 +117,13 @@ export default function StudentGoals() {
 
   const handleSaveGoal = async (formData) => {
     try {
-      const student = await StudentApi.filter({ email: user.email });
-      
       if (selectedGoal) {
         await GoalApi.update(selectedGoal.id, formData);
         toast.success('Meta atualizada com sucesso');
       } else {
         await GoalApi.create({
           ...formData,
-          student_id: student[0].id
+          student_id: studentRecord.id
         });
         toast.success('Meta criada com sucesso');
       }
@@ -137,15 +138,13 @@ export default function StudentGoals() {
 
   const handleSaveTask = async (formData) => {
     try {
-      const student = await StudentApi.filter({ email: user.email });
-      
       if (selectedTask) {
         await GoalTaskApi.update(selectedTask.id, formData);
         toast.success('Tarefa atualizada');
       } else {
         await GoalTaskApi.create({
           ...formData,
-          student_id: student[0].id
+          student_id: studentRecord.id
         });
         toast.success('Tarefa criada');
       }

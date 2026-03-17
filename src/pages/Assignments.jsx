@@ -33,7 +33,7 @@ export default function Assignments() {
 
   const { data: assignments = [], isLoading } = useQuery({
     queryKey: ['assignments'],
-    queryFn: () => AssignmentApi.list('-created_date'),
+    queryFn: () => AssignmentApi.list('-created_at'),
   });
 
   const { data: classes = [] } = useQuery({
@@ -386,7 +386,7 @@ export default function Assignments() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 {selectedAssignment ? 'Salvar Alterações' : 'Criar Atividade'}
               </Button>
             </DialogFooter>

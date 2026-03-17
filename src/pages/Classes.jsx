@@ -27,7 +27,7 @@ export default function Classes() {
 
   const { data: classes = [], isLoading } = useQuery({
     queryKey: ['classes'],
-    queryFn: () => ClassApi.list('-created_date'),
+    queryFn: () => ClassApi.list('-created_at'),
   });
 
   const { data: teachers = [] } = useQuery({
@@ -313,7 +313,7 @@ export default function Classes() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 {selectedClass ? 'Salvar Alterações' : 'Criar Turma'}
               </Button>
             </DialogFooter>

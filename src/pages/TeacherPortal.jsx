@@ -61,7 +61,7 @@ export default function TeacherPortal() {
         teacherId ? AttendanceApi.filter({ teacher_id: teacherId }) : AttendanceApi.list(),
         teacherId ? AssignmentApi.filter({ teacher_id: teacherId }) : AssignmentApi.list(),
         SubmissionApi.list('-submitted_at', 1000),
-        MessageApi.filter({ sender_id: currentUser.id })
+        MessageApi.filter({ sender_email: currentUser.email })
       ]);
       
       // Calcular métricas

@@ -28,7 +28,7 @@ export default function Subjects() {
 
   const { data: subjects = [], isLoading } = useQuery({
     queryKey: ['subjects'],
-    queryFn: () => SubjectApi.list('-created_date'),
+    queryFn: () => SubjectApi.list('-created_at'),
   });
 
   const createMutation = useMutation({
@@ -302,7 +302,7 @@ export default function Subjects() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 {selectedSubject ? 'Salvar Alterações' : 'Cadastrar Disciplina'}
               </Button>
             </DialogFooter>

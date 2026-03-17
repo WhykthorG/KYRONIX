@@ -51,7 +51,7 @@ export default function Students() {
 
   const { data: students = [], isLoading } = useQuery({
     queryKey: ['students'],
-    queryFn: () => StudentApi.list('-created_date'),
+    queryFn: () => StudentApi.list('-created_at'),
   });
 
   const { data: classes = [] } = useQuery({
@@ -528,7 +528,7 @@ export default function Students() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 {selectedStudent ? 'Salvar Alterações' : 'Cadastrar Aluno'}
               </Button>
             </DialogFooter>

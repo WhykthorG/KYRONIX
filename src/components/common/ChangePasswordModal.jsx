@@ -77,8 +77,8 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
   };
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-md" hideCloseButton>
+    <Dialog open={open} onOpenChange={(v) => { if (!v && step === 'done') onClose(); }}>
+      <DialogContent className="max-w-md" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => { if (step !== 'done') e.preventDefault(); }}>
         {step === 'prompt' && (
           <>
             <DialogHeader>

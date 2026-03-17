@@ -36,7 +36,7 @@ export default function Messages() {
 
   const { data: messages = [], isLoading } = useQuery({
     queryKey: ['messages'],
-    queryFn: () => MessageApi.list('-created_date'),
+    queryFn: () => MessageApi.list('-created_at'),
   });
 
   const { data: classes = [] } = useQuery({
@@ -339,7 +339,7 @@ export default function Messages() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
                 <Send className="w-4 h-4 mr-2" />
                 Enviar Comunicado
               </Button>
