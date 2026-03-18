@@ -61,7 +61,10 @@ export default function Desktop() {
   const [time, setTime] = useState('');
   const [systemInfoOpen, setSystemInfoOpen] = useState(false);
   const desktopRef = useRef(null);
-  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const [containerSize, setContainerSize] = useState({ 
+    width: typeof window !== 'undefined' ? window.innerWidth : 1024, 
+    height: typeof window !== 'undefined' ? window.innerHeight - 88 : 768 
+  });
 
   // Filter available apps by role
   const APPS = useMemo(() => profileType
@@ -102,15 +105,12 @@ export default function Desktop() {
     localStorage.setItem('edu_taskbar_pinned_v1', JSON.stringify(pinnedAppsIds));
   }, [pinnedAppsIds]);
 
-  const CELL_W = 88;
-  const CELL_H = 90;
-  const PADDING = 8;
+  const CELL_W = 96;
+  const CELL_H = 104;
+  const PADDING = 16;
 
-  // Dynamically compute how many rows fit in the available height
-  const maxRows = useMemo(() => {
-    if (containerSize.height <= 0) return 6; // fallback
-    return Math.max(2, Math.floor((containerSize.height - PADDING) / CELL_H));
-  }, [containerSize.height]);
+  // Grid constraints: user wants strictly 6 rows per column
+  const maxRows = 6;
 
   const maxCols = useMemo(() => {
     if (containerSize.width <= 0) return 8; // fallback
@@ -134,15 +134,14 @@ export default function Desktop() {
   }, []);
 
   const getDefaultPositions = useCallback((apps) => {
-    const rows = maxRows;
     const positions = {};
     apps.forEach((app, index) => {
-      const col = Math.floor(index / rows);
-      const row = index % rows;
-      positions[app.id] = { x: col * CELL_W + PADDING, y: row * CELL_H + PADDING };
+      const col = Math.floor(index / maxRows);
+      const row = index % maxRows;
+      positions[app.id] = { col, row };
     });
     return positions;
-  }, [maxRows]);
+  }, []);
 
   const pixelToCell = (x, y) => ({
     col: Math.round((x - PADDING) / CELL_W),
@@ -156,22 +155,52 @@ export default function Desktop() {
 
   const [iconPositions, setIconPositions] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('desktop_icon_positions_v3') || '{}');
-      const savedIds = Object.keys(saved).sort().join(',');
-      const currentIds = ALL_APPS.map(a => a.id).sort().join(',');
-      if (savedIds === currentIds) return saved;
+      return JSON.parse(localStorage.getItem('desktop_icon_positions_v4') || '{}');
     } catch {}
     return {};
   });
 
   const computedPositions = useMemo(() => {
-    const defaults = getDefaultPositions(APPS);
-    const merged = { ...defaults };
-    Object.keys(iconPositions).forEach(id => {
-      if (APPS.find(a => a.id === id)) merged[id] = iconPositions[id];
+    const defaults = getDefaultPositions(desktopAppsIds.map(id => getApp(id)).filter(Boolean));
+    const finalPositions = {};
+    const occupied = new Set();
+    
+    // 1. Place user-defined overrides first
+    desktopAppsIds.forEach(id => {
+      const userPos = iconPositions[id];
+      if (userPos && userPos.col !== undefined && userPos.row !== undefined) {
+        if (!occupied.has(`${userPos.col},${userPos.row}`)) {
+          finalPositions[id] = userPos;
+          occupied.add(`${userPos.col},${userPos.row}`);
+        }
+      }
     });
-    return merged;
-  }, [APPS, iconPositions]);
+    
+    // 2. Place remaining defaults, searching for next free slot if conflict
+    desktopAppsIds.forEach(id => {
+      if (finalPositions[id]) return; // already placed
+      let { col, row } = defaults[id] || { col: 0, row: 0 };
+      
+      if (occupied.has(`${col},${row}`)) {
+        let r = 0, c = col;
+        while(occupied.has(`${c},${r}`)) {
+          r++;
+          if (r >= maxRows) { r = 0; c++; }
+        }
+        col = c;
+        row = r;
+      }
+      finalPositions[id] = { col, row };
+      occupied.add(`${col},${row}`);
+    });
+    
+    // convert matrix cells to pixel offsets
+    const pxPositions = {};
+    Object.keys(finalPositions).forEach(id => {
+      pxPositions[id] = cellToPixel(finalPositions[id].col, finalPositions[id].row);
+    });
+    return pxPositions;
+  }, [desktopAppsIds, iconPositions, getDefaultPositions]);
 
   const handlePositionChange = (appId, pixelPos) => {
     setIconPositions(prev => {
@@ -181,14 +210,15 @@ export default function Desktop() {
         col: Math.max(0, Math.min(rawCell.col, maxCols - 1)),
         row: Math.max(0, Math.min(rawCell.row, maxRows - 1)),
       };
-      const defaults = getDefaultPositions(APPS);
-      const allPos = { ...defaults, ...prev };
-
-      const occupied = new Set(
-        Object.entries(allPos)
-          .filter(([id]) => id !== appId)
-          .map(([, p]) => { const c = pixelToCell(p.x, p.y); return `${c.col},${c.row}`; })
-      );
+      
+      const allPos = getDefaultPositions(desktopAppsIds.map(id => getApp(id)).filter(Boolean));
+      // Construct accurate occupied set for ALL OTHER items considering overrides
+      const tempOccupied = new Set();
+      desktopAppsIds.forEach(id => {
+        if (id === appId) return; // Ignore the one being dropped
+        const p = prev[id] || allPos[id];
+        if (p) tempOccupied.add(`${p.col},${p.row}`);
+      });
 
       let found = null;
       const visited = new Set();
@@ -199,7 +229,7 @@ export default function Desktop() {
         if (visited.has(key)) continue;
         visited.add(key);
         // Clamp search within visible bounds
-        if (col >= 0 && row >= 0 && col < maxCols && row < maxRows && !occupied.has(key)) {
+        if (col >= 0 && row >= 0 && col < maxCols && row < maxRows && !tempOccupied.has(key)) {
           found = { col, row };
           break;
         }
@@ -211,9 +241,9 @@ export default function Desktop() {
           }
         }
       }
-      const snapped = found ? cellToPixel(found.col, found.row) : cellToPixel(cell.col, cell.row);
-      const next = { ...prev, [appId]: snapped };
-      localStorage.setItem('desktop_icon_positions_v3', JSON.stringify(next));
+      const nextCell = found || cell;
+      const next = { ...prev, [appId]: nextCell };
+      localStorage.setItem('desktop_icon_positions_v4', JSON.stringify(next));
       return next;
     });
   };
@@ -307,7 +337,7 @@ export default function Desktop() {
 
   const handleRearrangeIcons = () => {
     setIconPositions({});
-    localStorage.removeItem('desktop_icon_positions_v3');
+    localStorage.removeItem('desktop_icon_positions_v4');
   };
 
   return (
