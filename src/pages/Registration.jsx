@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/AuthContext';
+import { useSearchParams } from 'react-router-dom';
 import {
   GraduationCap, Users, Briefcase, School, ChevronRight, ChevronLeft,
   CheckCircle, ArrowRight, UserPlus
@@ -22,6 +23,7 @@ import {
   validateCPF, validateGmail, validatePhone, validateCEP,
   validateDate, toISODate, generateRA
 } from '@/components/enrollment/enrollmentUtils';
+import { formatName, formatPhone, normalizeEmail } from '@/lib/validators';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ClassApi, StudentApi, UserProfileApi } from '@/api/supabaseApi';
@@ -104,10 +106,22 @@ const EMPTY_ENROLLMENT = {
 
 export default function Registration() {
   const { user: authUser } = useAuth();
+  // Read ?mode= from URL to allow external pages to deep-link into a specific flow
+  const [searchParams] = useSearchParams();
+  const initialMode = searchParams.get('mode');
+  const cameFromExternal = ['matricula', 'usuario'].includes(initialMode);
   // top-level: null | 'matricula' | 'usuario'
-  const [mode, setMode] = useState(null);
+  const [mode, setMode] = useState(cameFromExternal ? initialMode : null);
   const [saved, setSaved] = useState(false);
   const [savedData, setSavedData] = useState(null);
+
+  const handleBack = () => {
+    if (cameFromExternal) {
+      window.history.back();
+    } else {
+      setMode(null);
+    }
+  };
 
   const reset = () => { setMode(null); setSaved(false); setSavedData(null); };
 
@@ -116,11 +130,11 @@ export default function Registration() {
   }
 
   if (mode === 'matricula') {
-    return <EnrollmentFlow onSuccess={(d) => { setSavedData(d); setSaved(true); }} onBack={() => setMode(null)} />;
+    return <EnrollmentFlow onSuccess={(d) => { setSavedData(d); setSaved(true); }} onBack={handleBack} />;
   }
 
   if (mode === 'usuario') {
-    return <UserProfileFlow onSuccess={(d) => { setSavedData(d); setSaved(true); }} onBack={() => setMode(null)} />;
+    return <UserProfileFlow onSuccess={(d) => { setSavedData(d); setSaved(true); }} onBack={handleBack} />;
   }
 
   // ── Landing
@@ -416,7 +430,7 @@ function SectionAccess({ data, onChange, errors }) {
           <input
             placeholder="aluno@gmail.com"
             value={data.access_email || ''}
-            onChange={(e) => onChange({ ...data, access_email: e.target.value })}
+            onChange={(e) => onChange({ ...data, access_email: e.target.value.toLowerCase().trim() })}
             className={`mt-1 flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${errors.access_email ? 'border-red-400' : 'border-input'}`}
           />
           {errors.access_email && <p className="text-xs text-red-500 mt-1">{errors.access_email}</p>}
@@ -544,13 +558,15 @@ function UserProfileFlow({ onSuccess, onBack }) {
               <div className="md:col-span-2">
                 <Label>Nome completo *</Label>
                 <input required placeholder="Nome completo"
-                  value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  value={form.full_name}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  onBlur={(e) => setForm(f => ({ ...f, full_name: formatName(e.target.value) }))}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
               <div>
                 <Label>Telefone</Label>
                 <input placeholder="(00) 00000-0000"
-                  value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhone(e.target.value) })}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
               <div>
@@ -559,9 +575,14 @@ function UserProfileFlow({ onSuccess, onBack }) {
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
               <div>
-                <Label>CPF / RG</Label>
-                <input placeholder="Documento de identificação"
-                  value={form.document_id} onChange={(e) => setForm({ ...form, document_id: e.target.value })}
+                <Label>CPF</Label>
+                <input placeholder="000.000.000-00"
+                  maxLength={14}
+                  value={form.document_id}
+                  onChange={(e) => {
+                    const d = e.target.value.replace(/\D/g,"").slice(0,11);
+                    setForm({ ...form, document_id: d.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2") });
+                  }}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
               <div>

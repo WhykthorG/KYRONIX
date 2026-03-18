@@ -138,7 +138,7 @@ que cada usuário acesse apenas os dados permitidos pelo seu perfil.
 ### 3. Criar bucket de Storage
 
 1. Vá em **Storage → New bucket**
-2. Nome: `edugest-files`
+2. Nome: `project-wg-files`
 3. **Public bucket**: ✅ (necessário para URLs públicas de anexos)
 4. Clique em **Save**
 
@@ -176,7 +176,7 @@ Em **Settings → API**:
 ```bash
 # 1. Clone o repositório
 git clone <repo-url>
-cd edugest-supabase
+cd project-wg
 
 # 2. Instale as dependências
 npm install
@@ -212,8 +212,8 @@ vercel --prod
 |---|---|
 | `VITE_SUPABASE_URL` | `https://xxxx.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | `eyJhbG...` |
-| `VITE_APP_NAME` | `EduGest` |
-| `VITE_STORAGE_BUCKET` | `edugest-files` |
+| `VITE_APP_NAME` | `Project WG` |
+| `VITE_STORAGE_BUCKET` | `project-wg-files` |
 
 4. Clique em **Deploy**
 
@@ -234,8 +234,8 @@ Após o deploy, adicione a URL do Vercel nos **Allowed Redirect URLs** do Supaba
 |---|---|---|
 | `VITE_SUPABASE_URL` | ✅ | URL do projeto Supabase |
 | `VITE_SUPABASE_ANON_KEY` | ✅ | Chave anônima (pública) |
-| `VITE_APP_NAME` | — | Nome exibido na UI (padrão: `EduGest`) |
-| `VITE_STORAGE_BUCKET` | — | Nome do bucket (padrão: `edugest-files`) |
+| `VITE_APP_NAME` | — | Nome exibido na UI (padrão: `Project WG`) |
+| `VITE_STORAGE_BUCKET` | — | Nome do bucket (padrão: `project-wg-files`) |
 
 ---
 

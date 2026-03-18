@@ -127,6 +127,8 @@ export default function TeacherPortal() {
       <PageHeader
         title={`Portal do Professor - ${stats.teacher.full_name}`}
         subtitle="Analytics, desempenho dos alunos e comunicação"
+        backTo="/Dashboard"
+        backLabel="Dashboard"
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">

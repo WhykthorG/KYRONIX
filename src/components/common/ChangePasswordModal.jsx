@@ -1,42 +1,52 @@
 import React, { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { UserProfileApi } from '@/api/supabaseApi';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
+import { PasswordInput } from '@/components/common/ValidatedInput';
+import { validatePassword } from '@/lib/validators';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { KeyRound, Eye, EyeOff, CheckCircle } from 'lucide-react';
-import { toast } from 'sonner';
 
 /**
- * Shown automatically on first login when the user profile
- * has the [primeiro_acesso] flag in the notes field.
+ * Shown automatically on first login.
+ * Uses localStorage to track first-access state (avoids RLS permission issues).
  *
- * Props:
- *   open       — boolean
- *   onClose    — () => void
- *   userEmail  — string
- *   profileId  — string (user_profiles.id)
+ * Usage:
+ *   const isFirst = isFirstAccess(userEmail);
+ *   markAccessDone(userEmail);
  */
-export default function ChangePasswordModal({ open, onClose, userEmail, profileId }) {
-  const [step, setStep]           = useState('prompt'); // 'prompt' | 'form' | 'done'
-  const [newPassword, setNewPassword] = useState('');
-  const [confirm, setConfirm]     = useState('');
-  const [showPwd, setShowPwd]     = useState(false);
-  const [loading, setLoading]     = useState(false);
-  const [error, setError]         = useState('');
+export function isFirstAccess(email) {
+  if (!email) return false;
+  try {
+    const done = JSON.parse(localStorage.getItem('project_wg_first_access_done') || '[]');
+    return !done.includes(email);
+  } catch { return false; }
+}
 
-  const handleSkip = async () => {
-    // Remove the first_access flag without changing password
-    if (profileId) {
-      const profile = await UserProfileApi.get(profileId).catch(() => null);
-      if (profile?.notes) {
-        const cleaned = profile.notes.replace('[primeiro_acesso]', '').trim();
-        await UserProfileApi.update(profileId, { notes: cleaned }).catch(() => {});
-      }
+export function markAccessDone(email) {
+  if (!email) return;
+  try {
+    const done = JSON.parse(localStorage.getItem('project_wg_first_access_done') || '[]');
+    if (!done.includes(email)) {
+      done.push(email);
+      localStorage.setItem('project_wg_first_access_done', JSON.stringify(done));
     }
+  } catch {}
+}
+
+export default function ChangePasswordModal({ open, onClose, userEmail }) {
+  const [step, setStep]               = useState('prompt');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm]         = useState('');
+  const [showPwd, setShowPwd]         = useState(false);
+  const [loading, setLoading]         = useState(false);
+  const [error, setError]             = useState('');
+
+  const handleSkip = () => {
+    markAccessDone(userEmail);
     onClose();
   };
 
@@ -44,8 +54,9 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
     e.preventDefault();
     setError('');
 
-    if (newPassword.length < 6) {
-      setError('A senha deve ter pelo menos 6 caracteres.');
+    const { valid: pwValid, errors: pwErrors } = validatePassword(newPassword);
+    if (!pwValid) {
+      setError(pwErrors[0] || 'Senha não atende aos requisitos mínimos.');
       return;
     }
     if (newPassword !== confirm) {
@@ -55,19 +66,9 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
 
     setLoading(true);
     try {
-      // Update password via Supabase Auth
       const { error: authErr } = await supabase.auth.updateUser({ password: newPassword });
       if (authErr) throw authErr;
-
-      // Remove the first_access flag from profile notes
-      if (profileId) {
-        const profile = await UserProfileApi.get(profileId).catch(() => null);
-        if (profile?.notes) {
-          const cleaned = profile.notes.replace('[primeiro_acesso]', '').trim();
-          await UserProfileApi.update(profileId, { notes: cleaned }).catch(() => {});
-        }
-      }
-
+      markAccessDone(userEmail);
       setStep('done');
     } catch (err) {
       setError(err.message ?? 'Erro ao trocar a senha.');
@@ -77,14 +78,25 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v && step === 'done') onClose(); }}>
-      <DialogContent className="max-w-md" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => { if (step !== 'done') e.preventDefault(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => { if (!v && step === 'done') onClose(); }}
+    >
+      <DialogContent
+        className="max-w-md"
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => { if (step !== 'done') e.preventDefault(); }}
+      >
+        <DialogDescription className="sr-only">
+          Primeiro acesso — configuração de senha
+        </DialogDescription>
+
         {step === 'prompt' && (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <KeyRound className="w-5 h-5 text-indigo-600" />
-                Bem-vindo ao EduGest!
+                Bem-vindo ao Project WG!
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
@@ -92,7 +104,7 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
                 Este é seu primeiro acesso. Deseja criar uma senha personalizada agora?
               </p>
               <p className="text-xs text-slate-400">
-                Você pode pular e continuar usando a senha temporária. Mas recomendamos trocar para manter sua conta segura.
+                Você pode pular e continuar com a senha atual. Recomendamos criar uma senha própria para maior segurança.
               </p>
             </div>
             <div className="flex gap-3 justify-end">
@@ -115,40 +127,23 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
               </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleChangePassword} className="space-y-4 py-2">
-              <div className="space-y-1.5">
-                <Label>Nova senha</Label>
-                <div className="relative">
-                  <Input
-                    type={showPwd ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Mínimo 6 caracteres"
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    onClick={() => setShowPwd(!showPwd)}
-                  >
-                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>Confirmar senha</Label>
-                <Input
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Repita a nova senha"
-                />
-              </div>
-
-              {error && (
-                <p className="text-sm text-red-500">{error}</p>
-              )}
-
+              <PasswordInput
+                label="Nova senha"
+                required
+                value={newPassword}
+                onChange={setNewPassword}
+                showStrength={true}
+              />
+              <PasswordInput
+                label="Confirmar senha"
+                required
+                confirm={true}
+                confirmValue={newPassword}
+                value={confirm}
+                onChange={setConfirm}
+                showStrength={false}
+              />
+              {error && <p className="text-sm text-red-500">{error}</p>}
               <div className="flex gap-3 justify-end pt-2">
                 <Button type="button" variant="outline" onClick={() => setStep('prompt')}>
                   Voltar
@@ -170,7 +165,7 @@ export default function ChangePasswordModal({ open, onClose, userEmail, profileI
               </DialogTitle>
             </DialogHeader>
             <p className="text-sm text-slate-600 py-2">
-              Sua nova senha foi salva com sucesso. Bem-vindo ao EduGest!
+              Sua nova senha foi salva. Bem-vindo ao Project WG!
             </p>
             <div className="flex justify-end">
               <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={onClose}>

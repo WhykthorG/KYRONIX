@@ -127,7 +127,9 @@ export default function AcademicRecord() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Registro Acadêmico" subtitle="Lance notas e frequência por turma e disciplina" />
+      <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard" title="Registro Acadêmico" subtitle="Lance notas e frequência por turma e disciplina" />
 
       <Card>
         <CardContent className="pt-6">

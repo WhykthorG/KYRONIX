@@ -3,51 +3,63 @@ import { motion } from 'framer-motion';
 
 export default function StartMenu({ apps, onOpenApp, onClose }) {
   return (
-    <>
-      <div className="fixed inset-0 z-[9998]" onClick={onClose} />
+    <div className="fixed inset-0 z-[10000] pointer-events-none">
+      {/* Backdrop - captures clicks to close menu */}
+      <div 
+        className="absolute inset-0 z-0 pointer-events-auto bg-black/5" 
+        onClick={onClose} 
+      />
+      
+      {/* Menu Panel */}
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 20, scale: 0.95 }}
-        transition={{ duration: 0.15 }}
-        className="absolute bottom-14 left-2 w-80 rounded-2xl shadow-2xl z-[9999] overflow-hidden"
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="absolute bottom-14 left-2 w-80 rounded-3xl shadow-2xl z-10 overflow-hidden pointer-events-auto border border-white/20"
         style={{
-          background: 'rgba(255, 255, 255, 0.08)',
-          border: '3px solid rgba(255, 255, 255, 0.15)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          background: 'rgba(15, 23, 42, 0.8)',
+          backdropFilter: 'blur(30px)',
+          WebkitBackdropFilter: 'blur(30px)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
         }}
       >
-        <div className="p-4 border-b border-white/10 relative overflow-hidden">
-          <div style={{
-            position: 'absolute', inset: 0,
-            background: 'repeating-linear-gradient(115deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 200px, rgba(255,255,255,0.02) 200px, rgba(255,255,255,0.02) 400px)',
-            filter: 'blur(5px)', opacity: 0.8, pointerEvents: 'none', zIndex: 0
-          }} />
-          <h2 className="text-white font-semibold text-lg relative z-10">EduGestão</h2>
-          <p className="text-slate-300 text-xs mt-0.5 relative z-10">Sistema Escolar</p>
+        <div className="p-5 border-b border-white/10 relative overflow-hidden bg-gradient-to-br from-indigo-500/10 to-purple-500/10">
+          <div className="relative z-10">
+            <h2 className="text-white font-bold text-xl tracking-tight">Project WG</h2>
+            <p className="text-indigo-300/70 text-[10px] uppercase tracking-widest mt-0.5 font-semibold">Ecossistema Escolar</p>
+          </div>
         </div>
-        <div className="p-3 grid grid-cols-3 gap-2">
+
+        <div className="p-4 grid grid-cols-3 gap-3 max-h-[400px] overflow-y-auto custom-scrollbar">
           {apps.map(app => (
             <button
               key={app.id}
-              onClick={() => { onOpenApp(app.id); onClose(); }}
-              className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-white/10 transition-all text-white group"
+              onClick={(e) => { 
+                e.stopPropagation();
+                onOpenApp(app.id); 
+                onClose(); 
+              }}
+              className="flex flex-col items-center gap-2 p-3 rounded-2xl hover:bg-white/10 transition-all text-white group relative active:scale-95"
             >
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-lg"
-                style={{ background: app.bgColor || 'rgba(255,255,255,0.1)' }}>
-                {app.icon && <app.icon className="w-6 h-6" style={{ color: app.iconColor || 'white' }} />}
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3"
+                style={{ 
+                  background: `linear-gradient(135deg, ${app.bgColor}aa, ${app.bgColor})`,
+                  border: '1px solid rgba(255,255,255,0.1)'
+                }}>
+                {app.icon && <app.icon className="w-7 h-7" style={{ color: app.iconColor || 'white' }} />}
               </div>
-              <span
-                className="text-xs text-center leading-tight text-white group-hover:text-white"
-                style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' }}
-              >
+              <span className="text-[11px] font-medium text-center leading-tight text-slate-200 group-hover:text-white transition-colors">
                 {app.title}
               </span>
             </button>
           ))}
         </div>
+        
+        <div className="p-3 bg-white/5 flex justify-center text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+          v1.0.0 Stable
+        </div>
       </motion.div>
-    </>
+    </div>
   );
 }

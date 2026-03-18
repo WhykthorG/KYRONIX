@@ -1,67 +1,52 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/common/DataTable';
 import StatusBadge from '@/components/common/StatusBadge';
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { 
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter 
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Eye, Edit, Trash2, Mail, Phone, BookOpen, Upload } from 'lucide-react';
+  User, BookOpen, Briefcase, MapPin,
+  Eye, Edit, Trash2, Upload, ChevronLeft, ChevronRight,
+  CheckCircle, ArrowRight
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import BulkImportDialog from '@/components/common/BulkImportDialog';
 import { usePermissions } from '@/components/hooks/usePermissions';
 import { SubjectApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
+import { formatCPF, formatPhone, formatName, formatCEP } from '@/lib/validators';
+import { CPFInput, PhoneInput, EmailInput, NameInput, DateInput, CEPInput } from '@/components/common/ValidatedInput';
 
 const TEACHER_SCHEMA = {
   type: 'object',
   properties: {
-    full_name: { type: 'string' },
-    email: { type: 'string' },
-    phone: { type: 'string' },
-    cpf: { type: 'string' },
-    employee_id: { type: 'string' },
-    education_level: { type: 'string' },
-    degree_area: { type: 'string' },
-    contract_type: { type: 'string' },
+    full_name: { type: 'string' }, email: { type: 'string' },
+    phone: { type: 'string' }, cpf: { type: 'string' },
+    employee_id: { type: 'string' }, education_level: { type: 'string' },
+    degree_area: { type: 'string' }, contract_type: { type: 'string' },
     hire_date: { type: 'string' },
   },
 };
 const TEACHER_PREVIEW_COLS = ['full_name', 'email', 'phone', 'cpf', 'degree_area', 'contract_type'];
 
-// Mapeia os dados de um Teacher para um UserProfile
 const mapTeacherToProfile = (teacher) => {
   const addr = teacher.address;
   const formattedAddress = addr
-    ? [addr.street, addr.number, addr.complement, addr.neighborhood, addr.city, addr.state, addr.zip_code]
-        .filter(Boolean)
-        .join(', ')
+    ? [addr.street, addr.number, addr.complement, addr.neighborhood, addr.city, addr.state, addr.zip_code].filter(Boolean).join(', ')
     : '';
-
-  // Mapa de status Teacher → UserProfile
-  const statusMap = {
-    ativo: 'ativo',
-    inativo: 'inativo',
-    licenca: 'ativo',
-    ferias: 'ativo',
-    afastado: 'inativo',
-  };
-
+  const statusMap = { ativo: 'ativo', inativo: 'inativo', licenca: 'ativo', ferias: 'ativo', afastado: 'inativo' };
   return {
     full_name: teacher.full_name || '',
     user_email: teacher.email || '',
     phone: teacher.phone || '',
     registration_number: teacher.employee_id || '',
     department: teacher.degree_area || '',
-    avatar_url: teacher.photo_url || '',
     birth_date: teacher.birth_date || '',
     document_id: teacher.cpf || '',
     address: formattedAddress,
@@ -70,422 +55,411 @@ const mapTeacherToProfile = (teacher) => {
   };
 };
 
-// Sincroniza UserProfile ao criar/atualizar um Teacher
 const syncUserProfile = async (teacherData) => {
   const profileData = mapTeacherToProfile(teacherData);
   const existing = await UserProfileApi.filter({ user_email: profileData.user_email, profile_type: 'professor' });
-  if (existing && existing.length > 0) {
-    await UserProfileApi.update(existing[0].id, profileData);
-  } else {
-    await UserProfileApi.create(profileData);
-  }
+  if (existing && existing.length > 0) { await UserProfileApi.update(existing[0].id, profileData); }
+  else { await UserProfileApi.create(profileData); }
 };
+
+const SECTIONS = [
+  { id: 'personal',      label: 'Dados Pessoais',   icon: User },
+  { id: 'professional',  label: 'Dados Profissionais', icon: Briefcase },
+  { id: 'address',       label: 'Endereço',          icon: MapPin },
+  { id: 'disciplines',   label: 'Disciplinas',        icon: BookOpen },
+];
+
+const EMPTY = {
+  full_name: '', email: '', phone: '', cpf: '', birth_date: '', gender: '',
+  employee_id: '', education_level: '', degree_area: '', contract_type: '',
+  workload_hours: '', hire_date: '', status: 'ativo',
+  address: { street: '', number: '', complement: '', neighborhood: '', city: '', state: '', zip_code: '' },
+  subject_ids: [], notes: '',
+};
+
+function Field({ label, children, required }) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-sm font-medium text-slate-700">
+        {label}{required && <span className="text-rose-500 ml-0.5">*</span>}
+      </Label>
+      {children}
+    </div>
+  );
+}
+
+function SectionPersonal({ data, onChange }) {
+  const set = (k, v) => onChange({ ...data, [k]: v });
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="md:col-span-2">
+        <NameInput label="Nome Completo" required value={data.full_name} onChange={v => set('full_name', v)} />
+      </div>
+      <EmailInput label="E-mail" required value={data.email} onChange={v => set('email', v)} />
+      <PhoneInput label="Telefone" required value={data.phone} onChange={v => set('phone', v)} />
+      <div className="space-y-1.5">
+        <Label className="text-sm font-medium text-slate-700">CPF</Label>
+        <Input
+          value={data.cpf}
+          onChange={e => { const d = e.target.value.replace(/\D/g,'').slice(0,11); set('cpf', d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')); }}
+          placeholder="000.000.000-00"
+          maxLength={14}
+          className={data.cpf && data.cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.cpf) ? 'border-red-400' : ''}
+        />
+        {data.cpf && data.cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.cpf) && (
+          <p className="text-xs text-red-500">CPF inválido</p>
+        )}
+      </div>
+
+      <DateInput label="Data de Nascimento" value={data.birth_date} onChange={v => set('birth_date', v)} />
+      <Field label="Gênero">
+        <Select value={data.gender} onValueChange={v => set('gender', v)}>
+          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="masculino">Masculino</SelectItem>
+            <SelectItem value="feminino">Feminino</SelectItem>
+            <SelectItem value="outro">Outro</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+    </div>
+  );
+}
+
+function SectionProfessional({ data, onChange }) {
+  const set = (k, v) => onChange({ ...data, [k]: v });
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Field label="Matrícula Funcional"><Input value={data.employee_id} onChange={e => set('employee_id', e.target.value)} placeholder="Nº funcional" /></Field>
+      <Field label="Formação">
+        <Select value={data.education_level} onValueChange={v => set('education_level', v)}>
+          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="graduacao">Graduação</SelectItem>
+            <SelectItem value="especializacao">Especialização</SelectItem>
+            <SelectItem value="mestrado">Mestrado</SelectItem>
+            <SelectItem value="doutorado">Doutorado</SelectItem>
+            <SelectItem value="pos_doutorado">Pós-Doutorado</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field label="Área de Formação"><Input value={data.degree_area} onChange={e => set('degree_area', e.target.value)} placeholder="Ex: Matemática" /></Field>
+      <Field label="Tipo de Contrato">
+        <Select value={data.contract_type} onValueChange={v => set('contract_type', v)}>
+          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="clt">CLT</SelectItem>
+            <SelectItem value="pj">PJ</SelectItem>
+            <SelectItem value="temporario">Temporário</SelectItem>
+            <SelectItem value="estagiario">Estagiário</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field label="Carga Horária Semanal">
+        <Input type="number" value={data.workload_hours} onChange={e => set('workload_hours', Number(e.target.value))} placeholder="Ex: 20" />
+      </Field>
+      <Field label="Data de Admissão">
+        <Input type="date" value={data.hire_date} onChange={e => set('hire_date', e.target.value)} />
+      </Field>
+      <Field label="Status">
+        <Select value={data.status} onValueChange={v => set('status', v)}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ativo">Ativo</SelectItem>
+            <SelectItem value="inativo">Inativo</SelectItem>
+            <SelectItem value="licenca">Licença</SelectItem>
+            <SelectItem value="ferias">Férias</SelectItem>
+            <SelectItem value="afastado">Afastado</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <div className="md:col-span-2">
+        <Field label="Observações"><Textarea value={data.notes} onChange={e => set('notes', e.target.value)} rows={3} placeholder="Informações adicionais..." /></Field>
+      </div>
+    </div>
+  );
+}
+
+function SectionAddress({ data, onChange }) {
+  const set = (k, v) => onChange({ ...data, address: { ...data.address, [k]: v } });
+  const addr = data.address || {};
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="md:col-span-2"><Field label="Logradouro"><Input value={addr.street} onChange={e => set('street', e.target.value)} placeholder="Rua, Avenida..." /></Field></div>
+      <Field label="Número"><Input value={addr.number} onChange={e => set('number', e.target.value)} /></Field>
+      <Field label="Complemento"><Input value={addr.complement} onChange={e => set('complement', e.target.value)} placeholder="Apto, Bloco..." /></Field>
+      <Field label="Bairro"><Input value={addr.neighborhood} onChange={e => set('neighborhood', e.target.value)} /></Field>
+      <CEPInput label="CEP" value={addr.zip_code} onChange={v => set('zip_code', v)} />
+      <Field label="Cidade"><Input value={addr.city} onChange={e => set('city', e.target.value)} /></Field>
+      <Field label="Estado">
+        <Select value={addr.state} onValueChange={v => set('state', v)}>
+          <SelectTrigger><SelectValue placeholder="UF" /></SelectTrigger>
+          <SelectContent>{['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+        </Select>
+      </Field>
+    </div>
+  );
+}
+
+function SectionDisciplines({ data, onChange, subjects }) {
+  const toggle = (id) => {
+    const current = data.subject_ids || [];
+    const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
+    onChange({ ...data, subject_ids: next });
+  };
+  const selected = data.subject_ids || [];
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-slate-500">Selecione as disciplinas que este professor leciona:</p>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        {subjects.map(s => {
+          const active = selected.includes(s.id);
+          return (
+            <button key={s.id} type="button" onClick={() => toggle(s.id)}
+              className={cn("p-3 rounded-xl border-2 text-left transition-all text-sm font-medium",
+                active ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')}>
+              {active && <CheckCircle className="w-3.5 h-3.5 inline mr-1.5 text-indigo-500" />}
+              {s.name}
+            </button>
+          );
+        })}
+        {subjects.length === 0 && <p className="col-span-3 text-slate-400 text-sm">Nenhuma disciplina cadastrada ainda.</p>}
+      </div>
+    </div>
+  );
+}
+
+function TeacherForm({ initialData, isEdit, subjects, onBack, onSave }) {
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState(initialData ? { ...EMPTY, ...initialData } : { ...EMPTY });
+  const totalSteps = SECTIONS.length;
+  const current = SECTIONS[step];
+  const Icon = current.icon;
+
+  const handleSubmit = async () => {
+    if (!data.full_name?.trim()) { toast.error('Nome completo é obrigatório.'); setStep(0); return; }
+    if (!data.email?.trim()) { toast.error('E-mail é obrigatório.'); setStep(0); return; }
+    await onSave(data);
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6 py-4">
+      <div className="flex items-center gap-3">
+        <button onClick={onBack} className="text-slate-400 hover:text-slate-600 transition-colors"><ChevronLeft className="w-5 h-5" /></button>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{isEdit ? 'Editar Professor' : 'Novo Professor'}</h1>
+          <p className="text-slate-500 text-sm">Etapa {step + 1} de {totalSteps} — {current.label}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {SECTIONS.map((s, i) => {
+          const SIcon = s.icon;
+          return (
+            <React.Fragment key={s.id}>
+              <button onClick={() => setStep(i)} className={cn("flex items-center justify-center w-9 h-9 rounded-full font-bold transition-all border-2",
+                i < step ? 'bg-emerald-600 border-emerald-600 text-white' :
+                i === step ? 'bg-white border-emerald-600 text-emerald-600' : 'bg-white border-slate-200 text-slate-400')}>
+                {i < step ? <CheckCircle className="w-4 h-4" /> : <SIcon className="w-4 h-4" />}
+              </button>
+              {i < totalSteps - 1 && <div className={cn("flex-1 h-1 rounded transition-all", i < step ? 'bg-emerald-600' : 'bg-slate-200')} />}
+            </React.Fragment>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-3 p-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+          <Icon className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="font-semibold text-emerald-900">{current.label}</p>
+          <p className="text-xs text-emerald-600">Preencha os campos desta etapa</p>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-6">
+        {step === 0 && <SectionPersonal data={data} onChange={setData} />}
+        {step === 1 && <SectionProfessional data={data} onChange={setData} />}
+        {step === 2 && <SectionAddress data={data} onChange={setData} />}
+        {step === 3 && <SectionDisciplines data={data} onChange={setData} subjects={subjects} />}
+      </div>
+
+      <div className="flex items-center justify-between">
+        <Button variant="outline" onClick={() => setStep(s => s - 1)} disabled={step === 0}>
+          <ChevronLeft className="w-4 h-4 mr-1" /> Anterior
+        </Button>
+        {step < totalSteps - 1 ? (
+          <Button onClick={() => setStep(s => s + 1)} className="bg-emerald-600 hover:bg-emerald-700">
+            Próximo <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
+        ) : (
+          <Button onClick={handleSubmit} className="bg-emerald-600 hover:bg-emerald-700 px-8">
+            {isEdit ? 'Salvar Alterações' : 'Cadastrar Professor'} <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Teachers() {
   const { canDeleteTeacher } = usePermissions();
+  const [view, setView] = useState('list');
   const [search, setSearch] = useState('');
-  const [showForm, setShowForm] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
-  const [formData, setFormData] = useState({});
-  
+  const [savedData, setSavedData] = useState(null);
   const queryClient = useQueryClient();
 
-  const { data: teachers = [], isLoading } = useQuery({
-    queryKey: ['teachers'],
-    queryFn: () => TeacherApi.list('-created_at'),
-  });
-
-  const { data: subjects = [] } = useQuery({
-    queryKey: ['subjects'],
-    queryFn: () => SubjectApi.list(),
-  });
+  const { data: teachers = [], isLoading } = useQuery({ queryKey: ['teachers'], queryFn: () => TeacherApi.list('-created_at') });
+  const { data: subjects = [] } = useQuery({ queryKey: ['subjects'], queryFn: () => SubjectApi.list() });
 
   const createMutation = useMutation({
-    mutationFn: async (data) => {
-      const teacher = await TeacherApi.create(data);
-      await syncUserProfile(data);
-      return teacher;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teachers'] });
-      setShowForm(false);
-      setFormData({});
-      toast.success('Professor cadastrado com sucesso!');
-    },
+    mutationFn: async (data) => { const t = await TeacherApi.create(data); await syncUserProfile(data); return t; },
+    onSuccess: (_, vars) => { queryClient.invalidateQueries({ queryKey: ['teachers'] }); setSavedData(vars); setView('success'); },
+    onError: () => toast.error('Erro ao cadastrar professor.'),
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }) => {
-      const teacher = await TeacherApi.update(id, data);
-      await syncUserProfile(data);
-      return teacher;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teachers'] });
-      setShowForm(false);
-      setFormData({});
-      setSelectedTeacher(null);
-      toast.success('Professor atualizado com sucesso!');
-    },
+    mutationFn: async ({ id, data }) => { const t = await TeacherApi.update(id, data); await syncUserProfile(data); return t; },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teachers'] }); toast.success('Professor atualizado!'); setView('list'); setSelectedTeacher(null); },
+    onError: () => toast.error('Erro ao atualizar professor.'),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => TeacherApi.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teachers'] });
-      toast.success('Professor removido com sucesso!');
-    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teachers'] }); toast.success('Professor removido.'); },
   });
 
   const bulkImportMutation = useMutation({
-    mutationFn: async (rows) => {
-      const normalized = rows.map(r => ({ ...r, status: r.status || 'ativo' }));
-      await TeacherApi.bulkCreate(normalized);
-      await Promise.all(normalized.map(r => syncUserProfile(r)));
-      return normalized;
-    },
-    onSuccess: (normalized) => {
-      queryClient.invalidateQueries({ queryKey: ['teachers'] });
-      toast.success(`${normalized.length} professor(es) importado(s) com sucesso!`);
-    },
+    mutationFn: async (rows) => { const n = rows.map(r => ({ ...r, status: r.status || 'ativo' })); await TeacherApi.bulkCreate(n); await Promise.all(n.map(r => syncUserProfile(r))); return n; },
+    onSuccess: (n) => { queryClient.invalidateQueries({ queryKey: ['teachers'] }); toast.success(`${n.length} professor(es) importado(s)!`); },
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (selectedTeacher) {
-      updateMutation.mutate({ id: selectedTeacher.id, data: formData });
-    } else {
-      createMutation.mutate({ ...formData, status: 'ativo' });
-    }
+  const handleSave = (data) => {
+    if (selectedTeacher) { updateMutation.mutate({ id: selectedTeacher.id, data }); }
+    else { createMutation.mutate({ ...data, status: data.status || 'ativo' }); }
   };
 
-  const handleEdit = (teacher) => {
-    setSelectedTeacher(teacher);
-    setFormData(teacher);
-    setShowForm(true);
+  const getSubjectNames = (ids) => {
+    if (!ids || ids.length === 0) return [];
+    return subjects.filter(s => ids.includes(s.id)).map(s => s.name);
   };
 
-  const filteredTeachers = teachers.filter(teacher =>
-    teacher.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-    teacher.email?.toLowerCase().includes(search.toLowerCase())
+  const filtered = teachers.filter(t =>
+    t.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+    t.email?.toLowerCase().includes(search.toLowerCase())
   );
 
-  const getSubjectNames = (subjectIds) => {
-    if (!subjectIds || subjectIds.length === 0) return [];
-    return subjectIds.map(id => subjects.find(s => s.id === id)?.name).filter(Boolean);
-  };
-
   const columns = [
-    {
-      key: 'full_name',
-      label: 'Professor',
-      render: (row) => (
-        <div className="flex items-center gap-3">
-          <Avatar className="w-10 h-10">
-            <AvatarImage src={row.photo_url} />
-            <AvatarFallback className="bg-emerald-100 text-emerald-700">
-              {row.full_name?.charAt(0)}
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <p className="font-medium text-slate-900">{row.full_name}</p>
-            <p className="text-sm text-slate-500">{row.employee_id || 'Sem matrícula'}</p>
-          </div>
+    { key: 'full_name', label: 'Professor', render: (row) => (
+      <div className="flex items-center gap-3">
+        <Avatar className="w-10 h-10">
+          <AvatarImage src={row.photo_url} />
+          <AvatarFallback className="bg-emerald-100 text-emerald-700">{row.full_name?.charAt(0)}</AvatarFallback>
+        </Avatar>
+        <div>
+          <p className="font-medium text-slate-900">{row.full_name}</p>
+          <p className="text-sm text-slate-500">{row.email}</p>
         </div>
-      ),
-    },
-    {
-      key: 'email',
-      label: 'Contato',
-      render: (row) => (
-        <div className="space-y-1">
-          <p className="text-sm flex items-center gap-1">
-            <Mail className="w-3 h-3 text-slate-400" />
-            {row.email}
-          </p>
-          <p className="text-sm flex items-center gap-1">
-            <Phone className="w-3 h-3 text-slate-400" />
-            {row.phone || '-'}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: 'subject_ids',
-      label: 'Disciplinas',
-      render: (row) => {
-        const subjectNames = getSubjectNames(row.subject_ids);
-        return (
-          <div className="flex flex-wrap gap-1">
-            {subjectNames.length > 0 ? (
-              subjectNames.slice(0, 2).map((name, idx) => (
-                <Badge key={idx} variant="secondary" className="text-xs">
-                  {name}
-                </Badge>
-              ))
-            ) : (
-              <span className="text-slate-400 text-sm">-</span>
-            )}
-            {subjectNames.length > 2 && (
-              <Badge variant="secondary" className="text-xs">
-                +{subjectNames.length - 2}
-              </Badge>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      key: 'contract_type',
-      label: 'Contrato',
-      render: (row) => {
-        const types = {
-          clt: 'CLT',
-          pj: 'PJ',
-          temporario: 'Temporário',
-          estagiario: 'Estagiário',
-        };
-        return <span className="text-slate-600">{types[row.contract_type] || '-'}</span>;
-      },
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (row) => <StatusBadge status={row.status} />,
-    },
-    {
-      key: 'actions',
-      label: 'Ações',
-      render: (row) => (
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={() => handleEdit(row)}>
-            <Edit className="w-4 h-4 text-slate-500" />
-          </Button>
-          {canDeleteTeacher && (
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => {
-                if (confirm('Tem certeza que deseja excluir este professor?')) {
-                  deleteMutation.mutate(row.id);
-                }
-              }}
-            >
-              <Trash2 className="w-4 h-4 text-rose-500" />
-            </Button>
-          )}
-        </div>
-      ),
-    },
+      </div>
+    )},
+    { key: 'phone', label: 'Telefone', render: (row) => <span className="text-slate-600">{row.phone || '-'}</span> },
+    { key: 'subject_ids', label: 'Disciplinas', render: (row) => {
+      const names = getSubjectNames(row.subject_ids);
+      return names.length > 0
+        ? <div className="flex flex-wrap gap-1">{names.slice(0,2).map(n => <Badge key={n} variant="secondary" className="text-xs">{n}</Badge>)}{names.length > 2 && <Badge variant="outline" className="text-xs">+{names.length-2}</Badge>}</div>
+        : <span className="text-slate-400 text-sm">-</span>;
+    }},
+    { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+    { key: 'actions', label: 'Ações', render: (row) => (
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedTeacher(row); setShowDetails(true); }}><Eye className="w-4 h-4 text-slate-500" /></Button>
+        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedTeacher(row); setView('edit'); }}><Edit className="w-4 h-4 text-slate-500" /></Button>
+        {canDeleteTeacher && <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); if (confirm('Excluir este professor?')) deleteMutation.mutate(row.id); }}><Trash2 className="w-4 h-4 text-rose-500" /></Button>}
+      </div>
+    )},
   ];
+
+  if (view === 'success') {
+    return (
+      <div className="max-w-lg mx-auto mt-16 text-center space-y-6">
+        <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto"><CheckCircle className="w-10 h-10 text-emerald-600" /></div>
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">Professor Cadastrado!</h2>
+          <p className="text-slate-500 mt-2"><strong>{savedData?.full_name}</strong> foi cadastrado com sucesso.</p>
+        </div>
+        <div className="flex gap-3 justify-center">
+          <Button variant="outline" onClick={() => { setSavedData(null); setView('new'); }}>Novo Cadastro</Button>
+          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setSavedData(null); setView('list'); }}>Ver Lista de Professores</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'new' || view === 'edit') {
+    return <TeacherForm initialData={view === 'edit' ? selectedTeacher : null} isEdit={view === 'edit'} subjects={subjects} onBack={() => { setView('list'); setSelectedTeacher(null); }} onSave={handleSave} />;
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
+          <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"><ChevronLeft className="w-4 h-4" /> Dashboard</button>
           <h1 className="text-2xl font-bold text-slate-900">Professores</h1>
           <p className="text-slate-500">{teachers.length} professores cadastrados</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowImport(true)}>
-            <Upload className="w-4 h-4 mr-2" /> Importar CSV/Excel
-          </Button>
-          <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { setSelectedTeacher(null); setFormData({}); setShowForm(true); }}>
-            + Novo Professor
-          </Button>
+          <Button variant="outline" onClick={() => setShowImport(true)}><Upload className="w-4 h-4 mr-2" /> Importar CSV/Excel</Button>
+          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setSelectedTeacher(null); setView('new'); }}>+ Novo Professor</Button>
         </div>
       </div>
 
-      <DataTable
-        columns={columns}
-        data={filteredTeachers}
-        isLoading={isLoading}
-        searchPlaceholder="Buscar por nome ou e-mail..."
-        searchValue={search}
-        onSearchChange={setSearch}
-        emptyMessage="Nenhum professor encontrado"
-      />
+      <DataTable columns={columns} data={filtered} isLoading={isLoading} searchPlaceholder="Buscar por nome ou e-mail..." searchValue={search} onSearchChange={setSearch} emptyMessage="Nenhum professor encontrado" />
 
-      {/* Bulk Import */}
-      <BulkImportDialog
-        open={showImport}
-        onOpenChange={setShowImport}
-        label="Professores"
-        schema={TEACHER_SCHEMA}
-        previewColumns={TEACHER_PREVIEW_COLS}
-        onImport={(rows) => bulkImportMutation.mutateAsync(rows)}
-        isImporting={bulkImportMutation.isPending}
-      />
+      <BulkImportDialog open={showImport} onOpenChange={setShowImport} entityName="Professores" schema={TEACHER_SCHEMA} previewColumns={TEACHER_PREVIEW_COLS} onImport={(rows) => bulkImportMutation.mutate(rows)} isLoading={bulkImportMutation.isPending} />
 
-      {/* Form Modal */}
-      <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <Dialog open={showDetails} onOpenChange={setShowDetails}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              {selectedTeacher ? 'Editar Professor' : 'Novo Professor'}
-            </DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2">
-                <Label>Nome Completo *</Label>
-                <Input
-                  value={formData.full_name || ''}
-                  onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                  required
-                />
-              </div>
+            <div className="flex items-center gap-3">
+              <Avatar className="w-14 h-14">
+                <AvatarImage src={selectedTeacher?.photo_url} />
+                <AvatarFallback className="bg-emerald-100 text-emerald-700 text-2xl">{selectedTeacher?.full_name?.charAt(0)}</AvatarFallback>
+              </Avatar>
               <div>
-                <Label>Matrícula Funcional</Label>
-                <Input
-                  value={formData.employee_id || ''}
-                  onChange={(e) => setFormData({ ...formData, employee_id: e.target.value })}
-                />
-              </div>
-              <div>
-                <Label>CPF</Label>
-                <Input
-                  value={formData.cpf || ''}
-                  onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
-                />
-              </div>
-              <div>
-                <Label>E-mail *</Label>
-                <Input
-                  type="email"
-                  value={formData.email || ''}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                />
-              </div>
-              <div>
-                <Label>Telefone *</Label>
-                <Input
-                  value={formData.phone || ''}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  required
-                />
-              </div>
-              <div>
-                <Label>Data de Nascimento</Label>
-                <Input
-                  type="date"
-                  value={formData.birth_date || ''}
-                  onChange={(e) => setFormData({ ...formData, birth_date: e.target.value })}
-                />
-              </div>
-              <div>
-                <Label>Gênero</Label>
-                <Select
-                  value={formData.gender || ''}
-                  onValueChange={(value) => setFormData({ ...formData, gender: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="masculino">Masculino</SelectItem>
-                    <SelectItem value="feminino">Feminino</SelectItem>
-                    <SelectItem value="outro">Outro</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Formação</Label>
-                <Select
-                  value={formData.education_level || ''}
-                  onValueChange={(value) => setFormData({ ...formData, education_level: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="graduacao">Graduação</SelectItem>
-                    <SelectItem value="especializacao">Especialização</SelectItem>
-                    <SelectItem value="mestrado">Mestrado</SelectItem>
-                    <SelectItem value="doutorado">Doutorado</SelectItem>
-                    <SelectItem value="pos_doutorado">Pós-Doutorado</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Área de Formação</Label>
-                <Input
-                  value={formData.degree_area || ''}
-                  onChange={(e) => setFormData({ ...formData, degree_area: e.target.value })}
-                />
-              </div>
-              <div>
-                <Label>Tipo de Contrato</Label>
-                <Select
-                  value={formData.contract_type || ''}
-                  onValueChange={(value) => setFormData({ ...formData, contract_type: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="clt">CLT</SelectItem>
-                    <SelectItem value="pj">PJ</SelectItem>
-                    <SelectItem value="temporario">Temporário</SelectItem>
-                    <SelectItem value="estagiario">Estagiário</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Carga Horária Semanal</Label>
-                <Input
-                  type="number"
-                  value={formData.workload_hours || ''}
-                  onChange={(e) => setFormData({ ...formData, workload_hours: Number(e.target.value) })}
-                />
-              </div>
-              <div>
-                <Label>Data de Admissão</Label>
-                <Input
-                  type="date"
-                  value={formData.hire_date || ''}
-                  onChange={(e) => setFormData({ ...formData, hire_date: e.target.value })}
-                />
-              </div>
-              <div>
-                <Label>Status</Label>
-                <Select
-                  value={formData.status || 'ativo'}
-                  onValueChange={(value) => setFormData({ ...formData, status: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ativo">Ativo</SelectItem>
-                    <SelectItem value="inativo">Inativo</SelectItem>
-                    <SelectItem value="licenca">Licença</SelectItem>
-                    <SelectItem value="ferias">Férias</SelectItem>
-                    <SelectItem value="afastado">Afastado</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="col-span-2">
-                <Label>Observações</Label>
-                <Textarea
-                  value={formData.notes || ''}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  rows={3}
-                />
+                <h3 className="text-xl font-bold text-slate-900">{selectedTeacher?.full_name}</h3>
+                <p className="text-slate-500">{selectedTeacher?.email}</p>
+                <StatusBadge status={selectedTeacher?.status} className="mt-1" />
               </div>
             </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
-                Cancelar
-              </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
-                {selectedTeacher ? 'Salvar Alterações' : 'Cadastrar Professor'}
-              </Button>
-            </DialogFooter>
-          </form>
+          </DialogHeader>
+          {selectedTeacher && (
+            <div className="space-y-4 mt-2">
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                {[['Telefone', selectedTeacher.phone || '-'],
+                  ['Formação', selectedTeacher.education_level || '-'],
+                  ['Área', selectedTeacher.degree_area || '-'],
+                  ['Contrato', selectedTeacher.contract_type || '-'],
+                  ['Carga Horária', selectedTeacher.workload_hours ? `${selectedTeacher.workload_hours}h/sem` : '-'],
+                  ['Matrícula', selectedTeacher.employee_id || '-'],
+                ].map(([k, v]) => <div key={k}><p className="text-slate-500 text-xs">{k}</p><p className="font-medium text-slate-800">{v}</p></div>)}
+              </div>
+              {selectedTeacher.subject_ids?.length > 0 && (
+                <div>
+                  <p className="text-xs text-slate-500 mb-2">Disciplinas</p>
+                  <div className="flex flex-wrap gap-1">{getSubjectNames(selectedTeacher.subject_ids).map(n => <Badge key={n} variant="secondary">{n}</Badge>)}</div>
+                </div>
+              )}
+              <div className="flex gap-2 pt-2 border-t">
+                <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => { setShowDetails(false); setView('edit'); }}>
+                  <Edit className="w-4 h-4 mr-2" /> Editar
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

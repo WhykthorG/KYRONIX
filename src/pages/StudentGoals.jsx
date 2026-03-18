@@ -224,6 +224,8 @@ export default function StudentGoals() {
   return (
     <div className="p-6 max-w-7xl mx-auto">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Minhas Metas"
         subtitle="Defina, acompanhe e alcance seus objetivos acadêmicos e pessoais"
         action={() => setShowTemplateDialog(true)}

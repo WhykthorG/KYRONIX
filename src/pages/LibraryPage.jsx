@@ -171,6 +171,8 @@ export default function LibraryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Biblioteca"
         subtitle="Gerenciamento do acervo e empréstimos"
         action={() => { setSelectedItem(null); setFormData({}); setShowForm(true); }}

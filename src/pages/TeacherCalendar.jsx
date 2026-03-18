@@ -217,6 +217,8 @@ export default function TeacherCalendar() {
   return (
     <div className="p-6 max-w-7xl mx-auto">
       <PageHeader
+          backTo="/TeacherPortal"
+          backLabel="Portal do Professor"
         title="Calendário do Professor"
         subtitle="Visualização unificada de aulas, eventos e compromissos"
         action={() => {

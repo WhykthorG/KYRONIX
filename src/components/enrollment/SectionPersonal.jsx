@@ -32,6 +32,7 @@ export default function SectionPersonal({ data, onChange, errors }) {
             placeholder="000.000.000-00"
             value={data.cpf || ''}
             onChange={(e) => field('cpf', formatCPF(e.target.value))}
+            maxLength={14}
             className={`mt-1 ${errors.cpf ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
           />
           {errors.cpf && <p className="text-xs text-red-500 mt-1">{errors.cpf}</p>}

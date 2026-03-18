@@ -1,5 +1,4 @@
-// Re-exports everything from enrollmentUtilsDialog.jsx
-// (the original file kept its name; this shim satisfies all imports)
+// Re-exports de @/lib/validators para compatibilidade com imports existentes
 export {
   validateCPF,
   formatCPF,
@@ -7,11 +6,15 @@ export {
   validatePhone,
   formatCEP,
   validateCEP,
-  validateGmail,
   validateDate,
   formatDateInput,
   toISODate,
   generateRA,
   BRAZIL_STATES,
   ENTRY_PERIODS,
-} from './enrollmentUtilsDialog';
+} from '@/lib/validators';
+
+// validateGmail permanece aqui (específico da matrícula)
+export function validateGmail(email) {
+  return /^[a-zA-Z0-9._%+\-]+@gmail\.com$/.test(String(email).trim());
+}

@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const actions = [
-  { name: 'Novo Aluno', icon: UserPlus, page: 'Students', color: 'bg-indigo-500' },
+  { name: 'Novo Aluno', icon: UserPlus, page: 'Registration?mode=matricula', color: 'bg-indigo-500' },
   { name: 'Lançar Notas', icon: ClipboardList, page: 'Grades', color: 'bg-emerald-500' },
   { name: 'Frequência', icon: Clock, page: 'Attendance', color: 'bg-blue-500' },
   { name: 'Nova Atividade', icon: FileText, page: 'Assignments', color: 'bg-purple-500' },

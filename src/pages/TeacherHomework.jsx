@@ -99,7 +99,9 @@ export default function TeacherHomework() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Tarefas de Casa" subtitle="Registre e acompanhe as tarefas dos alunos"
+      <PageHeader
+          backTo="/TeacherPortal"
+          backLabel="Portal do Professor" title="Tarefas de Casa" subtitle="Registre e acompanhe as tarefas dos alunos"
         action={() => { setSelectedHW(null); setFormData({}); setShowForm(true); }} actionLabel="Nova Tarefa" />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>

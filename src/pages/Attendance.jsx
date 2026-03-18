@@ -129,6 +129,8 @@ export default function Attendance() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Controle de Frequência"
         subtitle="Registre a presença dos alunos"
       />

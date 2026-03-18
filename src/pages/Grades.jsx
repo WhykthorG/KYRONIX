@@ -136,6 +136,8 @@ export default function Grades() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Lançamento de Notas"
         subtitle="Gerencie as notas dos alunos por turma e disciplina"
       />

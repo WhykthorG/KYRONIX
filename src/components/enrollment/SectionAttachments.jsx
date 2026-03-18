@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const BUCKET = import.meta.env.VITE_STORAGE_BUCKET ?? 'edugest-files';
+const BUCKET = import.meta.env.VITE_STORAGE_BUCKET ?? 'project-wg-files';
 
 export default function SectionAttachments({ attachments, onChange, errors }) {
   const fileRef = useRef();

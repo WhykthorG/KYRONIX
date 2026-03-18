@@ -79,6 +79,8 @@ export default function Reports() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Relatórios"
         subtitle="Análises e indicadores do sistema"
       />
