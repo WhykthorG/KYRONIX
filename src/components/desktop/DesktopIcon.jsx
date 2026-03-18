@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/context-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange }) {
+export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange, dragConstraintsRef }) {
   const [selected, setSelected] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
@@ -22,6 +22,8 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
     <motion.div
       drag
       dragMomentum={false}
+      dragConstraints={dragConstraintsRef || undefined}
+      dragElastic={0.1}
       animate={initialPosition}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       style={{ position: 'absolute', cursor: dragging ? 'grabbing' : 'grab', zIndex: dragging ? 50 : selected ? 10 : 5 }}
