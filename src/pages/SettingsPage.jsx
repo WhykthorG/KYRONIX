@@ -15,8 +15,8 @@ import { toast } from 'sonner';
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
-    schoolName: 'EduGestão Escola',
-    schoolEmail: 'contato@edugestao.com.br',
+    schoolName: 'Project WG Escola',
+    schoolEmail: 'contato@projectwg.com.br',
     schoolPhone: '(11) 99999-9999',
     schoolAddress: 'Rua da Educação, 123 - Centro',
     notifyNewEnrollment: true,

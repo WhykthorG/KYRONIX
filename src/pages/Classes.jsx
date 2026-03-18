@@ -109,6 +109,8 @@ export default function Classes() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Turmas"
         subtitle={`${classes.length} turmas cadastradas`}
         action={() => { setSelectedClass(null); setFormData({}); setShowForm(true); }}

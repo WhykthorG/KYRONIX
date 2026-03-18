@@ -30,6 +30,14 @@ const AppShell = () => {
 
     const checkFirstAccess = async () => {
       try {
+        const justLoggedIn = sessionStorage.getItem('just_logged_in') === 'true';
+        // Remove a flag IMEDIATAMENTE após ler, para que um "F5" ou abrir nova aba
+        // (que copia a sessão) não exiba a tela novamente. O modal só aparecerá
+        // literalmente 1 vez após o clique no botão de entrar.
+        sessionStorage.removeItem('just_logged_in');
+        
+        if (!justLoggedIn) return; // Só mostra logo após o login
+        
         const profiles = await UserProfileApi.filter({ user_email: userEmail });
         const profile = profiles[0];
         if (profile?.notes?.includes('[primeiro_acesso]')) {
@@ -55,6 +63,22 @@ const AppShell = () => {
     }
   }, [isAuthenticated]);
 
+  const handleCloseFirstAccess = async () => {
+    setFirstAccess(false);
+    sessionStorage.removeItem('just_logged_in');
+    if (!profileId) return;
+    try {
+      const profiles = await UserProfileApi.filter({ id: profileId });
+      const profile = profiles[0];
+      if (profile && profile.notes && profile.notes.includes('[primeiro_acesso]')) {
+        const newNotes = profile.notes.replace('[primeiro_acesso]', '').trim();
+        await UserProfileApi.update(profileId, { notes: newNotes });
+      }
+    } catch (err) {
+      console.error('Failed to update first access flag', err);
+    }
+  };
+
   if (isLoadingAuth) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-slate-900">
@@ -77,7 +101,7 @@ const AppShell = () => {
       {/* First access modal */}
       <ChangePasswordModal
         open={firstAccess}
-        onClose={() => setFirstAccess(false)}
+        onClose={handleCloseFirstAccess}
         userEmail={userEmail}
         profileId={profileId}
       />

@@ -135,6 +135,8 @@ export default function Assignments() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Atividades"
         subtitle={`${assignments.length} atividades cadastradas`}
         action={() => { setSelectedAssignment(null); setFormData({}); setShowForm(true); }}

@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, Bell, X, CheckCheck } from 'lucide-react';
+import { LogOut, Bell, X, CheckCheck, MinusSquare, PinOff, ArrowUpSquare, Play, Pin } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 
 const STORAGE_KEY = 'edu_notifications_v1';
 
@@ -13,7 +20,7 @@ function getStoredNotifications() {
   return [
     {
       id: 'welcome',
-      title: 'Bem-vindo ao EduGestão!',
+      title: 'Bem-vindo ao Project WG!',
       message: 'Sistema de gestão escolar. Use o menu para navegar entre os módulos.',
       time: new Date().toISOString(),
       read: false,
@@ -22,7 +29,18 @@ function getStoredNotifications() {
   ];
 }
 
-export default function Taskbar({ openWindows, onTaskClick, onStartClick, startOpen, currentTime }) {
+export default function Taskbar({ 
+  openWindows, 
+  onTaskClick, 
+  onStartClick, 
+  onCloseTask,
+  onMinimizeTask,
+  onToggleAlwaysOnTop,
+  onUnpinTask,
+  onOpenApp,
+  startOpen, 
+  currentTime 
+}) {
   const { logout } = useAuth();
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState(getStoredNotifications);
@@ -43,7 +61,7 @@ export default function Taskbar({ openWindows, onTaskClick, onStartClick, startO
   };
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 backdrop-blur-md flex items-center px-2 gap-1 z-[9999] border-t border-white/10">
+    <div className="fixed bottom-0 left-0 right-0 h-12 bg-slate-900/95 backdrop-blur-md flex items-center px-2 gap-1 z-[9999] border-t border-white/10">
       {/* Start Button */}
       <button
         onClick={onStartClick}
@@ -54,7 +72,7 @@ export default function Taskbar({ openWindows, onTaskClick, onStartClick, startO
         <div className="w-5 h-5 rounded bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
           <span className="text-[10px] font-bold">E</span>
         </div>
-        <span className="hidden sm:block">EduGestão</span>
+        <span className="hidden sm:block">Project WG</span>
       </button>
 
       <div className="w-px h-6 bg-white/20 mx-1" />
@@ -62,16 +80,76 @@ export default function Taskbar({ openWindows, onTaskClick, onStartClick, startO
       {/* Open windows */}
       <div className="flex items-center gap-1 flex-1 overflow-x-auto">
         {openWindows.map(win => (
-          <button
-            key={win.id}
-            onClick={() => onTaskClick(win.id)}
-            className={`flex items-center gap-2 px-3 h-8 rounded-lg text-sm text-white truncate max-w-[160px] transition-all ${
-              win.focused ? 'bg-white/20 border border-white/30' : 'hover:bg-white/10'
-            } ${win.minimized ? 'opacity-60' : ''}`}
-          >
-            {win.icon && <win.icon className="w-4 h-4 flex-shrink-0" style={{ color: win.iconColor }} />}
-            <span className="truncate">{win.title}</span>
-          </button>
+          <ContextMenu key={win.id}>
+            <ContextMenuTrigger asChild>
+              <button
+                onClick={() => {
+                  if (win.isOpen) {
+                    onTaskClick(win.id);
+                  } else {
+                    onOpenApp(win.id);
+                  }
+                }}
+                className={`flex items-center gap-2 px-3 h-8 rounded-lg text-sm text-white truncate max-w-[160px] transition-all ${
+                  win.focused && win.isOpen ? 'bg-white/20 border border-white/30' : 'hover:bg-white/10'
+                } ${win.minimized || !win.isOpen ? 'opacity-60' : ''}`}
+              >
+                {win.icon && <win.icon className="w-4 h-4 flex-shrink-0" style={{ color: win.iconColor }} />}
+                <span className="truncate">{win.title}</span>
+              </button>
+            </ContextMenuTrigger>
+
+            {/* @ts-ignore */}
+            <ContextMenuContent className="w-48 bg-slate-900/95 backdrop-blur border-slate-700 text-slate-200">
+              {!win.isOpen && (
+                <>
+                  {/* @ts-ignore */}
+                  <ContextMenuItem onClick={() => onOpenApp(win.id)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+                    <Play className="w-4 h-4 mr-2" />
+                    Abrir Aplicativo
+                  </ContextMenuItem>
+                  {/* @ts-ignore */}
+                  <ContextMenuSeparator className="bg-slate-700" />
+                </>
+              )}
+              {win.isOpen && (
+                <>
+                  {/* @ts-ignore */}
+                  <ContextMenuItem onClick={() => onMinimizeTask(win.id)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+                    <MinusSquare className="w-4 h-4 mr-2" />
+                    {win.minimized ? 'Restaurar Janela' : 'Minimizar Janela'}
+                  </ContextMenuItem>
+
+                  {/* @ts-ignore */}
+                  <ContextMenuItem onClick={() => onToggleAlwaysOnTop(win.id)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+                    <ArrowUpSquare className={`w-4 h-4 mr-2 ${win.alwaysOnTop ? 'text-amber-400' : ''}`} />
+                    {win.alwaysOnTop ? 'Remover do Topo' : 'Fixar no Topo'}
+                  </ContextMenuItem>
+                  
+                  {/* @ts-ignore */}
+                  <ContextMenuSeparator className="bg-slate-700" />
+                </>
+              )}
+
+              {/* @ts-ignore */}
+              <ContextMenuItem onClick={() => onUnpinTask(win.id)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+                {win.isPinned ? <PinOff className="w-4 h-4 mr-2 text-amber-500" /> : <Pin className="w-4 h-4 mr-2 text-amber-500" />}
+                {win.isPinned ? 'Desfixar da Barra' : 'Fixar na Barra'}
+              </ContextMenuItem>
+
+              {win.isOpen && (
+                <>
+                  {/* @ts-ignore */}
+                  <ContextMenuSeparator className="bg-slate-700" />
+                  {/* @ts-ignore */}
+                  <ContextMenuItem onClick={() => onCloseTask(win.id)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white text-rose-400">
+                    <X className="w-4 h-4 mr-2" />
+                    Fechar Janela
+                  </ContextMenuItem>
+                </>
+              )}
+            </ContextMenuContent>
+          </ContextMenu>
         ))}
       </div>
 

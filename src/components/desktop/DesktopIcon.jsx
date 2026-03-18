@@ -1,13 +1,24 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Play, Pin, PinOff, Trash2, Info, School } from 'lucide-react';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-export default function DesktopIcon({ app, onOpen, initialPosition, onPositionChange }) {
+export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange }) {
   const [selected, setSelected] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
   const didDrag = useRef(false);
 
   return (
+    <>
     <motion.div
       drag
       dragMomentum={false}
@@ -40,22 +51,100 @@ export default function DesktopIcon({ app, onOpen, initialPosition, onPositionCh
         setSelected(false);
       }}
     >
-      <div className={`flex flex-col items-center gap-1 p-2 rounded-xl w-20 transition-all select-none ${
-        selected ? 'bg-white/25' : dragging ? 'bg-white/20 scale-105' : 'hover:bg-white/10'
-      }`}>
-        <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
-          style={{ background: app.bgColor || 'rgba(255,255,255,0.15)' }}
-        >
-          {app.icon && <app.icon className="w-7 h-7" style={{ color: app.iconColor || 'white' }} />}
-        </div>
-        <span
-          className="text-white text-xs text-center leading-tight font-medium w-full"
-          style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}
-        >
-          {app.title}
-        </span>
-      </div>
+      <ContextMenu>
+        <ContextMenuTrigger className="block">
+          <div className={`flex flex-col items-center gap-1 p-2 rounded-xl w-20 transition-all select-none ${
+            selected ? 'bg-white/25' : dragging ? 'bg-white/20 scale-105' : 'hover:bg-white/10'
+          }`}>
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
+              style={{ background: app.bgColor || 'rgba(255,255,255,0.15)' }}
+            >
+              {app.icon && <app.icon className="w-7 h-7" style={{ color: app.iconColor || 'white' }} />}
+            </div>
+            <span
+              className="text-white text-xs text-center leading-tight font-medium w-full"
+              style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}
+            >
+              {app.title}
+            </span>
+          </div>
+        </ContextMenuTrigger>
+        
+        {/* @ts-ignore */}
+        <ContextMenuContent className="w-48 bg-slate-900/95 backdrop-blur border-slate-700 text-slate-200">
+          {/* @ts-ignore */}
+          <ContextMenuItem onClick={() => { onOpen(app.id); setSelected(false); }} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+            <Play className="w-4 h-4 mr-2 text-emerald-400" />
+            Abrir Aplicativo
+          </ContextMenuItem>
+          
+          {/* @ts-ignore */}
+          <ContextMenuSeparator className="bg-slate-700" />
+
+          {/* @ts-ignore */}
+          <ContextMenuItem onClick={onPin} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+            {isPinned ? <PinOff className="w-4 h-4 mr-2 text-amber-400" /> : <Pin className="w-4 h-4 mr-2 text-amber-400" />}
+            {isPinned ? 'Desfixar da Barra' : 'Fixar na Barra'}
+          </ContextMenuItem>
+          
+          {/* @ts-ignore */}
+          <ContextMenuItem onClick={onRemove} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white text-rose-400">
+            <Trash2 className="w-4 h-4 mr-2" />
+            Remover Atalho
+          </ContextMenuItem>
+
+          {/* @ts-ignore */}
+          <ContextMenuSeparator className="bg-slate-700" />
+          
+          {/* @ts-ignore */}
+          <ContextMenuItem onClick={() => setPropertiesOpen(true)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
+            <Info className="w-4 h-4 mr-2 text-slate-400" />
+            Propriedades
+          </ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
     </motion.div>
+
+    {/* @ts-ignore */}
+    <Dialog open={propertiesOpen} onOpenChange={setPropertiesOpen}>
+      {/* @ts-ignore */}
+      <DialogContent className="bg-slate-900 border-slate-700 text-white sm:max-w-[400px]">
+        {/* @ts-ignore */}
+        <DialogHeader>
+          <div 
+            className="mx-auto w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-black/50"
+            style={{ background: app.bgColor || 'rgba(255,255,255,0.15)' }}
+          >
+            {app.icon && <app.icon className="w-7 h-7" style={{ color: app.iconColor || 'white' }} />}
+          </div>
+          <DialogTitle className="text-center text-xl">{app.title}</DialogTitle>
+          <DialogDescription className="text-center text-slate-400">
+            Propriedades do Módulo
+          </DialogDescription>
+        </DialogHeader>
+        <div className="mt-4 space-y-4 text-sm text-slate-300">
+          <div className="flex justify-between py-2 border-b border-slate-800">
+            <span className="text-slate-500">ID do Módulo</span>
+            <span className="font-mono text-indigo-300">{app.id}</span>
+          </div>
+          <div className="flex justify-between py-2 border-b border-slate-800">
+            <span className="text-slate-500">Página Destino</span>
+            <span className="font-mono">{app.page}.jsx</span>
+          </div>
+          <div className="flex flex-col gap-2 py-2 border-b border-slate-800">
+            <span className="text-slate-500">Perfis com Acesso:</span>
+            <div className="flex flex-wrap gap-1">
+              {app.roles.map(role => (
+                <span key={role} className="bg-slate-800 px-2 py-0.5 rounded text-xs font-medium text-slate-300">
+                  {role}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }

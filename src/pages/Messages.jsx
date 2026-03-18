@@ -123,6 +123,8 @@ export default function Messages() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Comunicados"
         subtitle={`${messages.length} comunicados enviados`}
         action={() => { setSelectedMessage(null); setFormData({ channels: ['app'] }); setShowForm(true); }}

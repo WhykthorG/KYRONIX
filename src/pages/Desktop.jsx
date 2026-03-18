@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard, GraduationCap, Users, School, BookOpen,
   ClipboardList, Clock, FileText, Calendar, MessageSquare,
-  Library, BarChart3, Settings, Target, Shield, BookMarked
+  Library, BarChart3, Settings, Target, Shield, BookMarked,
+  RefreshCw, LayoutGrid, Info, Plus
 } from 'lucide-react';
 import Window from '@/components/desktop/Window';
 import Taskbar from '@/components/desktop/Taskbar';
@@ -13,6 +15,15 @@ import NotificationBar from '@/components/desktop/NotificationBar';
 import ChatHub from '@/components/chat/ChatHub';
 import { createPageUrl } from '@/utils';
 import { usePermissions } from '@/components/hooks/usePermissions';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  ContextMenuShortcut,
+} from "@/components/ui/context-menu";
 
 const ALL_APPS = [
   { id: 'dashboard',       title: 'Dashboard',        icon: LayoutDashboard, iconColor: '#6366f1', bgColor: '#1e1b4b', page: 'Dashboard',        roles: ['coordenador', 'secretario', 'administrador'] },
@@ -43,14 +54,51 @@ const getApp = (id) => ALL_APPS.find(a => a.id === id);
 
 export default function Desktop() {
   const { profileType } = usePermissions();
+  const queryClient = useQueryClient();
   const [windows, setWindows] = useState([]);
   const [zCounter, setZCounter] = useState(100);
   const [startOpen, setStartOpen] = useState(false);
   const [time, setTime] = useState('');
+  const [systemInfoOpen, setSystemInfoOpen] = useState(false);
 
-  const APPS = profileType
+  // Filter available apps by role
+  const APPS = useMemo(() => profileType
     ? ALL_APPS.filter(app => app.roles.includes(profileType))
-    : ALL_APPS;
+    : ALL_APPS, [profileType]);
+
+  // Dynamic Desktop Shortcuts State
+  const [desktopAppsIds, setDesktopAppsIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('edu_desktop_shortcuts_v1');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    // Default: use all available APPS
+    return APPS.map(a => a.id);
+  });
+
+  // Since APPS can load asynchronously based on auth, sync with defaults if empty
+  useEffect(() => {
+    if (desktopAppsIds.length === 0 && APPS.length > 0) {
+      setDesktopAppsIds(APPS.map(a => a.id));
+    }
+  }, [APPS, desktopAppsIds.length]);
+
+  useEffect(() => {
+    localStorage.setItem('edu_desktop_shortcuts_v1', JSON.stringify(desktopAppsIds));
+  }, [desktopAppsIds]);
+
+  // Taskbar Pinned Apps State
+  const [pinnedAppsIds, setPinnedAppsIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('edu_taskbar_pinned_v1');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return []; // Empty by default
+  });
+
+  useEffect(() => {
+    localStorage.setItem('edu_taskbar_pinned_v1', JSON.stringify(pinnedAppsIds));
+  }, [pinnedAppsIds]);
 
   const CELL_W = 88;
   const CELL_H = 90;
@@ -159,9 +207,35 @@ export default function Desktop() {
   const focusWindow = (id) => {
     setZCounter(z => z + 1);
     setWindows(prev => prev.map(w => w.id === id
-      ? { ...w, zIndex: zCounter + 1, focused: true, minimized: false }
+      ? { ...w, zIndex: w.alwaysOnTop ? 5000 + zCounter : zCounter + 1, focused: true, minimized: false }
       : { ...w, focused: false }
     ));
+  };
+
+  const toggleAlwaysOnTop = (id) => {
+    setWindows(prev => prev.map(w => {
+      if (w.id === id) {
+        const nextAlwaysOnTop = !w.alwaysOnTop;
+        const newZ = nextAlwaysOnTop ? 5000 + zCounter : zCounter + 1;
+        setZCounter(z => z + 1); // bump global counter just to be safe
+        return { ...w, alwaysOnTop: nextAlwaysOnTop, zIndex: newZ, focused: true, minimized: false };
+      }
+      return w;
+    }));
+  };
+
+  const removeShortcut = (id) => {
+    setDesktopAppsIds(prev => prev.filter(appId => appId !== id));
+  };
+
+  const addShortcut = (id) => {
+    if (!desktopAppsIds.includes(id)) setDesktopAppsIds(prev => [...prev, id]);
+  };
+
+  const togglePinTaskbar = (id) => {
+    setPinnedAppsIds(prev => 
+      prev.includes(id) ? prev.filter(appId => appId !== id) : [...prev, id]
+    );
   };
 
   const taskClick = (id) => {
@@ -172,75 +246,188 @@ export default function Desktop() {
 
   const openTaskbarWindows = windows.map(w => {
     const app = getApp(w.id);
-    return { ...w, title: app?.title, icon: app?.icon, iconColor: app?.iconColor };
+    return { ...w, title: app?.title, icon: app?.icon, iconColor: app?.iconColor, isPinned: false, isOpen: true };
   });
 
+  const pinnedTaskbarItems = pinnedAppsIds
+    .filter(id => !windows.some(w => w.id === id)) // don't show duplicates if open
+    .map(id => {
+      const app = getApp(id);
+      return { id, title: app?.title, icon: app?.icon, iconColor: app?.iconColor, isPinned: true, focused: false, minimized: false, isOpen: false };
+    });
+
+  const allTaskbarItems = [...pinnedTaskbarItems, ...openTaskbarWindows];
+
+  const handleRefreshData = () => {
+    queryClient.invalidateQueries();
+  };
+
+  const handleRearrangeIcons = () => {
+    setIconPositions({});
+    localStorage.removeItem('desktop_icon_positions_v3');
+  };
+
   return (
-    <div
-      className="fixed inset-0 overflow-hidden select-none"
-      style={{
-        backgroundImage: 'url(https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6997b2eff206b9868152a202/709919cfe_LiquidGlassPurpleupscaled.png)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      <NotificationBar />
+    <ContextMenu>
+      <div
+        className="fixed inset-0 overflow-hidden select-none"
+        style={{
+          backgroundImage: 'url(https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6997b2eff206b9868152a202/709919cfe_LiquidGlassPurpleupscaled.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        <NotificationBar />
 
-      <div className="absolute inset-0 top-10 bottom-12">
-        {APPS.map(app => (
-          <DesktopIcon
-            key={app.id}
-            app={app}
-            onOpen={openApp}
-            initialPosition={computedPositions[app.id] || { x: 8, y: 8 }}
-            onPositionChange={handlePositionChange}
-          />
-        ))}
-      </div>
-
-      <div className="absolute inset-0 top-10 bottom-12">
-        <AnimatePresence>
-          {windows.filter(w => !w.minimized).map(win => {
-            const app = getApp(win.id);
-            if (!app) return null;
-            return (
-              <Window
-                key={win.id}
-                id={win.id}
-                title={app.title}
-                icon={app.icon}
-                iconColor={app.iconColor}
-                zIndex={win.zIndex}
-                onClose={() => closeWindow(win.id)}
-                onMinimize={() => minimizeWindow(win.id)}
-                onFocus={() => focusWindow(win.id)}
-              >
-                <iframe
-                  src={createPageUrl(app.page)}
-                  className="w-full h-full border-0"
-                  title={app.title}
+        {/* This trigger covers the desktop area for custom context menu */}
+        <ContextMenuTrigger className="block w-full h-full relative z-0">
+          <div className="absolute inset-0 top-10 bottom-12 overflow-hidden">
+            {desktopAppsIds.map(id => {
+              const app = getApp(id);
+              if (!app) return null;
+              return (
+                <DesktopIcon
+                  key={app.id}
+                  app={app}
+                  onOpen={openApp}
+                  // @ts-ignore
+                  onRemove={() => removeShortcut(app.id)}
+                  onPin={() => togglePinTaskbar(app.id)}
+                  isPinned={pinnedAppsIds.includes(app.id)}
+                  initialPosition={computedPositions[app.id] || { x: 8, y: 8 }}
+                  onPositionChange={handlePositionChange}
                 />
-              </Window>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          <div className="absolute inset-0 top-10 bottom-12 pointer-events-none z-10">
+            <AnimatePresence>
+              {windows.filter(w => !w.minimized).map(win => {
+                const app = getApp(win.id);
+                if (!app) return null;
+                return (
+                  <Window
+                    key={win.id}
+                    id={win.id}
+                    title={app.title}
+                    icon={app.icon}
+                    iconColor={app.iconColor}
+                    zIndex={win.zIndex}
+                    // @ts-ignore
+                    alwaysOnTop={win.alwaysOnTop}
+                    onClose={() => closeWindow(win.id)}
+                    onMinimize={() => minimizeWindow(win.id)}
+                    onFocus={() => focusWindow(win.id)}
+                  >
+                    <iframe
+                      src={createPageUrl(app.page)}
+                      className="w-full h-full border-0 pointer-events-auto"
+                      title={app.title}
+                    />
+                  </Window>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+
+          <ChatHub />
+        </ContextMenuTrigger>
+
+        {/* Start Menu Overlay - ABOVE the trigger, SAME level as taskbar coordinating z-index manually */}
+        <AnimatePresence>
+          {startOpen && (
+            <div key="start-menu-floating" className="fixed inset-0 pointer-events-none z-[10000]">
+              <div className="pointer-events-auto w-full h-full relative">
+                <StartMenu apps={APPS} onOpenApp={openApp} onClose={() => setStartOpen(false)} />
+              </div>
+            </div>
+          )}
         </AnimatePresence>
+
+        <Taskbar
+          openWindows={allTaskbarItems}
+          onTaskClick={taskClick}
+          onStartClick={() => setStartOpen(o => !o)}
+          // @ts-ignore
+          onCloseTask={closeWindow}
+          onMinimizeTask={minimizeWindow}
+          onToggleAlwaysOnTop={toggleAlwaysOnTop}
+          onUnpinTask={togglePinTaskbar}
+          onOpenApp={openApp}
+          startOpen={startOpen}
+          currentTime={time}
+        />
       </div>
 
-      <AnimatePresence>
-        {startOpen && (
-          <StartMenu apps={APPS} onOpenApp={openApp} onClose={() => setStartOpen(false)} />
-        )}
-      </AnimatePresence>
+      <ContextMenuContent className="w-56 bg-white/5 backdrop-blur-2xl border-white/10 text-white rounded-xl shadow-2xl overflow-hidden p-1 shadow-black/50">
+        <ContextMenuItem onClick={() => setStartOpen(true)} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
+          <Plus className="w-4 h-4 mr-2 text-indigo-400" />
+          Novo Atalho
+          <ContextMenuShortcut>Start</ContextMenuShortcut>
+        </ContextMenuItem>
+        
+        <ContextMenuSeparator className="bg-white/10 mx-1" />
 
-      <ChatHub />
+        <ContextMenuItem onClick={handleRefreshData} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
+          <RefreshCw className="w-4 h-4 mr-2 text-emerald-400" />
+          Atualizar Área de Trabalho
+          <ContextMenuShortcut>F5</ContextMenuShortcut>
+        </ContextMenuItem>
+        
+        <ContextMenuItem onClick={handleRearrangeIcons} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
+          <LayoutGrid className="w-4 h-4 mr-2 text-blue-400" />
+          Organizar Ícones
+        </ContextMenuItem>
 
-      <Taskbar
-        openWindows={openTaskbarWindows}
-        onTaskClick={taskClick}
-        onStartClick={() => setStartOpen(o => !o)}
-        startOpen={startOpen}
-        currentTime={time}
-      />
-    </div>
+        <ContextMenuSeparator className="bg-white/10 mx-1" />
+        
+        <ContextMenuItem onClick={() => setSystemInfoOpen(true)} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
+          <Info className="w-4 h-4 mr-2 text-slate-400" />
+          Sobre o Sistema
+        </ContextMenuItem>
+      </ContextMenuContent>
+
+      <Dialog open={systemInfoOpen} onOpenChange={setSystemInfoOpen}>
+        <DialogContent className="bg-slate-900/90 backdrop-blur-3xl border-slate-700 text-white sm:max-w-[425px] rounded-3xl overflow-hidden shadow-2xl shadow-black">
+          <DialogHeader>
+            <div className="mx-auto w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center mb-4 shadow-xl shadow-indigo-500/20 rotate-3">
+              <School className="w-8 h-8 text-white" />
+            </div>
+            <DialogTitle className="text-center text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+              Project WG
+            </DialogTitle>
+            <DialogDescription className="text-center text-slate-400">
+              Sistema Integrado de Gestão Escolar
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-6 space-y-4 text-sm">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                <span className="text-slate-500 block text-[10px] uppercase tracking-wider mb-1">Versão</span>
+                <span className="font-mono text-indigo-300">1.0.0</span>
+              </div>
+              <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                <span className="text-slate-500 block text-[10px] uppercase tracking-wider mb-1">Status</span>
+                <span className="text-emerald-400 font-medium">Online</span>
+              </div>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl space-y-3">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-slate-500">Arquitetura</span>
+                <span className="text-slate-300">React + Vite</span>
+              </div>
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-slate-500">Core Engine</span>
+                <span className="text-slate-300">Supabase DB</span>
+              </div>
+            </div>
+            <p className="text-center text-[11px] text-slate-500 pt-4 italic">
+              "Eficiência e inovação na ponta dos seus dedos"
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </ContextMenu>
   );
 }

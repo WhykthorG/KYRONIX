@@ -19,6 +19,7 @@ export default function Login() {
     setLoading(true);
     try {
       await signIn(email, password);
+      sessionStorage.setItem('just_logged_in', 'true');
       // Após login bem-sucedido, faz reload para limpar a URL /login
       window.location.href = '/';
     } catch (err) {
@@ -35,7 +36,7 @@ export default function Login() {
           <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center mb-4">
             <School className="w-9 h-9 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-white">EduGest</h1>
+          <h1 className="text-3xl font-bold text-white">Project WG</h1>
           <p className="text-slate-400 mt-1">Sistema de Gestão Escolar</p>
         </div>
 
@@ -47,7 +48,7 @@ export default function Login() {
               <Label htmlFor="email" className="text-slate-300 text-sm">E-mail</Label>
               <Input
                 id="email" type="email"
-                value={email} onChange={(e) => setEmail(e.target.value)}
+                value={email} onChange={(e) => setEmail(e.target.value.toLowerCase().trim())}
                 placeholder="seu@email.com" autoComplete="email"
                 className="bg-slate-700 border-slate-600 text-white placeholder-slate-500 focus:border-indigo-500"
               />
@@ -81,7 +82,7 @@ export default function Login() {
         </div>
 
         <p className="text-center text-slate-600 text-xs mt-6">
-          EduGest © {new Date().getFullYear()}
+          Project WG © {new Date().getFullYear()}
         </p>
       </div>
     </div>

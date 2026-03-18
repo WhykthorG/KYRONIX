@@ -178,6 +178,8 @@ export default function Subjects() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Disciplinas"
         subtitle={`${subjects.length} disciplinas cadastradas`}
         action={() => { setSelectedSubject(null); setFormData({}); setShowForm(true); }}

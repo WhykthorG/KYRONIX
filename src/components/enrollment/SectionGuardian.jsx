@@ -62,6 +62,7 @@ export default function SectionGuardian({ data, onChange, errors }) {
           placeholder="000.000.000-00"
           value={data.guardian_cpf || ''}
           onChange={(e) => field('guardian_cpf', formatCPF(e.target.value))}
+          maxLength={14}
           className={`mt-1 ${errors.guardian_cpf ? 'border-red-400' : ''}`}
         />
         {errors.guardian_cpf && <p className="text-xs text-red-500 mt-1">{errors.guardian_cpf}</p>}

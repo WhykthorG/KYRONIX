@@ -129,6 +129,8 @@ export default function SchoolCalendar() {
   return (
     <div className="space-y-6">
       <PageHeader
+          backTo="/Dashboard"
+          backLabel="Dashboard"
         title="Calendário Escolar"
         subtitle="Gerencie eventos e datas importantes"
         action={() => { setSelectedEvent(null); setFormData({}); setShowForm(true); }}

@@ -1,31 +1,29 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Shield, GraduationCap, Users, Briefcase, ClipboardList,
+  Shield, GraduationCap, Users, Briefcase, ClipboardList, ArrowLeft,
   Search, CheckCircle, XCircle, Clock, Eye,
-  MoreVertical, UserCheck, UserX, Edit, Trash2, Plus,
-  AlertTriangle, Copy, Check, KeyRound
+  MoreVertical, UserCheck, UserX, Edit, Trash2,
+  AlertTriangle, Copy, Check, KeyRound, ChevronLeft, ChevronRight, ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import ProfileCard from '@/components/usermanagement/ProfileCard';
 import { UserProfileApi } from '@/api/supabaseApi';
+import { formatCPF, validateCPF, formatPhone, normalizeEmail, formatName } from '@/lib/validators';
+import { CPFInput, PhoneInput, EmailInput, NameInput } from '@/components/common/ValidatedInput';
 import { createAuthUser, generateTempPassword, resetUserPassword, getAuthUserByEmail } from '@/lib/supabaseAdmin';
 import { toast } from 'sonner';
 
+// ── Configs ─────────────────────────────────────────────────
 const PROFILE_CONFIG = {
   administrador: { label: 'Administrador', color: 'bg-purple-100 text-purple-700 border-purple-200', icon: Shield,        dot: 'bg-purple-500' },
   coordenador:   { label: 'Coordenador',   color: 'bg-violet-100 text-violet-700 border-violet-200',  icon: Briefcase,    dot: 'bg-violet-500' },
@@ -41,22 +39,328 @@ const STATUS_CONFIG = {
   suspenso: { label: 'Suspenso', color: 'bg-red-100 text-red-700 border-red-200',        icon: AlertTriangle },
 };
 
+// ── Role cards — exatamente como no Registration.jsx ────────
+const ROLE_CARDS = [
+  {
+    id: 'administrador',
+    label: 'Administrador',
+    description: 'Acesso total ao sistema, usuários e configurações.',
+    icon: Shield,
+    color: 'from-purple-500 to-purple-700',
+    bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700',
+    permissions: ['Gerenciar todos os usuários', 'Configurar o sistema', 'Acesso a todos os módulos'],
+  },
+  {
+    id: 'professor',
+    label: 'Professor',
+    description: 'Gerencie turmas, registre notas, frequência e atividades.',
+    icon: Users,
+    color: 'from-emerald-500 to-emerald-600',
+    bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700',
+    permissions: ['Lançar notas e frequência', 'Gerenciar atividades', 'Acessar diário de classe'],
+  },
+  {
+    id: 'gestao',
+    label: 'Gestão',
+    description: 'Coordenadores e Secretários com acesso administrativo.',
+    icon: Briefcase,
+    color: 'from-violet-500 to-purple-600',
+    bg: 'bg-violet-50', border: 'border-violet-200', text: 'text-violet-700',
+    subRoles: [
+      { id: 'coordenador', label: 'Coordenador', desc: 'Supervisão pedagógica, professores e currículos.' },
+      { id: 'secretario',  label: 'Secretário',  desc: 'Matrículas, documentação e financeiro.' },
+    ],
+    permissions: ['Gerenciar alunos e professores', 'Aprovar matrículas', 'Emitir relatórios'],
+  },
+  {
+    id: 'aluno',
+    label: 'Aluno',
+    description: 'Acesso ao boletim, tarefas de casa e metas pessoais.',
+    icon: GraduationCap,
+    color: 'from-blue-500 to-blue-600',
+    bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700',
+    permissions: ['Ver boletim e frequência', 'Acompanhar tarefas de casa', 'Definir metas pessoais'],
+  },
+];
+
+// ── Success Screen ───────────────────────────────────────────
+function SuccessScreen({ credentials, onReset, onBack }) {
+  const [copied, setCopied] = useState('');
+  const copy = async (text, field) => {
+    await navigator.clipboard.writeText(text);
+    setCopied(field);
+    setTimeout(() => setCopied(''), 2000);
+  };
+
+  return (
+    <div className="max-w-lg mx-auto mt-12 space-y-6">
+      <div className="text-center">
+        <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="w-10 h-10 text-emerald-600" />
+        </div>
+        <h2 className="text-2xl font-bold text-slate-900">Usuário Criado!</h2>
+        <p className="text-slate-500 mt-1">Compartilhe as credenciais abaixo com <strong>{credentials.name}</strong>.</p>
+      </div>
+
+      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+        {[
+          { label: 'E-mail', value: credentials.email, field: 'email', style: 'text-slate-800 bg-white border-slate-200' },
+          { label: 'Senha temporária', value: credentials.password, field: 'password', style: 'font-bold text-indigo-700 bg-indigo-50 border-indigo-200 tracking-widest' },
+        ].map(({ label, value, field, style }) => (
+          <div key={field}>
+            <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-1.5">{label}</p>
+            <div className="flex items-center gap-2">
+              <code className={`flex-1 text-sm rounded-lg px-3 py-2 border ${style}`}>{value}</code>
+              <Button size="icon" variant="ghost" className="h-9 w-9 flex-shrink-0" onClick={() => copy(value, field)}>
+                {copied === field ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-slate-400" />}
+              </Button>
+            </div>
+          </div>
+        ))}
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+          <p className="text-xs text-amber-700">Anote ou copie a senha agora — ela não será exibida novamente. O usuário poderá trocá-la no primeiro acesso.</p>
+        </div>
+      </div>
+
+      <div className="flex gap-3">
+        <Button variant="outline" className="flex-1" onClick={onReset}>Novo Usuário</Button>
+        <Button className="flex-1 bg-indigo-600 hover:bg-indigo-700" onClick={onBack}>Ver Lista de Usuários</Button>
+      </div>
+    </div>
+  );
+}
+
+// ── UserProfileFlow — EXATAMENTE como no Registration.jsx ───
+// Adaptado: adiciona campo de e-mail e cria conta no Auth
+function UserProfileFlow({ onSuccess, onBack }) {
+  const [step, setStep] = useState(1);
+  const [selectedRole, setSelectedRole] = useState(null);
+  const [selectedSubRole, setSelectedSubRole] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({
+    full_name: '', email: '', phone: '', birth_date: '',
+    cpf: '', address: '', department: '', notes: '',
+  });
+
+  const canProceed = () => selectedRole && (selectedRole.id !== 'gestao' || selectedSubRole);
+  const getFinalRole = () => selectedRole?.id === 'gestao' ? selectedSubRole : selectedRole?.id;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.email?.trim()) { toast.error('E-mail é obrigatório.'); return; }
+    if (!form.full_name?.trim()) { toast.error('Nome completo é obrigatório.'); return; }
+    setLoading(true);
+    try {
+      const tempPassword = generateTempPassword();
+      await createAuthUser(form.email, tempPassword);
+      await UserProfileApi.create({
+        full_name: form.full_name,
+        user_email: form.email,
+        phone: form.phone,
+        birth_date: form.birth_date,
+        document_id: form.cpf,
+        address: form.address,
+        department: form.department,
+        notes: form.notes ? form.notes + ' [primeiro_acesso]' : '[primeiro_acesso]',
+        profile_type: getFinalRole(),
+        status: 'ativo',
+        approved_at: new Date().toISOString(),
+      });
+      onSuccess({ email: form.email, password: tempPassword, name: form.full_name });
+    } catch (err) {
+      toast.error(err.message ?? 'Erro ao criar usuário.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6 py-4">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <button onClick={onBack} className="text-slate-400 hover:text-slate-600 transition-colors">
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Cadastro de Usuário</h1>
+          <p className="text-slate-500 text-sm">Passo {step} de 2</p>
+        </div>
+      </div>
+
+      {/* Progress — igual ao Registration.jsx */}
+      <div className="flex items-center gap-3">
+        {[1, 2].map((s) => (
+          <React.Fragment key={s}>
+            <div className={cn('w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all',
+              step >= s ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500')}>
+              {s}
+            </div>
+            {s < 2 && <div className={cn('flex-1 h-1 rounded', step > s ? 'bg-indigo-600' : 'bg-slate-200')} />}
+          </React.Fragment>
+        ))}
+        <span className="ml-2 text-sm text-slate-500">{step === 1 ? 'Escolher perfil' : 'Preencher dados'}</span>
+      </div>
+
+      {/* Passo 1: Escolher perfil — igual ao Registration.jsx */}
+      {step === 1 && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {ROLE_CARDS.map((role) => {
+              const Icon = role.icon;
+              const isSelected = selectedRole?.id === role.id;
+              return (
+                <button key={role.id}
+                  onClick={() => { setSelectedRole(role); setSelectedSubRole(null); }}
+                  className={cn('text-left p-5 rounded-2xl border-2 transition-all duration-200 hover:shadow-md',
+                    isSelected ? `${role.border} ${role.bg} shadow-md` : 'border-slate-200 bg-white hover:border-slate-300')}>
+                  <div className={cn('w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4', role.color)}>
+                    <Icon className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className={cn('font-bold text-lg', isSelected ? role.text : 'text-slate-900')}>{role.label}</h3>
+                  <p className="text-sm text-slate-500 mt-1">{role.description}</p>
+                  <ul className="mt-3 space-y-1">
+                    {role.permissions.map((p, i) => (
+                      <li key={i} className="flex items-center gap-2 text-xs text-slate-500">
+                        <div className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0',
+                          isSelected ? role.text.replace('text-', 'bg-') : 'bg-slate-300')} />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedRole?.id === 'gestao' && (
+            <div className="p-5 bg-violet-50 border border-violet-200 rounded-2xl space-y-3">
+              <p className="font-semibold text-violet-800 text-sm">Selecione a função na gestão:</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {selectedRole.subRoles.map((sub) => (
+                  <button key={sub.id} onClick={() => setSelectedSubRole(sub.id)}
+                    className={cn('text-left p-4 rounded-xl border-2 transition-all',
+                      selectedSubRole === sub.id ? 'border-violet-500 bg-violet-100' : 'border-violet-200 bg-white hover:border-violet-300')}>
+                    <p className="font-semibold text-violet-900">{sub.label}</p>
+                    <p className="text-xs text-violet-600 mt-0.5">{sub.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <Button onClick={() => setStep(2)} disabled={!canProceed()} className="bg-indigo-600 hover:bg-indigo-700 px-6">
+              Continuar <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Passo 2: Preencher dados — igual ao Registration.jsx + campo email */}
+      {step === 2 && (
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <button type="button" onClick={() => setStep(1)}
+            className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
+            <ChevronLeft className="w-4 h-4" /> Voltar
+          </button>
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2">
+                <Label>Nome completo <span className="text-red-500">*</span></Label>
+                <input required placeholder="Nome completo"
+                  value={form.full_name}
+                  onChange={e => setForm({ ...form, full_name: e.target.value })}
+                  onBlur={e => setForm(f => ({ ...f, full_name: formatName(e.target.value) }))}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+              <div className="md:col-span-2">
+                <Label>E-mail <span className="text-red-500">*</span></Label>
+                <input required type="email" placeholder="email@escola.com"
+                  value={form.email}
+                  onChange={e => setForm({ ...form, email: normalizeEmail(e.target.value) })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+              <div>
+                <Label>CPF</Label>
+                <input
+                  placeholder="000.000.000-00"
+                  maxLength={14}
+                  value={form.cpf || ''}
+                  onChange={e => {
+                    const d = e.target.value.replace(/\D/g,'').slice(0,11);
+                    const masked = d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+                    setForm({ ...form, cpf: masked });
+                  }}
+                  className={`mt-1 flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${form.cpf && form.cpf.replace(/\D/g,'').length === 11 && !validateCPF(form.cpf) ? 'border-red-400' : 'border-input'}`}
+                />
+                {form.cpf && form.cpf.replace(/\D/g,'').length === 11 && !validateCPF(form.cpf) && (
+                  <p className="text-xs text-red-500 mt-1">CPF inválido — verifique os dígitos</p>
+                )}
+              </div>
+              <div>
+                <Label>Telefone</Label>
+                <input placeholder="(00) 00000-0000"
+                  value={form.phone} onChange={e => setForm({ ...form, phone: formatPhone(e.target.value) })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+              <div>
+                <Label>Data de nascimento</Label>
+                <input type="date" value={form.birth_date} onChange={e => setForm({ ...form, birth_date: e.target.value })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+
+              <div>
+                <Label>Departamento</Label>
+                <input placeholder="Ex: Ensino Médio"
+                  value={form.department} onChange={e => setForm({ ...form, department: e.target.value })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+              <div className="md:col-span-2">
+                <Label>Endereço</Label>
+                <input placeholder="Rua, número, bairro, cidade"
+                  value={form.address} onChange={e => setForm({ ...form, address: e.target.value })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+              <div className="md:col-span-2">
+                <Label>Observações</Label>
+                <input placeholder="Informações adicionais"
+                  value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl">
+            <p className="text-sm text-indigo-800">🔑 Uma senha temporária forte será gerada e exibida após o cadastro.</p>
+          </div>
+
+          <div className="flex justify-end">
+            <Button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 px-8">
+              {loading ? 'Criando...' : 'Criar Usuário'} <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// ── Main Component ────────────────────────────────────────────
 export default function UserManagement() {
   const queryClient = useQueryClient();
-  const [search, setSearch]           = useState('');
+  const [view, setView] = useState('list');
+  const [search, setSearch]               = useState('');
   const [filterProfile, setFilterProfile] = useState('todos');
   const [filterStatus, setFilterStatus]   = useState('todos');
   const [selectedProfile, setSelectedProfile] = useState(null);
-  const [editOpen, setEditOpen]       = useState(false);
-  const [editForm, setEditForm]       = useState({});
-  const [activeTab, setActiveTab]     = useState('todos');
-  const [newUserOpen, setNewUserOpen] = useState(false);
-  const [newUserForm, setNewUserForm] = useState({ profile_type: 'coordenador', status: 'ativo' });
-
-  // State for showing the created credentials
-  const [credentialsOpen, setCredentialsOpen] = useState(false);
+  const [editOpen, setEditOpen]           = useState(false);
+  const [editForm, setEditForm]           = useState({});
+  const [activeTab, setActiveTab]         = useState('todos');
   const [createdCredentials, setCreatedCredentials] = useState(null);
-  const [copiedField, setCopiedField] = useState('');
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [resetCredentials, setResetCredentials] = useState(null);
+  const [copiedField, setCopiedField]     = useState('');
 
   const { data: profiles = [], isLoading } = useQuery({
     queryKey: ['userProfiles'],
@@ -76,91 +380,24 @@ export default function UserManagement() {
   const resetPasswordMutation = useMutation({
     mutationFn: async ({ userEmail, name }) => {
       const newPassword = generateTempPassword();
-      // Lookup auth user ID by email
       const authUser = await getAuthUserByEmail(userEmail);
       if (!authUser?.id) throw new Error('Usuário não encontrado no sistema de autenticação.');
       await resetUserPassword(authUser.id, newPassword);
-      // Mark profile for first-access password change
-      const profiles = await UserProfileApi.filter({ user_email: userEmail });
-      const profile = profiles[0];
-      if (profile) {
-        const notes = profile.notes || '';
-        if (!notes.includes('[primeiro_acesso]')) {
-          await UserProfileApi.update(profile.id, { notes: notes ? notes + ' [primeiro_acesso]' : '[primeiro_acesso]' });
-        }
-      }
       return { email: userEmail, password: newPassword, name };
     },
-    onSuccess: (result) => {
-      setCreatedCredentials(result);
-      setCredentialsOpen(true);
-    },
+    onSuccess: (result) => { setResetCredentials(result); setResetDialogOpen(true); },
     onError: (err) => toast.error(err.message ?? 'Erro ao redefinir senha.'),
   });
 
-  const handleResetPassword = (profile) => {
-    if (!profile.user_email) {
-      toast.error('E-mail não encontrado para este usuário.');
-      return;
-    }
-    if (!confirm(`Redefinir senha de ${profile.full_name}? Uma nova senha temporária será gerada.`)) return;
-    resetPasswordMutation.mutate({ userEmail: profile.user_email, name: profile.full_name });
+  const handleApprove  = (p) => updateMutation.mutate({ id: p.id, data: { status: 'ativo', approved_at: new Date().toISOString() } });
+  const handleSuspend  = (p) => updateMutation.mutate({ id: p.id, data: { status: 'suspenso' } });
+  const handleEdit     = (p) => { setEditForm({ ...p }); setEditOpen(true); };
+  const handleSaveEdit = () => updateMutation.mutate({ id: editForm.id, data: editForm });
+  const handleResetPassword = (p) => {
+    if (!p.user_email) { toast.error('E-mail não encontrado.'); return; }
+    if (!confirm(`Redefinir senha de ${p.full_name}?`)) return;
+    resetPasswordMutation.mutate({ userEmail: p.user_email, name: p.full_name });
   };
-
-  const createMutation = useMutation({
-    mutationFn: async (data) => {
-      // 1. Gera senha temporária
-      const tempPassword = generateTempPassword();
-
-      // 2. Cria conta no Supabase Auth
-      await createAuthUser(data.user_email, tempPassword);
-
-      // 3. Salva perfil no banco com flag de primeiro acesso
-      await UserProfileApi.create({
-        ...data,
-        notes: data.notes ? data.notes + ' [primeiro_acesso]' : '[primeiro_acesso]',
-        approved_at: data.status === 'ativo' ? new Date().toISOString() : null,
-      });
-
-      return { email: data.user_email, password: tempPassword, name: data.full_name };
-    },
-    onSuccess: (result) => {
-      queryClient.invalidateQueries(['userProfiles']);
-      setNewUserOpen(false);
-      setNewUserForm({ profile_type: 'coordenador', status: 'ativo' });
-      // Show credentials dialog
-      setCreatedCredentials(result);
-      setCredentialsOpen(true);
-    },
-    onError: (err) => {
-      toast.error(err.message ?? 'Erro ao criar usuário.');
-    },
-  });
-
-  const handleCreateUser = (e) => {
-    e.preventDefault();
-    if (!newUserForm.user_email) { toast.error('Informe o e-mail do usuário.'); return; }
-    if (!newUserForm.full_name)  { toast.error('Informe o nome do usuário.'); return; }
-    createMutation.mutate(newUserForm);
-  };
-
-  const handleApprove = (profile) => {
-    updateMutation.mutate({ id: profile.id, data: { status: 'ativo', approved_at: new Date().toISOString() } });
-  };
-
-  const handleSuspend = (profile) => {
-    updateMutation.mutate({ id: profile.id, data: { status: 'suspenso' } });
-  };
-
-  const handleEdit = (profile) => {
-    setEditForm({ ...profile });
-    setEditOpen(true);
-  };
-
-  const handleSaveEdit = () => {
-    updateMutation.mutate({ id: editForm.id, data: editForm });
-  };
-
   const copyToClipboard = async (text, field) => {
     await navigator.clipboard.writeText(text);
     setCopiedField(field);
@@ -176,35 +413,32 @@ export default function UserManagement() {
   });
 
   const pendingCount = profiles.filter(p => p.status === 'pendente').length;
-
   const stats = Object.entries(PROFILE_CONFIG).map(([key, cfg]) => ({
     key, ...cfg, count: profiles.filter(p => p.profile_type === key).length,
   }));
 
+  // ── Lista ───────────────────────────────────────────────────
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
+          <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Dashboard
+          </button>
           <h1 className="text-2xl font-bold text-slate-900">Gestão de Usuários</h1>
           <p className="text-slate-500">Gerencie perfis, permissões e acessos ao sistema</p>
         </div>
-        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setNewUserOpen(true)}>
-          <Plus className="w-4 h-4 mr-2" /> Novo Usuário
+        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { window.location.href = '/Registration?mode=usuario'; }}>
+          <Users className="w-4 h-4 mr-2" /> Novo Usuário
         </Button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {stats.map(({ key, label, color, icon: Icon, count, dot }) => (
-          <button
-            key={key}
-            onClick={() => setFilterProfile(filterProfile === key ? 'todos' : key)}
-            className={cn(
-              'p-4 rounded-2xl border-2 text-left transition-all hover:shadow-md',
-              filterProfile === key ? color : 'bg-white border-slate-200'
-            )}
-          >
+          <button key={key} onClick={() => setFilterProfile(filterProfile === key ? 'todos' : key)}
+            className={cn('p-4 rounded-2xl border-2 text-left transition-all hover:shadow-md',
+              filterProfile === key ? color : 'bg-white border-slate-200')}>
             <div className="flex items-center gap-2 mb-2">
               <div className={cn('w-2 h-2 rounded-full', dot)} />
               <span className="text-xs font-medium text-slate-500">{label}</span>
@@ -222,9 +456,7 @@ export default function UserManagement() {
               <TabsTrigger value="todos">Todos</TabsTrigger>
               <TabsTrigger value="pendentes" className="relative">
                 Pendentes
-                {pendingCount > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 bg-amber-500 text-white text-xs rounded-full">{pendingCount}</span>
-                )}
+                {pendingCount > 0 && <span className="ml-1.5 px-1.5 py-0.5 bg-amber-500 text-white text-xs rounded-full">{pendingCount}</span>}
               </TabsTrigger>
               <TabsTrigger value="ativos">Ativos</TabsTrigger>
             </TabsList>
@@ -232,15 +464,13 @@ export default function UserManagement() {
           <div className="flex gap-2">
             <div className="relative flex-1 md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input placeholder="Buscar usuário..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input placeholder="Buscar usuário..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
               <SelectTrigger className="w-36"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos status</SelectItem>
-                {Object.entries(STATUS_CONFIG).map(([k, v]) => (
-                  <SelectItem key={k} value={k}>{v.label}</SelectItem>
-                ))}
+                {Object.entries(STATUS_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -316,26 +546,12 @@ export default function UserManagement() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(profile)}>
-                                <Edit className="w-4 h-4 mr-2" /> Editar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleResetPassword(profile)} className="text-indigo-600">
-                                <KeyRound className="w-4 h-4 mr-2" /> Redefinir senha
-                              </DropdownMenuItem>
-                              {profile.status === 'ativo' && (
-                                <DropdownMenuItem onClick={() => handleSuspend(profile)} className="text-amber-600">
-                                  <UserX className="w-4 h-4 mr-2" /> Suspender
-                                </DropdownMenuItem>
-                              )}
-                              {profile.status === 'suspenso' && (
-                                <DropdownMenuItem onClick={() => handleApprove(profile)} className="text-emerald-600">
-                                  <UserCheck className="w-4 h-4 mr-2" /> Reativar
-                                </DropdownMenuItem>
-                              )}
+                              <DropdownMenuItem onClick={() => handleEdit(profile)}><Edit className="w-4 h-4 mr-2" /> Editar</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleResetPassword(profile)} className="text-indigo-600"><KeyRound className="w-4 h-4 mr-2" /> Redefinir senha</DropdownMenuItem>
+                              {profile.status === 'ativo' && <DropdownMenuItem onClick={() => handleSuspend(profile)} className="text-amber-600"><UserX className="w-4 h-4 mr-2" /> Suspender</DropdownMenuItem>}
+                              {profile.status === 'suspenso' && <DropdownMenuItem onClick={() => handleApprove(profile)} className="text-emerald-600"><UserCheck className="w-4 h-4 mr-2" /> Reativar</DropdownMenuItem>}
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem onClick={() => deleteMutation.mutate(profile.id)} className="text-red-600">
-                                <Trash2 className="w-4 h-4 mr-2" /> Excluir
-                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => deleteMutation.mutate(profile.id)} className="text-red-600"><Trash2 className="w-4 h-4 mr-2" /> Excluir</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
@@ -351,174 +567,71 @@ export default function UserManagement() {
 
       {/* Profile Detail */}
       {selectedProfile && (
-        <ProfileCard profile={selectedProfile} profileConfig={PROFILE_CONFIG} statusConfig={STATUS_CONFIG} onClose={() => setSelectedProfile(null)} onApprove={handleApprove} onSuspend={handleSuspend} />
+        <ProfileCard profile={selectedProfile} profileConfig={PROFILE_CONFIG} statusConfig={STATUS_CONFIG}
+          onClose={() => setSelectedProfile(null)} onApprove={handleApprove} onSuspend={handleSuspend} />
       )}
 
-      {/* ── New User Dialog ──────────────────────────────── */}
-      <Dialog open={newUserOpen} onOpenChange={setNewUserOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Novo Usuário</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-slate-500 -mt-2">
-            Uma senha temporária será gerada e exibida para você compartilhar com o usuário.
-            No primeiro acesso, ele poderá trocar a senha.
-          </p>
-          <form onSubmit={handleCreateUser} className="space-y-4 mt-2">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2">
-                <Label>Nome Completo *</Label>
-                <Input value={newUserForm.full_name || ''} onChange={(e) => setNewUserForm({ ...newUserForm, full_name: e.target.value })} required className="mt-1" />
-              </div>
-              <div>
-                <Label>E-mail *</Label>
-                <Input type="email" value={newUserForm.user_email || ''} onChange={(e) => setNewUserForm({ ...newUserForm, user_email: e.target.value })} required className="mt-1" />
-              </div>
-              <div>
-                <Label>Telefone</Label>
-                <Input value={newUserForm.phone || ''} onChange={(e) => setNewUserForm({ ...newUserForm, phone: e.target.value })} className="mt-1" />
-              </div>
-              <div>
-                <Label>Tipo de Perfil *</Label>
-                <Select value={newUserForm.profile_type || 'coordenador'} onValueChange={(v) => setNewUserForm({ ...newUserForm, profile_type: v })}>
-                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="administrador">Administrador</SelectItem>
-                    <SelectItem value="coordenador">Coordenador</SelectItem>
-                    <SelectItem value="secretario">Secretário</SelectItem>
-                    <SelectItem value="professor">Professor</SelectItem>
-                    <SelectItem value="aluno">Aluno</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Departamento</Label>
-                <Input value={newUserForm.department || ''} onChange={(e) => setNewUserForm({ ...newUserForm, department: e.target.value })} className="mt-1" />
-              </div>
-              <div className="col-span-2">
-                <Label>Observações</Label>
-                <Input value={newUserForm.notes || ''} onChange={(e) => setNewUserForm({ ...newUserForm, notes: e.target.value })} className="mt-1" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setNewUserOpen(false)}>Cancelar</Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
-                {createMutation.isPending ? 'Criando...' : 'Criar Usuário'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* ── Credentials Dialog (shown after creation) ────── */}
-      <Dialog open={credentialsOpen} onOpenChange={setCredentialsOpen}>
+      {/* Reset credentials dialog */}
+      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-indigo-600" />
-              Usuário criado com sucesso!
-            </DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><KeyRound className="w-5 h-5 text-indigo-600" /> Nova senha gerada</DialogTitle>
+            <DialogDescription>Compartilhe com {resetCredentials?.name}.</DialogDescription>
           </DialogHeader>
-
-          {createdCredentials && (
+          {resetCredentials && (
             <div className="space-y-4">
-              <p className="text-sm text-slate-600">
-                Compartilhe as credenciais abaixo com <strong>{createdCredentials.name}</strong>.
-                No primeiro acesso, o sistema vai pedir para trocar a senha.
-              </p>
-
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                {/* Email */}
-                <div>
-                  <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-1">E-mail</p>
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 text-sm text-slate-800 bg-white border border-slate-200 rounded-lg px-3 py-2">
-                      {createdCredentials.email}
-                    </code>
-                    <Button size="icon" variant="ghost" className="h-9 w-9 flex-shrink-0" onClick={() => copyToClipboard(createdCredentials.email, 'email')}>
-                      {copiedField === 'email' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-slate-400" />}
-                    </Button>
+                {[['E-mail', resetCredentials.email, 'email', 'text-slate-800 bg-white border-slate-200'],
+                  ['Nova senha', resetCredentials.password, 'password', 'font-bold text-indigo-700 bg-indigo-50 border-indigo-200 tracking-widest']
+                ].map(([label, value, field, style]) => (
+                  <div key={field}>
+                    <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-1">{label}</p>
+                    <div className="flex items-center gap-2">
+                      <code className={`flex-1 text-sm rounded-lg px-3 py-2 border ${style}`}>{value}</code>
+                      <Button size="icon" variant="ghost" className="h-9 w-9" onClick={() => copyToClipboard(value, field)}>
+                        {copiedField === field ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-slate-400" />}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-
-                {/* Password */}
-                <div>
-                  <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-1">Senha temporária</p>
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 text-sm font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 tracking-widest">
-                      {createdCredentials.password}
-                    </code>
-                    <Button size="icon" variant="ghost" className="h-9 w-9 flex-shrink-0" onClick={() => copyToClipboard(createdCredentials.password, 'password')}>
-                      {copiedField === 'password' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-slate-400" />}
-                    </Button>
-                  </div>
-                </div>
+                ))}
               </div>
-
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <p className="text-xs text-amber-700">
-                  Anote ou copie a senha agora — ela não será exibida novamente.
-                  O usuário poderá trocá-la no primeiro acesso.
-                </p>
+                <p className="text-xs text-amber-700">Anote a senha agora — ela não será exibida novamente.</p>
               </div>
             </div>
           )}
-
-          <DialogFooter>
-            <Button className="w-full bg-indigo-600 hover:bg-indigo-700" onClick={() => setCredentialsOpen(false)}>
-              Entendido
-            </Button>
-          </DialogFooter>
+          <Button className="w-full bg-indigo-600 hover:bg-indigo-700" onClick={() => setResetDialogOpen(false)}>Entendido</Button>
         </DialogContent>
       </Dialog>
 
-      {/* ── Edit Dialog ──────────────────────────────────── */}
+      {/* Edit Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Editar Perfil</DialogTitle>
+            <DialogDescription>Altere os dados do perfil do usuário.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div>
-              <Label>Nome completo</Label>
-              <Input value={editForm.full_name || ''} onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })} className="mt-1" />
-            </div>
+            <div><Label>Nome completo</Label><Input value={editForm.full_name || ''} onChange={e => setEditForm({ ...editForm, full_name: e.target.value })} className="mt-1" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Perfil</Label>
-                <Select value={editForm.profile_type} onValueChange={(v) => setEditForm({ ...editForm, profile_type: v })}>
+                <Select value={editForm.profile_type} onValueChange={v => setEditForm({ ...editForm, profile_type: v })}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(PROFILE_CONFIG).map(([k, v]) => (
-                      <SelectItem key={k} value={k}>{v.label}</SelectItem>
-                    ))}
-                  </SelectContent>
+                  <SelectContent>{Object.entries(PROFILE_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div>
                 <Label>Status</Label>
-                <Select value={editForm.status} onValueChange={(v) => setEditForm({ ...editForm, status: v })}>
+                <Select value={editForm.status} onValueChange={v => setEditForm({ ...editForm, status: v })}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(STATUS_CONFIG).map(([k, v]) => (
-                      <SelectItem key={k} value={k}>{v.label}</SelectItem>
-                    ))}
-                  </SelectContent>
+                  <SelectContent>{Object.entries(STATUS_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div>
-              <Label>Departamento / Turma</Label>
-              <Input value={editForm.department || ''} onChange={(e) => setEditForm({ ...editForm, department: e.target.value })} className="mt-1" />
-            </div>
-            <div>
-              <Label>Telefone</Label>
-              <Input value={editForm.phone || ''} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} className="mt-1" />
-            </div>
-            <div>
-              <Label>Observações</Label>
-              <Input value={editForm.notes || ''} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} className="mt-1" />
-            </div>
+            <div><Label>Departamento / Turma</Label><Input value={editForm.department || ''} onChange={e => setEditForm({ ...editForm, department: e.target.value })} className="mt-1" /></div>
+            <div><Label>Telefone</Label><Input value={editForm.phone || ''} onChange={e => setEditForm({ ...editForm, phone: formatPhone(e.target.value) })} className="mt-1" placeholder="(00) 00000-0000" maxLength={15} /></div>
+            <div><Label>Observações</Label><Input value={editForm.notes || ''} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="mt-1" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>

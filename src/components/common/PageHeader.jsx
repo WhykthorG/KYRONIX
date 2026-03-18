@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Plus } from 'lucide-react';
+import { Plus, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function PageHeader({ 
   title, 
@@ -8,15 +9,46 @@ export default function PageHeader({
   action, 
   actionLabel = "Novo", 
   actionIcon: ActionIcon = Plus,
+  // Back button props
+  backTo,        // route string e.g. '/Dashboard' — uses navigate()
+  backAction,    // function — called when back is clicked (for internal state reset)
+  backLabel = "Voltar",
   children 
 }) {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (backAction) {
+      backAction();
+    } else if (backTo) {
+      navigate(backTo);
+    } else {
+      window.history.back();
+    }
+  };
+
+  const showBack = !!(backTo || backAction);
+
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-        {subtitle && (
-          <p className="text-slate-500 mt-1">{subtitle}</p>
+      <div className="flex items-center gap-3">
+        {showBack && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleBack}
+            className="text-slate-500 hover:text-slate-800 hover:bg-slate-100 -ml-2 gap-1.5"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            {backLabel}
+          </Button>
         )}
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+          {subtitle && (
+            <p className="text-slate-500 mt-1">{subtitle}</p>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-3">
         {children}

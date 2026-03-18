@@ -166,7 +166,7 @@ export default function Diary() {
     try {
       const ext = file.name.split('.').pop();
       const uploadPath = `diary/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-      const BUCKET = import.meta.env.VITE_STORAGE_BUCKET ?? 'edugest-files';
+      const BUCKET = import.meta.env.VITE_STORAGE_BUCKET ?? 'project-wg-files';
       const { error: upErr } = await supabase.storage.from(BUCKET).upload(uploadPath, file, { cacheControl: '3600' });
       if (upErr) throw upErr;
       const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(uploadPath);
@@ -192,6 +192,8 @@ export default function Diary() {
   return (
     <div className="p-6 max-w-7xl mx-auto">
       <PageHeader
+          backTo="/TeacherPortal"
+          backLabel="Portal do Professor"
         title="Diário Eletrônico"
         subtitle="Registre aulas, gerencie planos de aula e controle frequência"
         action={() => setShowDiaryDialog(true)}
@@ -533,10 +535,11 @@ function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUp
     }
   }, [entry, open]);
 
+  const { user: authUser } = useAuth();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const user = authUser;
-    onSave({ ...formData, teacher_id: user.id });
+    onSave({ ...formData, teacher_id: authUser?.id });
   };
 
   return (
@@ -732,10 +735,11 @@ function PlanDialog({ open, onClose, onSave, plan, subjects, onFileUpload }) {
     }
   }, [plan, open]);
 
+  const { user: authUser } = useAuth();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const user = authUser;
-    onSave({ ...formData, teacher_id: user.id });
+    onSave({ ...formData, teacher_id: authUser?.id });
   };
 
   return (
