@@ -1,6 +1,6 @@
 # Project WG— Sistema de Gestão Escolar
 
-> React 18 + Vite + Supabase · Deployável no Vercel · Migrado do Base44
+> React 18 + Vite + Supabase · Deployável no Vercel
 
 ---
 
