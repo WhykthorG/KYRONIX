@@ -85,7 +85,7 @@ export default function Window({ id, title, icon: Icon, iconColor, children, onC
 
   if (isMaximized) {
     return (
-      <div className="absolute inset-0" style={{ zIndex }} onMouseDown={onFocus}>
+      <div className="absolute inset-0 pointer-events-auto" style={{ zIndex }} onMouseDown={onFocus}>
         {content}
       </div>
     );
@@ -98,10 +98,12 @@ export default function Window({ id, title, icon: Icon, iconColor, children, onC
       onDragStop={handleDragStop}
       onResizeStop={handleResizeStop}
       dragHandleClassName="window-titlebar"
+      cancel="button"
       minWidth={420}
       minHeight={300}
       bounds="parent"
       style={{ zIndex }}
+      className="pointer-events-auto"
     >
       {content}
     </Rnd>

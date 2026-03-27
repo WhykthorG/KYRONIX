@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -60,6 +60,11 @@ export default function Desktop() {
   const [startOpen, setStartOpen] = useState(false);
   const [time, setTime] = useState('');
   const [systemInfoOpen, setSystemInfoOpen] = useState(false);
+  const desktopRef = useRef(null);
+  const [containerSize, setContainerSize] = useState({ 
+    width: typeof window !== 'undefined' ? window.innerWidth : 1024, 
+    height: typeof window !== 'undefined' ? window.innerHeight - 88 : 768 
+  });
 
   // Filter available apps by role
   const APPS = useMemo(() => profileType
@@ -100,20 +105,43 @@ export default function Desktop() {
     localStorage.setItem('edu_taskbar_pinned_v1', JSON.stringify(pinnedAppsIds));
   }, [pinnedAppsIds]);
 
-  const CELL_W = 88;
-  const CELL_H = 90;
-  const ROWS_PER_COL = 6;
-  const PADDING = 8;
+  const CELL_W = 96;
+  const CELL_H = 104;
+  const PADDING = 16;
 
-  const getDefaultPositions = (apps) => {
+  // Grid constraints: user wants strictly 6 rows per column
+  const maxRows = 6;
+
+  const maxCols = useMemo(() => {
+    if (containerSize.width <= 0) return 8; // fallback
+    return Math.max(2, Math.floor((containerSize.width - PADDING) / CELL_W));
+  }, [containerSize.width]);
+
+  // Observe container size changes
+  useEffect(() => {
+    const el = desktopRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        setContainerSize({ width, height });
+      }
+    });
+    ro.observe(el);
+    // Set initial size
+    setContainerSize({ width: el.clientWidth, height: el.clientHeight });
+    return () => ro.disconnect();
+  }, []);
+
+  const getDefaultPositions = useCallback((apps) => {
     const positions = {};
     apps.forEach((app, index) => {
-      const col = Math.floor(index / ROWS_PER_COL);
-      const row = index % ROWS_PER_COL;
-      positions[app.id] = { x: col * CELL_W + PADDING, y: row * CELL_H + PADDING };
+      const col = Math.floor(index / maxRows);
+      const row = index % maxRows;
+      positions[app.id] = { col, row };
     });
     return positions;
-  };
+  }, []);
 
   const pixelToCell = (x, y) => ({
     col: Math.round((x - PADDING) / CELL_W),
@@ -127,34 +155,70 @@ export default function Desktop() {
 
   const [iconPositions, setIconPositions] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('desktop_icon_positions_v3') || '{}');
-      const savedIds = Object.keys(saved).sort().join(',');
-      const currentIds = ALL_APPS.map(a => a.id).sort().join(',');
-      if (savedIds === currentIds) return saved;
+      return JSON.parse(localStorage.getItem('desktop_icon_positions_v4') || '{}');
     } catch {}
     return {};
   });
 
   const computedPositions = useMemo(() => {
-    const defaults = getDefaultPositions(APPS);
-    const merged = { ...defaults };
-    Object.keys(iconPositions).forEach(id => {
-      if (APPS.find(a => a.id === id)) merged[id] = iconPositions[id];
+    const defaults = getDefaultPositions(desktopAppsIds.map(id => getApp(id)).filter(Boolean));
+    const finalPositions = {};
+    const occupied = new Set();
+    
+    // 1. Place user-defined overrides first
+    desktopAppsIds.forEach(id => {
+      const userPos = iconPositions[id];
+      if (userPos && userPos.col !== undefined && userPos.row !== undefined) {
+        if (!occupied.has(`${userPos.col},${userPos.row}`)) {
+          finalPositions[id] = userPos;
+          occupied.add(`${userPos.col},${userPos.row}`);
+        }
+      }
     });
-    return merged;
-  }, [APPS, iconPositions]);
+    
+    // 2. Place remaining defaults, searching for next free slot if conflict
+    desktopAppsIds.forEach(id => {
+      if (finalPositions[id]) return; // already placed
+      let { col, row } = defaults[id] || { col: 0, row: 0 };
+      
+      if (occupied.has(`${col},${row}`)) {
+        let r = 0, c = col;
+        while(occupied.has(`${c},${r}`)) {
+          r++;
+          if (r >= maxRows) { r = 0; c++; }
+        }
+        col = c;
+        row = r;
+      }
+      finalPositions[id] = { col, row };
+      occupied.add(`${col},${row}`);
+    });
+    
+    // convert matrix cells to pixel offsets
+    const pxPositions = {};
+    Object.keys(finalPositions).forEach(id => {
+      pxPositions[id] = cellToPixel(finalPositions[id].col, finalPositions[id].row);
+    });
+    return pxPositions;
+  }, [desktopAppsIds, iconPositions, getDefaultPositions]);
 
   const handlePositionChange = (appId, pixelPos) => {
     setIconPositions(prev => {
-      const cell = pixelToCell(pixelPos.x, pixelPos.y);
-      const defaults = getDefaultPositions(APPS);
-      const allPos = { ...defaults, ...prev };
-
-      const occupied = new Set(
-        Object.entries(allPos)
-          .filter(([id]) => id !== appId)
-          .map(([, p]) => { const c = pixelToCell(p.x, p.y); return `${c.col},${c.row}`; })
-      );
+      const rawCell = pixelToCell(pixelPos.x, pixelPos.y);
+      // Clamp to visible grid bounds
+      const cell = {
+        col: Math.max(0, Math.min(rawCell.col, maxCols - 1)),
+        row: Math.max(0, Math.min(rawCell.row, maxRows - 1)),
+      };
+      
+      const allPos = getDefaultPositions(desktopAppsIds.map(id => getApp(id)).filter(Boolean));
+      // Construct accurate occupied set for ALL OTHER items considering overrides
+      const tempOccupied = new Set();
+      desktopAppsIds.forEach(id => {
+        if (id === appId) return; // Ignore the one being dropped
+        const p = prev[id] || allPos[id];
+        if (p) tempOccupied.add(`${p.col},${p.row}`);
+      });
 
       let found = null;
       const visited = new Set();
@@ -164,13 +228,22 @@ export default function Desktop() {
         const key = `${col},${row}`;
         if (visited.has(key)) continue;
         visited.add(key);
-        if (col >= 0 && row >= 0 && !occupied.has(key)) { found = { col, row }; break; }
-        for (const [dc, dr] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]])
-          queue.push({ col: col + dc, row: row + dr });
+        // Clamp search within visible bounds
+        if (col >= 0 && row >= 0 && col < maxCols && row < maxRows && !tempOccupied.has(key)) {
+          found = { col, row };
+          break;
+        }
+        for (const [dc, dr] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+          const nc = col + dc;
+          const nr = row + dr;
+          if (nc >= 0 && nr >= 0 && nc < maxCols && nr < maxRows) {
+            queue.push({ col: nc, row: nr });
+          }
+        }
       }
-      const snapped = found ? cellToPixel(found.col, found.row) : cellToPixel(cell.col, cell.row);
-      const next = { ...prev, [appId]: snapped };
-      localStorage.setItem('desktop_icon_positions_v3', JSON.stringify(next));
+      const nextCell = found || cell;
+      const next = { ...prev, [appId]: nextCell };
+      localStorage.setItem('desktop_icon_positions_v4', JSON.stringify(next));
       return next;
     });
   };
@@ -264,7 +337,7 @@ export default function Desktop() {
 
   const handleRearrangeIcons = () => {
     setIconPositions({});
-    localStorage.removeItem('desktop_icon_positions_v3');
+    localStorage.removeItem('desktop_icon_positions_v4');
   };
 
   return (
@@ -281,7 +354,7 @@ export default function Desktop() {
 
         {/* This trigger covers the desktop area for custom context menu */}
         <ContextMenuTrigger className="block w-full h-full relative z-0">
-          <div className="absolute inset-0 top-10 bottom-12 overflow-hidden">
+          <div ref={desktopRef} className="absolute inset-0 top-10 bottom-12 overflow-hidden">
             {desktopAppsIds.map(id => {
               const app = getApp(id);
               if (!app) return null;
@@ -296,6 +369,7 @@ export default function Desktop() {
                   isPinned={pinnedAppsIds.includes(app.id)}
                   initialPosition={computedPositions[app.id] || { x: 8, y: 8 }}
                   onPositionChange={handlePositionChange}
+                  dragConstraintsRef={desktopRef}
                 />
               );
             })}

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/context-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange }) {
+export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange, dragConstraintsRef }) {
   const [selected, setSelected] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
@@ -22,6 +22,8 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
     <motion.div
       drag
       dragMomentum={false}
+      dragConstraints={dragConstraintsRef || undefined}
+      dragElastic={0.1}
       animate={initialPosition}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       style={{ position: 'absolute', cursor: dragging ? 'grabbing' : 'grab', zIndex: dragging ? 50 : selected ? 10 : 5 }}
@@ -72,24 +74,24 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
         </ContextMenuTrigger>
         
         {/* @ts-ignore */}
-        <ContextMenuContent className="w-48 bg-slate-900/95 backdrop-blur border-slate-700 text-slate-200">
+        <ContextMenuContent className="w-48 bg-white/90 backdrop-blur border-black/10 text-slate-700 shadow-xl">
           {/* @ts-ignore */}
-          <ContextMenuItem onClick={() => { onOpen(app.id); setSelected(false); }} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
-            <Play className="w-4 h-4 mr-2 text-emerald-400" />
+          <ContextMenuItem onClick={() => { onOpen(app.id); setSelected(false); }} className="hover:bg-black/10 cursor-pointer focus:bg-black/10 focus:text-slate-900">
+            <Play className="w-4 h-4 mr-2 text-emerald-500" />
             Abrir Aplicativo
           </ContextMenuItem>
           
           {/* @ts-ignore */}
-          <ContextMenuSeparator className="bg-slate-700" />
+          <ContextMenuSeparator className="bg-black/10" />
 
           {/* @ts-ignore */}
-          <ContextMenuItem onClick={onPin} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
-            {isPinned ? <PinOff className="w-4 h-4 mr-2 text-amber-400" /> : <Pin className="w-4 h-4 mr-2 text-amber-400" />}
+          <ContextMenuItem onClick={onPin} className="hover:bg-black/10 cursor-pointer focus:bg-black/10 focus:text-slate-900">
+            {isPinned ? <PinOff className="w-4 h-4 mr-2 text-amber-500" /> : <Pin className="w-4 h-4 mr-2 text-amber-500" />}
             {isPinned ? 'Desfixar da Barra' : 'Fixar na Barra'}
           </ContextMenuItem>
           
           {/* @ts-ignore */}
-          <ContextMenuItem onClick={onRemove} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white text-rose-400">
+          <ContextMenuItem onClick={onRemove} className="hover:bg-black/10 cursor-pointer focus:bg-black/10 focus:text-rose-600 text-rose-500">
             <Trash2 className="w-4 h-4 mr-2" />
             Remover Atalho
           </ContextMenuItem>
@@ -98,8 +100,8 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
           <ContextMenuSeparator className="bg-slate-700" />
           
           {/* @ts-ignore */}
-          <ContextMenuItem onClick={() => setPropertiesOpen(true)} className="hover:bg-slate-800 cursor-pointer focus:bg-slate-800 focus:text-white">
-            <Info className="w-4 h-4 mr-2 text-slate-400" />
+          <ContextMenuItem onClick={() => setPropertiesOpen(true)} className="hover:bg-black/10 cursor-pointer focus:bg-black/10 focus:text-slate-900">
+            <Info className="w-4 h-4 mr-2 text-slate-500" />
             Propriedades
           </ContextMenuItem>
         </ContextMenuContent>

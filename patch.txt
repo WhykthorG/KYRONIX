@@ -1,0 +1,162 @@
+From 51ad41bd78fb56a302714d623e3f8e1d0fdd3e7d Mon Sep 17 00:00:00 2001
+From: WhykthorG <victor.gabriel.etec@gmail.com>
+Date: Wed, 18 Mar 2026 04:18:24 -0300
+Subject: [PATCH] =?UTF-8?q?feat:=20atualiza=C3=A7=C3=A3o=20dos=20component?=
+ =?UTF-8?q?es=20e=20p=C3=A1ginas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/components/desktop/DesktopIcon.jsx |  4 +-
+ src/pages/Desktop.jsx                  | 66 +++++++++++++++++++++-----
+ 2 files changed, 58 insertions(+), 12 deletions(-)
+
+diff --git a/src/components/desktop/DesktopIcon.jsx b/src/components/desktop/DesktopIcon.jsx
+index ed026c1..5fc51ab 100644
+--- a/src/components/desktop/DesktopIcon.jsx
++++ b/src/components/desktop/DesktopIcon.jsx
+@@ -10,7 +10,7 @@ import {
+ } from "@/components/ui/context-menu";
+ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+ 
+-export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange }) {
++export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, initialPosition, onPositionChange, dragConstraintsRef }) {
+   const [selected, setSelected] = useState(false);
+   const [dragging, setDragging] = useState(false);
+   const [propertiesOpen, setPropertiesOpen] = useState(false);
+@@ -22,6 +22,8 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
+     <motion.div
+       drag
+       dragMomentum={false}
++      dragConstraints={dragConstraintsRef || undefined}
++      dragElastic={0.1}
+       animate={initialPosition}
+       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+       style={{ position: 'absolute', cursor: dragging ? 'grabbing' : 'grab', zIndex: dragging ? 50 : selected ? 10 : 5 }}
+diff --git a/src/pages/Desktop.jsx b/src/pages/Desktop.jsx
+index 1932401..ed5e4d1 100644
+--- a/src/pages/Desktop.jsx
++++ b/src/pages/Desktop.jsx
+@@ -1,4 +1,4 @@
+-import React, { useState, useEffect, useCallback, useMemo } from 'react';
++import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+ import { AnimatePresence } from 'framer-motion';
+ import { useQueryClient } from '@tanstack/react-query';
+ import {
+@@ -60,6 +60,8 @@ export default function Desktop() {
+   const [startOpen, setStartOpen] = useState(false);
+   const [time, setTime] = useState('');
+   const [systemInfoOpen, setSystemInfoOpen] = useState(false);
++  const desktopRef = useRef(null);
++  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+ 
+   // Filter available apps by role
+   const APPS = useMemo(() => profileType
+@@ -102,18 +104,45 @@ export default function Desktop() {
+ 
+   const CELL_W = 88;
+   const CELL_H = 90;
+-  const ROWS_PER_COL = 6;
+   const PADDING = 8;
+ 
+-  const getDefaultPositions = (apps) => {
++  // Dynamically compute how many rows fit in the available height
++  const maxRows = useMemo(() => {
++    if (containerSize.height <= 0) return 6; // fallback
++    return Math.max(2, Math.floor((containerSize.height - PADDING) / CELL_H));
++  }, [containerSize.height]);
++
++  const maxCols = useMemo(() => {
++    if (containerSize.width <= 0) return 8; // fallback
++    return Math.max(2, Math.floor((containerSize.width - PADDING) / CELL_W));
++  }, [containerSize.width]);
++
++  // Observe container size changes
++  useEffect(() => {
++    const el = desktopRef.current;
++    if (!el) return;
++    const ro = new ResizeObserver((entries) => {
++      for (const entry of entries) {
++        const { width, height } = entry.contentRect;
++        setContainerSize({ width, height });
++      }
++    });
++    ro.observe(el);
++    // Set initial size
++    setContainerSize({ width: el.clientWidth, height: el.clientHeight });
++    return () => ro.disconnect();
++  }, []);
++
++  const getDefaultPositions = useCallback((apps) => {
++    const rows = maxRows;
+     const positions = {};
+     apps.forEach((app, index) => {
+-      const col = Math.floor(index / ROWS_PER_COL);
+-      const row = index % ROWS_PER_COL;
++      const col = Math.floor(index / rows);
++      const row = index % rows;
+       positions[app.id] = { x: col * CELL_W + PADDING, y: row * CELL_H + PADDING };
+     });
+     return positions;
+-  };
++  }, [maxRows]);
+ 
+   const pixelToCell = (x, y) => ({
+     col: Math.round((x - PADDING) / CELL_W),
+@@ -146,7 +175,12 @@ export default function Desktop() {
+ 
+   const handlePositionChange = (appId, pixelPos) => {
+     setIconPositions(prev => {
+-      const cell = pixelToCell(pixelPos.x, pixelPos.y);
++      const rawCell = pixelToCell(pixelPos.x, pixelPos.y);
++      // Clamp to visible grid bounds
++      const cell = {
++        col: Math.max(0, Math.min(rawCell.col, maxCols - 1)),
++        row: Math.max(0, Math.min(rawCell.row, maxRows - 1)),
++      };
+       const defaults = getDefaultPositions(APPS);
+       const allPos = { ...defaults, ...prev };
+ 
+@@ -164,9 +198,18 @@ export default function Desktop() {
+         const key = `${col},${row}`;
+         if (visited.has(key)) continue;
+         visited.add(key);
+-        if (col >= 0 && row >= 0 && !occupied.has(key)) { found = { col, row }; break; }
+-        for (const [dc, dr] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]])
+-          queue.push({ col: col + dc, row: row + dr });
++        // Clamp search within visible bounds
++        if (col >= 0 && row >= 0 && col < maxCols && row < maxRows && !occupied.has(key)) {
++          found = { col, row };
++          break;
++        }
++        for (const [dc, dr] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]) {
++          const nc = col + dc;
++          const nr = row + dr;
++          if (nc >= 0 && nr >= 0 && nc < maxCols && nr < maxRows) {
++            queue.push({ col: nc, row: nr });
++          }
++        }
+       }
+       const snapped = found ? cellToPixel(found.col, found.row) : cellToPixel(cell.col, cell.row);
+       const next = { ...prev, [appId]: snapped };
+@@ -281,7 +324,7 @@ export default function Desktop() {
+ 
+         {/* This trigger covers the desktop area for custom context menu */}
+         <ContextMenuTrigger className="block w-full h-full relative z-0">
+-          <div className="absolute inset-0 top-10 bottom-12 overflow-hidden">
++          <div ref={desktopRef} className="absolute inset-0 top-10 bottom-12 overflow-hidden">
+             {desktopAppsIds.map(id => {
+               const app = getApp(id);
+               if (!app) return null;
+@@ -296,6 +339,7 @@ export default function Desktop() {
+                   isPinned={pinnedAppsIds.includes(app.id)}
+                   initialPosition={computedPositions[app.id] || { x: 8, y: 8 }}
+                   onPositionChange={handlePositionChange}
++                  dragConstraintsRef={desktopRef}
+                 />
+               );
+             })}
+-- 
+2.53.0.windows.2
+
