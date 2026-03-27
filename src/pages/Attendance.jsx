@@ -19,13 +19,16 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from "@/lib/utils";
 import { AttendanceApi, ClassApi, StudentApi } from '@/api/supabaseApi';
+import { usePermissions } from '@/components/hooks/usePermissions';
 
 export default function Attendance() {
+  const { profileType } = usePermissions();
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [attendanceData, setAttendanceData] = useState({});
   
   const queryClient = useQueryClient();
+  const canWriteAttendance = ['professor', 'coordenador', 'secretario', 'administrador'].includes(profileType);
 
   const { data: classes = [] } = useQuery({
     queryKey: ['classes'],
@@ -84,6 +87,7 @@ export default function Attendance() {
   });
 
   const handleStatusChange = (studentId, status) => {
+    if (!canWriteAttendance) return;
     setAttendanceData(prev => ({
       ...prev,
       [studentId]: status,
@@ -91,6 +95,7 @@ export default function Attendance() {
   };
 
   const handleSaveAll = () => {
+    if (!canWriteAttendance) return;
     const attendanceList = Object.entries(attendanceData).map(([studentId, status]) => ({
       student_id: studentId,
       class_id: selectedClass,
@@ -101,6 +106,7 @@ export default function Attendance() {
   };
 
   const markAllAs = (status) => {
+    if (!canWriteAttendance) return;
     const data = {};
     classStudents.forEach(s => {
       data[s.id] = status;
@@ -132,7 +138,7 @@ export default function Attendance() {
           backTo="/Dashboard"
           backLabel="Dashboard"
         title="Controle de Frequência"
-        subtitle="Registre a presença dos alunos"
+        subtitle={canWriteAttendance ? "Registre a presença dos alunos" : "Visualização da frequência dos alunos"}
       />
 
       {/* Filters */}
@@ -163,20 +169,24 @@ export default function Attendance() {
               />
             </div>
             <div className="flex items-end gap-2">
-              <Button variant="outline" onClick={() => markAllAs('presente')}>
-                <Check className="w-4 h-4 mr-1" />
-                Todos Presentes
-              </Button>
+              {canWriteAttendance && (
+                <Button variant="outline" onClick={() => markAllAs('presente')}>
+                  <Check className="w-4 h-4 mr-1" />
+                  Todos Presentes
+                </Button>
+              )}
             </div>
             <div className="flex items-end">
-              <Button 
-                onClick={handleSaveAll}
-                disabled={!selectedClass || bulkSaveMutation.isPending}
-                className="w-full bg-indigo-600 hover:bg-indigo-700"
-              >
-                <Save className="w-4 h-4 mr-2" />
-                Salvar Frequência
-              </Button>
+              {canWriteAttendance && (
+                <Button 
+                  onClick={handleSaveAll}
+                  disabled={!selectedClass || bulkSaveMutation.isPending}
+                  className="w-full bg-indigo-600 hover:bg-indigo-700"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Salvar Frequência
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>
@@ -252,6 +262,7 @@ export default function Attendance() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleStatusChange(student.id, status)}
+                          disabled={!canWriteAttendance}
                           className={cn(
                             "w-10 h-10 p-0",
                             attendanceData[student.id] === status && config.color

@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/AuthContext';
+import { usePermissions } from '@/components/hooks/usePermissions';
 import { StudentApi, SubjectApi, HomeworkApi, HomeworkCompletionApi, UserProfileApi } from '@/api/supabaseApi';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookMarked, Calendar, Clock, CheckCircle2, Circle, Loader2, PartyPopper, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { format, isPast, isToday, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -23,8 +24,15 @@ function UrgencyBadge({ dueDate }) {
 
 export default function StudentHomework() {
   const { user: authUser } = useAuth();
+  const { profileType } = usePermissions();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState('pendentes');
   const queryClient = useQueryClient();
+  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const cameFromDashboard = Boolean(
+    location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
+  );
+  const showDashboardBack = canAccessDashboard && cameFromDashboard;
 
   const { data: myStudentRecord } = useQuery({
     queryKey: ['my-student', authUser?.email],
@@ -102,13 +110,15 @@ export default function StudentHomework() {
   return (
     <div className="space-y-6">
       <div>
-        <button
-          onClick={() => window.history.back()}
-          className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-2 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Dashboard
-        </button>
+        {showDashboardBack && (
+          <button
+            onClick={() => window.history.back()}
+            className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-2 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Dashboard
+          </button>
+        )}
         <h1 className="text-2xl font-bold text-slate-900">Minhas Tarefas de Casa</h1>
         <p className="text-slate-500 mt-1">
           {pending.length === 0 ? 'Nenhuma tarefa pendente 🎉' : `${pending.length} tarefa${pending.length > 1 ? 's' : ''} pendente${pending.length > 1 ? 's' : ''}`}

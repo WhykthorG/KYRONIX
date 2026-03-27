@@ -1,7 +1,8 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Plus, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { usePermissions } from '@/components/hooks/usePermissions';
 
 export default function PageHeader({ 
   title, 
@@ -16,6 +17,14 @@ export default function PageHeader({
   children 
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { profileType } = usePermissions();
+
+  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const cameFromDashboard = Boolean(
+    location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
+  );
+  const canShowDashboardBack = backTo !== '/Dashboard' || (canAccessDashboard && cameFromDashboard);
 
   const handleBack = () => {
     if (backAction) {
@@ -27,7 +36,7 @@ export default function PageHeader({
     }
   };
 
-  const showBack = !!(backTo || backAction);
+  const showBack = !!(backTo || backAction) && canShowDashboardBack;
 
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">

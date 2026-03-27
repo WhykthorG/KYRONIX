@@ -212,7 +212,6 @@ export const LibraryLoanApi    = createEntityApi('library_loans');
 export const GoalApi           = createEntityApi('goals');
 export const GoalTaskApi       = createEntityApi('goal_tasks');
 export const OccurrenceApi     = createEntityApi('occurrences');
-export const PaymentApi        = createEntityApi('payments');
 export const UserProfileApi    = createEntityApi('user_profiles');
 export const TeacherCalendarApi = createEntityApi('teacher_calendar_events');
 
@@ -245,7 +244,6 @@ export const base44 = {
     Goal:                GoalApi,
     GoalTask:            GoalTaskApi,
     Occurrence:          OccurrenceApi,
-    Payment:             PaymentApi,
     UserProfile:         UserProfileApi,
     TeacherCalendarEvent: TeacherCalendarApi,
     Homework:            HomeworkApi,

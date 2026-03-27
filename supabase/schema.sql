@@ -639,41 +639,13 @@ CREATE TRIGGER trg_occurrences_updated_at
   BEFORE UPDATE ON occurrences FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ============================================================
--- 20. PAYMENTS
+-- 20. PAYMENTS (removido)
 -- ============================================================
-CREATE TABLE IF NOT EXISTS payments (
-  id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  student_id       UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-  guardian_id      UUID,
-  type             TEXT CHECK (type IN ('mensalidade','taxa','material','uniforme','outro')),
-  description      TEXT,
-  reference_month  INTEGER CHECK (reference_month BETWEEN 1 AND 12),
-  reference_year   INTEGER,
-  original_amount  NUMERIC(10,2) NOT NULL,
-  discount_amount  NUMERIC(10,2) DEFAULT 0,
-  discount_reason  TEXT,
-  late_fee         NUMERIC(10,2) DEFAULT 0,
-  final_amount     NUMERIC(10,2) NOT NULL,
-  due_date         DATE NOT NULL,
-  payment_date     DATE,
-  payment_method   TEXT,
-  boleto_url       TEXT,
-  boleto_barcode   TEXT,
-  pix_code         TEXT,
-  transaction_id   TEXT,
-  status           TEXT NOT NULL DEFAULT 'pendente'
-                   CHECK (status IN ('pendente','pago','atrasado','cancelado','estornado')),
-  notes            TEXT,
-  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+-- A tabela de pagamentos foi removida do schema para evitar dependências de implementações não utilizadas.
+-- Caso precise ser reintroduzida, ative a definição com validação e índices específicos.
 
-CREATE INDEX idx_payments_student ON payments(student_id);
-CREATE INDEX idx_payments_due     ON payments(due_date);
-CREATE INDEX idx_payments_status  ON payments(status);
+-- (Referências a pagamentos em gatilhos/policies foram excluídas como parte da simplificação.)
 
-CREATE TRIGGER trg_payments_updated_at
-  BEFORE UPDATE ON payments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ============================================================
 -- 21. TEACHER CALENDAR EVENTS
@@ -733,7 +705,6 @@ ALTER TABLE library_loans             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE goals                     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE goal_tasks                ENABLE ROW LEVEL SECURITY;
 ALTER TABLE occurrences               ENABLE ROW LEVEL SECURITY;
-ALTER TABLE payments                  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE teacher_calendar_events   ENABLE ROW LEVEL SECURITY;
 
 -- Helper: get the profile_type of the calling user
@@ -793,8 +764,12 @@ CREATE POLICY "admin write classes" ON classes
 CREATE POLICY "all authenticated read events"
   ON events FOR SELECT USING (auth.role() = 'authenticated');
 
-CREATE POLICY "admin write events" ON events
-  FOR ALL USING (auth_profile_type() IN ('administrador','coordenador','secretario'));
+CREATE POLICY "staff write events" ON events
+  FOR ALL USING (auth_profile_type() IN ('administrador','coordenador','secretario','professor'));
+
+-- Impede que alunos criem/atualizem/excluam eventos no calendário escolar
+CREATE POLICY "students cannot manage events" ON events
+  FOR ALL USING (auth_profile_type() != 'aluno');
 
 CREATE POLICY "all authenticated read schedules"
   ON schedules FOR SELECT USING (auth.role() = 'authenticated');
@@ -839,6 +814,17 @@ CREATE POLICY "all authenticated read messages" ON messages
 
 CREATE POLICY "staff write messages" ON messages
   FOR ALL USING (auth_profile_type() IN ('administrador','coordenador','secretario','professor'));
+
+CREATE POLICY "student write class messages" ON messages
+  FOR INSERT WITH CHECK (
+    auth_profile_type() = 'aluno'
+    AND recipient_type = 'turma'
+    AND class_id IN (
+      SELECT current_class_id
+      FROM students
+      WHERE email = auth.jwt() ->> 'email'
+    )
+  );
 
 -- ── library items — all authenticated read ───────────────────
 CREATE POLICY "all read library items" ON library_items

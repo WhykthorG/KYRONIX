@@ -3,7 +3,7 @@ import { Toaster as SonnerToaster } from '@/components/ui/sonner';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/query-client';
 import { pagesConfig } from './pages.config';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import Login from '@/pages/Login';
@@ -20,6 +20,18 @@ const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
 
 const LayoutWrapper = ({ children, currentPageName }) =>
   Layout ? <Layout currentPageName={currentPageName}>{children}</Layout> : <>{children}</>;
+
+const RouteHistoryTracker = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    const current = sessionStorage.getItem('route_current');
+    if (current) sessionStorage.setItem('route_previous', current);
+    sessionStorage.setItem('route_current', location.pathname);
+  }, [location.pathname]);
+
+  return null;
+};
 
 const PAGE_ACCESS_RULES = {
   Dashboard: ['coordenador', 'secretario', 'administrador'],
@@ -42,6 +54,7 @@ const PAGE_ACCESS_RULES = {
   TeacherHomework: ['professor', 'coordenador', 'administrador'],
   StudentHomework: ['aluno'],
   Registration: ['coordenador', 'secretario', 'administrador'],
+  StudentEnrollment: ['coordenador', 'secretario', 'administrador'],
   UserManagement: ['coordenador', 'secretario', 'administrador'],
   SettingsPage: ['coordenador', 'secretario', 'administrador'],
   Desktop: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
@@ -127,7 +140,7 @@ const AppShell = () => {
 
   const canAccessPage = (pageName) => {
     const allowedRoles = PAGE_ACCESS_RULES[pageName];
-    if (!allowedRoles) return true;
+    if (!allowedRoles) return false;
     if (!profileType) return false;
     return allowedRoles.includes(profileType);
   };
@@ -151,6 +164,7 @@ const AppShell = () => {
       />
 
       <Router>
+        <RouteHistoryTracker />
         <Routes>
           <Route
             path="/"

@@ -404,9 +404,11 @@ function EnrollmentFlow({ onSuccess, onBack }) {
               Próximo <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           )}
-          <Button className="bg-indigo-600 hover:bg-indigo-700 px-8" onClick={handleSave} disabled={saveMutation.isPending}>
-            {saveMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" /> Salvando...</> : 'Salvar Matrícula'}
-          </Button>
+          {activeSection === 'access' && (
+            <Button className="bg-indigo-600 hover:bg-indigo-700 px-8" onClick={handleSave} disabled={saveMutation.isPending}>
+              {saveMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" /> Salvando...</> : 'Salvar Matrícula'}
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -462,8 +464,10 @@ function UserProfileFlow({ onSuccess, onBack }) {
   const [form, setForm] = useState({ 
     full_name: '', email: '', phone: '', birth_date: '', 
     document_id: '', address: '', department: '', notes: '' 
+  });  const { data: classes = [] } = useQuery({
+    queryKey: ['classes'],
+    queryFn: () => ClassApi.list(),
   });
-
   const canProceed = () => selectedRole && (selectedRole.id !== 'gestao' || selectedSubRole);
   const getFinalRole = () => selectedRole?.id === 'gestao' ? selectedSubRole : selectedRole?.id;
 
@@ -483,6 +487,7 @@ function UserProfileFlow({ onSuccess, onBack }) {
       const tempPassword = generateTempPassword();
       await createAuthUser(form.email, tempPassword);
       
+      const selectedClass = classes.find((c) => c.id === form.department);
       await UserProfileApi.create({
         full_name: form.full_name,
         user_email: form.email,
@@ -490,7 +495,7 @@ function UserProfileFlow({ onSuccess, onBack }) {
         birth_date: form.birth_date || null,
         document_id: form.document_id || null,
         address: form.address || null,
-        department: form.department || null,
+        department: selectedClass ? `${selectedClass.name}${selectedClass.year ? ` (${selectedClass.year})` : ''}` : form.department || null,
         notes: form.notes ? form.notes + ' [primeiro_acesso]' : '[primeiro_acesso]',
         profile_type: getFinalRole(),
         status: 'ativo',
@@ -632,13 +637,23 @@ function UserProfileFlow({ onSuccess, onBack }) {
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
               <div>
-                <Label>Departamento</Label>
-                <input placeholder="Ex: Ensino Médio"
-                  value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })}
-                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
-              </div>
-              <div className="md:col-span-2">
-                <Label>Endereço</Label>
+              <Label>Departamento / Turma</Label>
+              <Select value={form.department || ''} onValueChange={(value) => setForm({ ...form, department: value })}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Selecione uma turma" />
+                </SelectTrigger>
+                <SelectContent>
+                  {classes.length > 0 ? classes.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} {c.year ? `(${c.year})` : ''}</SelectItem>
+                  )) : (
+                    <SelectItem value="" disabled>Nenhuma turma cadastrada</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              <p className="mt-2 text-xs text-slate-500">O campo salva o ID da turma selecionada para referência de departamento.</p>
+            </div>
+            <div className="md:col-span-2">
+              <Label>Endereço</Label>
                 <input placeholder="Rua, número, bairro, cidade"
                   value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />

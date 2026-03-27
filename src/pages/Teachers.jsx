@@ -22,6 +22,7 @@ import { usePermissions } from '@/components/hooks/usePermissions';
 import { SubjectApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
 import { formatCPF, formatPhone, formatName, formatCEP } from '@/lib/validators';
 import { CPFInput, PhoneInput, EmailInput, NameInput, DateInput, CEPInput } from '@/components/common/ValidatedInput';
+import { useLocation } from 'react-router-dom';
 
 const TEACHER_SCHEMA = {
   type: 'object',
@@ -296,7 +297,8 @@ function TeacherForm({ initialData, isEdit, subjects, onBack, onSave, isSaving }
 }
 
 export default function Teachers() {
-  const { canDeleteTeacher } = usePermissions();
+  const { canDeleteTeacher, profileType } = usePermissions();
+  const location = useLocation();
   const [view, setView] = useState('list');
   const [search, setSearch] = useState('');
   const [showDetails, setShowDetails] = useState(false);
@@ -336,6 +338,11 @@ export default function Teachers() {
   };
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
+  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const cameFromDashboard = Boolean(
+    location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
+  );
+  const showDashboardBack = canAccessDashboard && cameFromDashboard;
 
   const getSubjectNames = (ids) => {
     if (!ids || ids.length === 0) return [];
@@ -401,7 +408,9 @@ export default function Teachers() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"><ChevronLeft className="w-4 h-4" /> Dashboard</button>
+          {showDashboardBack && (
+            <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"><ChevronLeft className="w-4 h-4" /> Dashboard</button>
+          )}
           <h1 className="text-2xl font-bold text-slate-900">Professores</h1>
           <p className="text-slate-500">{teachers.length} professores cadastrados</p>
         </div>

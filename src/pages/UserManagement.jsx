@@ -356,6 +356,11 @@ export default function UserManagement({ openApp }) {
     queryFn: () => UserProfileApi.list('-created_at'),
   });
 
+  const { data: classes = [] } = useQuery({
+    queryKey: ['classes'],
+    queryFn: () => ClassApi.list(),
+  });
+
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => UserProfileApi.update(id, data),
     onError: (err) => toast.error('Erro ao salvar alteração: ' + err.message),
@@ -620,7 +625,19 @@ export default function UserManagement({ openApp }) {
                 </Select>
               </div>
             </div>
-            <div><Label>Departamento / Turma</Label><Input value={editForm.department || ''} onChange={e => setEditForm({ ...editForm, department: e.target.value })} className="mt-1" /></div>
+            <div>
+              <Label>Departamento / Turma</Label>
+              <Select value={editForm.department || ''} onValueChange={(v) => setEditForm({ ...editForm, department: v })}>
+                <SelectTrigger className="mt-1"><SelectValue placeholder="Selecione a turma" /></SelectTrigger>
+                <SelectContent>
+                  {classes.length > 0 ? classes.map((c) => (
+                    <SelectItem key={c.id} value={c.name}>{c.name} {c.year ? `(${c.year})` : ''}</SelectItem>
+                  )) : (
+                    <SelectItem value="" disabled>Nenhuma turma cadastrada</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
             <div><Label>Telefone</Label><Input value={editForm.phone || ''} onChange={e => setEditForm({ ...editForm, phone: formatPhone(e.target.value) })} className="mt-1" placeholder="(00) 00000-0000" maxLength={15} /></div>
             <div><Label>Observações</Label><Input value={editForm.notes || ''} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="mt-1" /></div>
           </div>

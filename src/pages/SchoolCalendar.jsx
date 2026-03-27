@@ -20,11 +20,14 @@ import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSam
 import { ptBR } from 'date-fns/locale';
 import { cn } from "@/lib/utils";
 import { EventApi } from '@/api/supabaseApi';
+import { usePermissions } from '@/components/hooks/usePermissions';
 
 export default function SchoolCalendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [showForm, setShowForm] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const { isStudent } = usePermissions();
+  const canCreateEvents = !isStudent;
   const [selectedDate, setSelectedDate] = useState(null);
   const [formData, setFormData] = useState({});
   
@@ -66,6 +69,10 @@ export default function SchoolCalendar() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!canCreateEvents) {
+      toast.error('Alunos não podem criar eventos no calendário escolar.');
+      return;
+    }
     if (selectedEvent) {
       updateMutation.mutate({ id: selectedEvent.id, data: formData });
     } else {
@@ -74,6 +81,10 @@ export default function SchoolCalendar() {
   };
 
   const handleDateClick = (date) => {
+    if (!canCreateEvents) {
+      toast.error('Alunos não podem criar eventos no calendário escolar.');
+      return;
+    }
     setSelectedDate(date);
     setSelectedEvent(null);
     setFormData({ start_date: format(date, "yyyy-MM-dd'T'09:00") });
@@ -81,6 +92,10 @@ export default function SchoolCalendar() {
   };
 
   const handleEditEvent = (event) => {
+    if (!canCreateEvents) {
+      toast.error('Alunos não podem criar ou editar eventos no calendário escolar.');
+      return;
+    }
     setSelectedEvent(event);
     setFormData(event);
     setShowForm(true);
@@ -133,10 +148,17 @@ export default function SchoolCalendar() {
           backLabel="Dashboard"
         title="Calendário Escolar"
         subtitle="Gerencie eventos e datas importantes"
-        action={() => { setSelectedEvent(null); setFormData({}); setShowForm(true); }}
-        actionLabel="Novo Evento"
+        action={canCreateEvents ? () => { setSelectedEvent(null); setFormData({}); setShowForm(true); } : undefined}
+        actionLabel={canCreateEvents ? "Novo Evento" : undefined}
       />
 
+      {!canCreateEvents && (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-slate-600">Alunos não podem criar ou editar eventos no calendário escolar. A função está disponível apenas para coordenadores, secretários e administradores.</p>
+          </CardContent>
+        </Card>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Calendar */}
         <Card className="lg:col-span-2">

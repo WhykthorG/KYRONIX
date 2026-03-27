@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/lib/AuthContext';
 import PageHeader from '@/components/common/PageHeader';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from "@/components/ui/button";
@@ -24,15 +25,21 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from "@/lib/utils";
-import { ClassApi, MessageApi } from '@/api/supabaseApi';
+import { ClassApi, MessageApi, StudentApi } from '@/api/supabaseApi';
+import { usePermissions } from '@/components/hooks/usePermissions';
 
 export default function Messages() {
+  const { profileType, isStudent } = usePermissions();
+  const { user } = useAuth();
   const [showForm, setShowForm] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [formData, setFormData] = useState({ channels: ['app'] });
   const [activeTab, setActiveTab] = useState('todas');
   
   const queryClient = useQueryClient();
+  const canManageMessages = ['professor', 'coordenador', 'secretario', 'administrador'].includes(profileType);
+  const canCreateClassMessage = isStudent;
+  const canWriteMessages = canManageMessages || canCreateClassMessage;
 
   const { data: messages = [], isLoading } = useQuery({
     queryKey: ['messages'],
@@ -43,6 +50,14 @@ export default function Messages() {
     queryKey: ['classes'],
     queryFn: () => ClassApi.list(),
   });
+
+  const { data: studentRecords = [] } = useQuery({
+    queryKey: ['student-by-email', user?.email],
+    queryFn: () => StudentApi.filter({ email: user?.email }),
+    enabled: !!user?.email && isStudent,
+  });
+
+  const student = studentRecords[0] || null;
 
   const createMutation = useMutation({
     mutationFn: (data) => MessageApi.create(data),
@@ -64,8 +79,29 @@ export default function Messages() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    createMutation.mutate({ 
-      ...formData, 
+    if (!canWriteMessages) return;
+
+    if (isStudent) {
+      if (!student?.current_class_id) {
+        toast.error('Não foi possível identificar sua turma. Contate a coordenação.');
+        return;
+      }
+      if (formData.recipient_type !== 'turma') {
+        toast.error('Alunos só podem enviar mensagens para a turma.');
+        return;
+      }
+      createMutation.mutate({
+        ...formData,
+        recipient_type: 'turma',
+        class_id: student.current_class_id,
+        status: 'enviada',
+        sent_at: new Date().toISOString(),
+      });
+      return;
+    }
+
+    createMutation.mutate({
+      ...formData,
       status: 'enviada',
       sent_at: new Date().toISOString(),
     });
@@ -80,7 +116,16 @@ export default function Messages() {
     }
   };
 
-  const filteredMessages = messages.filter(m => {
+  const visibleMessages = messages.filter(m => {
+    if (!isStudent) return true;
+
+    if (m.recipient_type === 'todos') return true;
+    if (m.recipient_type === 'turma' && student && student.current_class_id === m.class_id) return true;
+
+    return false;
+  });
+
+  const filteredMessages = visibleMessages.filter(m => {
     if (activeTab === 'todas') return true;
     return m.status === activeTab;
   });
@@ -126,10 +171,14 @@ export default function Messages() {
           backTo="/Dashboard"
           backLabel="Dashboard"
         title="Comunicados"
-        subtitle={`${messages.length} comunicados enviados`}
-        action={() => { setSelectedMessage(null); setFormData({ channels: ['app'] }); setShowForm(true); }}
-        actionLabel="Novo Comunicado"
-        actionIcon={Send}
+        subtitle={`${filteredMessages.length} comunicados disponíveis`}
+        action={canWriteMessages ? () => {
+          setSelectedMessage(null);
+          setFormData({ channels: ['app'], recipient_type: canCreateClassMessage ? 'turma' : undefined, class_id: canCreateClassMessage ? student?.current_class_id : undefined });
+          setShowForm(true);
+        } : undefined}
+        actionLabel={canWriteMessages ? (canCreateClassMessage ? "Nova Mensagem de Turma" : "Novo Comunicado") : undefined}
+        actionIcon={canWriteMessages ? Send : undefined}
       />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -187,17 +236,19 @@ export default function Messages() {
                     ))}
                   </div>
                 </div>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => {
-                    if (confirm('Tem certeza que deseja excluir este comunicado?')) {
-                      deleteMutation.mutate(message.id);
-                    }
-                  }}
-                >
-                  <Trash2 className="w-4 h-4 text-rose-500" />
-                </Button>
+                {canManageMessages && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => {
+                      if (confirm('Tem certeza que deseja excluir este comunicado?')) {
+                        deleteMutation.mutate(message.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 text-rose-500" />
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -216,7 +267,7 @@ export default function Messages() {
       </div>
 
       {/* Form Modal */}
-      <Dialog open={showForm} onOpenChange={setShowForm}>
+      <Dialog open={canWriteMessages && showForm} onOpenChange={setShowForm}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Novo Comunicado</DialogTitle>
@@ -275,29 +326,44 @@ export default function Messages() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Destinatários</Label>
-                <Select
-                  value={formData.recipient_type || ''}
-                  onValueChange={(value) => setFormData({ ...formData, recipient_type: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="todos">Todos</SelectItem>
-                    <SelectItem value="turma">Turma específica</SelectItem>
-                    <SelectItem value="professores">Professores</SelectItem>
-                    <SelectItem value="responsaveis">Responsáveis</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {formData.recipient_type === 'turma' && (
+              {isStudent ? (
+                <div>
+                  <Label>Destinatários</Label>
+                  <div className="rounded-lg border border-slate-200 p-3 text-sm text-slate-700 bg-slate-50">
+                    Turma (apenas mensagem de turma permitida)
+                  </div>
+                  <div className="mt-2 text-xs text-slate-500">
+                    {student?.current_class_id
+                      ? `Turma identificada: ${classes.find(c => c.id === student.current_class_id)?.name || 'não disponível'}.`
+                      : 'Nenhuma turma associada no perfil. Contate a coordenação.'}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <Label>Destinatários</Label>
+                  <Select
+                    value={formData.recipient_type || ''}
+                    onValueChange={(value) => setFormData({ ...formData, recipient_type: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="todos">Todos</SelectItem>
+                      <SelectItem value="turma">Turma específica</SelectItem>
+                      <SelectItem value="professores">Professores</SelectItem>
+                      <SelectItem value="responsaveis">Responsáveis</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              {(formData.recipient_type === 'turma' || isStudent) && (
                 <div>
                   <Label>Turma</Label>
                   <Select
-                    value={formData.class_id || ''}
+                    value={formData.class_id || (isStudent ? student?.current_class_id || '' : '')}
                     onValueChange={(value) => setFormData({ ...formData, class_id: value })}
+                    disabled={isStudent}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione" />

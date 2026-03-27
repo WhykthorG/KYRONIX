@@ -20,8 +20,10 @@ import { Save, Search, Filter, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ClassApi, GradeApi, StudentApi, SubjectApi } from '@/api/supabaseApi';
+import { usePermissions } from '@/components/hooks/usePermissions';
 
 export default function Grades() {
+  const { profileType } = usePermissions();
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('');
   const [selectedBimester, setSelectedBimester] = useState('1');
@@ -30,6 +32,7 @@ export default function Grades() {
   const [gradesData, setGradesData] = useState({});
   
   const queryClient = useQueryClient();
+  const canWriteGrades = ['professor', 'coordenador', 'secretario', 'administrador'].includes(profileType);
 
   const { data: classes = [] } = useQuery({
     queryKey: ['classes'],
@@ -93,6 +96,7 @@ export default function Grades() {
   const classStudents = students.filter(s => s.current_class_id === selectedClass);
 
   const handleGradeChange = (studentId, value) => {
+    if (!canWriteGrades) return;
     setGradesData(prev => ({
       ...prev,
       [studentId]: parseFloat(value) || 0,
@@ -100,6 +104,7 @@ export default function Grades() {
   };
 
   const handleSaveAll = () => {
+    if (!canWriteGrades) return;
     const gradesToSave = Object.entries(gradesData).map(([studentId, score]) => {
       const existingGrade = grades.find(g => g.student_id === studentId);
       return {
@@ -139,7 +144,7 @@ export default function Grades() {
           backTo="/Dashboard"
           backLabel="Dashboard"
         title="Lançamento de Notas"
-        subtitle="Gerencie as notas dos alunos por turma e disciplina"
+        subtitle={canWriteGrades ? "Gerencie as notas dos alunos por turma e disciplina" : "Visualização de notas por turma e disciplina"}
       />
 
       {/* Filters */}
@@ -191,14 +196,16 @@ export default function Grades() {
               </Select>
             </div>
             <div className="flex items-end">
-              <Button 
-                onClick={handleSaveAll}
-                disabled={Object.keys(gradesData).length === 0 || bulkSaveMutation.isPending}
-                className="w-full bg-indigo-600 hover:bg-indigo-700"
-              >
-                {bulkSaveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                Salvar Notas
-              </Button>
+              {canWriteGrades && (
+                <Button 
+                  onClick={handleSaveAll}
+                  disabled={Object.keys(gradesData).length === 0 || bulkSaveMutation.isPending}
+                  className="w-full bg-indigo-600 hover:bg-indigo-700"
+                >
+                  {bulkSaveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                  Salvar Notas
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>
@@ -251,6 +258,8 @@ export default function Grades() {
                             value={currentGrade}
                             onChange={(e) => handleGradeChange(student.id, e.target.value)}
                             className={`w-20 text-center ${getGradeColor(currentGrade)}`}
+                            disabled={!canWriteGrades}
+                            readOnly={!canWriteGrades}
                           />
                         </TableCell>
                         <TableCell>
