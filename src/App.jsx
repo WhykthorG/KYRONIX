@@ -3,7 +3,7 @@ import { Toaster as SonnerToaster } from '@/components/ui/sonner';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/query-client';
 import { pagesConfig } from './pages.config';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import Login from '@/pages/Login';
@@ -12,6 +12,7 @@ import ErrorBoundary from '@/components/common/ErrorBoundary';
 import { Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { UserProfileApi } from '@/api/supabaseApi';
+import { usePermissions } from '@/components/hooks/usePermissions';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -20,8 +21,35 @@ const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
 const LayoutWrapper = ({ children, currentPageName }) =>
   Layout ? <Layout currentPageName={currentPageName}>{children}</Layout> : <>{children}</>;
 
+const PAGE_ACCESS_RULES = {
+  Dashboard: ['coordenador', 'secretario', 'administrador'],
+  Students: ['coordenador', 'secretario', 'administrador', 'professor'],
+  Teachers: ['coordenador', 'secretario', 'administrador'],
+  Classes: ['coordenador', 'secretario', 'administrador', 'professor'],
+  Subjects: ['coordenador', 'secretario', 'administrador'],
+  Grades: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
+  Attendance: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
+  Assignments: ['aluno', 'professor', 'coordenador', 'administrador'],
+  SchoolCalendar: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
+  TeacherCalendar: ['professor', 'coordenador'],
+  Messages: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
+  LibraryPage: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
+  Reports: ['coordenador', 'secretario', 'administrador'],
+  Diary: ['professor', 'coordenador', 'administrador'],
+  StudentGoals: ['aluno'],
+  TeacherPortal: ['professor', 'coordenador', 'administrador'],
+  AcademicRecord: ['professor', 'coordenador', 'secretario', 'administrador'],
+  TeacherHomework: ['professor', 'coordenador', 'administrador'],
+  StudentHomework: ['aluno'],
+  Registration: ['coordenador', 'secretario', 'administrador'],
+  UserManagement: ['coordenador', 'secretario', 'administrador'],
+  SettingsPage: ['coordenador', 'secretario', 'administrador'],
+  Desktop: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'],
+};
+
 const AppShell = () => {
   const { isAuthenticated, isLoadingAuth, userEmail } = useAuth();
+  const { profileType, isLoadingProfile } = usePermissions();
   const [firstAccess, setFirstAccess] = useState(false);
   const [profileId, setProfileId]     = useState(null);
   const [checkedFirst, setCheckedFirst] = useState(false);
@@ -97,6 +125,21 @@ const AppShell = () => {
     );
   }
 
+  const canAccessPage = (pageName) => {
+    const allowedRoles = PAGE_ACCESS_RULES[pageName];
+    if (!allowedRoles) return true;
+    if (!profileType) return false;
+    return allowedRoles.includes(profileType);
+  };
+
+  if (isLoadingProfile || !profileType) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-slate-900">
+        <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <>
       {/* First access modal */}
@@ -112,9 +155,13 @@ const AppShell = () => {
           <Route
             path="/"
             element={
-              <LayoutWrapper currentPageName={mainPageKey}>
-                <MainPage />
-              </LayoutWrapper>
+              canAccessPage(mainPageKey)
+                ? (
+                  <LayoutWrapper currentPageName={mainPageKey}>
+                    <MainPage />
+                  </LayoutWrapper>
+                )
+                : <Navigate to="/Desktop" replace />
             }
           />
           {Object.entries(Pages).map(([path, Page]) => (
@@ -122,9 +169,13 @@ const AppShell = () => {
               key={path}
               path={`/${path}`}
               element={
-                <LayoutWrapper currentPageName={path}>
-                  <Page />
-                </LayoutWrapper>
+                canAccessPage(path)
+                  ? (
+                    <LayoutWrapper currentPageName={path}>
+                      <Page />
+                    </LayoutWrapper>
+                  )
+                  : <Navigate to="/Desktop" replace />
               }
             />
           ))}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -9,11 +9,12 @@ import ContactList from './ContactList';
 export default function ChatHub() {
   const { user: authUser } = useAuth();
   const [currentUser, setCurrentUser] = useState(null);
-  const [showContacts, setShowContacts] = useState(false);
+  const [showContacts, setShowContacts] = useState(true);
   const [openChats, setOpenChats] = useState([]);
   const [unreadCounts, setUnreadCounts] = useState({});
   const [totalUnread, setTotalUnread] = useState(0);
   const [toastMsg, setToastMsg] = useState(null);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     if (!authUser?.email) return;
@@ -38,12 +39,22 @@ export default function ChatHub() {
           const senderEmail = msg.sender_email;
           setUnreadCounts(prev => ({ ...prev, [senderEmail]: (prev[senderEmail] || 0) + 1 }));
           setToastMsg({ name: msg.sender_name, content: msg.content });
-          setTimeout(() => setToastMsg(null), 4000);
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+          toastTimerRef.current = setTimeout(() => {
+            setToastMsg(null);
+            toastTimerRef.current = null;
+          }, 4000);
         }
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+    };
   }, [authUser]);
 
   useEffect(() => {
@@ -52,7 +63,6 @@ export default function ChatHub() {
   }, [unreadCounts]);
 
   const openChat = (contact) => {
-    setShowContacts(false);
     setOpenChats(prev => {
       if (prev.find(c => c.email === contact.email)) {
         return prev.map(c => c.email === contact.email ? { ...c, minimized: false } : c);

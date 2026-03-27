@@ -71,9 +71,12 @@ export default function Desktop() {
   });
 
   // Filter available apps by role
-  const APPS = useMemo(() => profileType
-    ? ALL_APPS.filter(app => app.roles.includes(profileType))
-    : ALL_APPS, [profileType]);
+  const canAccessApp = useCallback(
+    (app) => Boolean(profileType) && app.roles.includes(profileType),
+    [profileType]
+  );
+  const APPS = useMemo(() => ALL_APPS.filter(canAccessApp), [canAccessApp]);
+  const allowedAppIds = useMemo(() => new Set(APPS.map((app) => app.id)), [APPS]);
 
   // ── Mobile layout ──────────────────────────────────────────
   if (isMobile) return <MobileShell apps={APPS} />;
@@ -84,7 +87,7 @@ export default function Desktop() {
       const saved = localStorage.getItem('edu_desktop_shortcuts_v1');
       if (saved) return JSON.parse(saved);
     } catch {}
-    // Default: use all available APPS
+    // Default: use all available APPS for current role
     return APPS.map(a => a.id);
   });
 
@@ -94,6 +97,14 @@ export default function Desktop() {
       setDesktopAppsIds(APPS.map(a => a.id));
     }
   }, [APPS, desktopAppsIds.length]);
+
+  // Enforce role permissions over persisted shortcuts/pins/windows.
+  useEffect(() => {
+    if (!profileType) return;
+    setDesktopAppsIds((prev) => prev.filter((id) => allowedAppIds.has(id)));
+    setPinnedAppsIds((prev) => prev.filter((id) => allowedAppIds.has(id)));
+    setWindows((prev) => prev.filter((w) => allowedAppIds.has(w.id)));
+  }, [allowedAppIds, profileType]);
 
   useEffect(() => {
     localStorage.setItem('edu_desktop_shortcuts_v1', JSON.stringify(desktopAppsIds));
@@ -266,6 +277,9 @@ export default function Desktop() {
   }, []);
 
   const openApp = useCallback((appId, appProps) => {
+    const app = getApp(appId);
+    if (!app || !canAccessApp(app)) return;
+
     setWindows(prev => {
       const existing = prev.find(w => w.id === appId);
       if (existing) {
@@ -279,7 +293,7 @@ export default function Desktop() {
       setZCounter(z);
       return [...prev.map(w => ({ ...w, focused: false })), { id: appId, appProps, minimized: false, zIndex: z, focused: true }];
     });
-  }, [zCounter]);
+  }, [canAccessApp, zCounter]);
 
   const closeWindow   = (id) => setWindows(prev => prev.filter(w => w.id !== id));
   const minimizeWindow = (id) => setWindows(prev => prev.map(w => w.id === id ? { ...w, minimized: true, focused: false } : w));
@@ -330,6 +344,7 @@ export default function Desktop() {
   });
 
   const pinnedTaskbarItems = pinnedAppsIds
+    .filter((id) => allowedAppIds.has(id))
     .filter(id => !windows.some(w => w.id === id)) // don't show duplicates if open
     .map(id => {
       const app = getApp(id);
@@ -362,7 +377,7 @@ export default function Desktop() {
         {/* This trigger covers the desktop area for custom context menu */}
         <ContextMenuTrigger className="block w-full h-full relative z-0">
           <div ref={desktopRef} className="absolute inset-0 top-10 bottom-12 overflow-hidden">
-            {desktopAppsIds.map(id => {
+            {desktopAppsIds.filter((id) => allowedAppIds.has(id)).map(id => {
               const app = getApp(id);
               if (!app) return null;
               return (

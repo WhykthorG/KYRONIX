@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { DirectMessageApi } from '@/api/supabaseApi';
 import { supabase } from '@/lib/supabase';
-import { Send, X, Minimize2 } from 'lucide-react';
+import { Send, X, Minimize2, Check, CheckCheck, Clock3 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 
 function makeConversationId(emailA, emailB) {
-  return [emailA, emailB].sort().join('__');
+  return [emailA, emailB]
+    .map((email) => email?.trim().toLowerCase())
+    .sort()
+    .join('__');
 }
 
 export default function ChatWindow({ contact, currentUser, onClose, onMinimize }) {
@@ -16,10 +19,15 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
   const bottomRef = useRef(null);
   const convId = makeConversationId(currentUser.email, contact.email);
 
-  useEffect(() => {
-    loadMessages();
+  const sortByDate = (items) => [...items].sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  );
 
-    // Supabase Realtime subscription
+  useEffect(() => {
+    let cancelled = false;
+    const pendingMessages = [];
+    let loadDone = false;
+
     const channel = supabase
       .channel(`chat_${convId}`)
       .on('postgres_changes', {
@@ -28,51 +36,114 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
         table: 'direct_messages',
         filter: `conversation_id=eq.${convId}`,
       }, (payload) => {
-        setMessages(prev => {
-          if (prev.find(m => m.id === payload.new.id)) return prev;
-          return [...prev, payload.new];
-        });
-        // Mark as read if we're the recipient
-        if (payload.new.recipient_email === currentUser.email && !payload.new.read) {
-          DirectMessageApi.update(payload.new.id, { read: true }).catch(() => {});
+        const incoming = payload.new;
+
+        if (!loadDone) {
+          pendingMessages.push(incoming);
+          return;
         }
+
+        setMessages(prev => {
+          if (prev.find(m => m.id === incoming.id)) return prev;
+          return [...prev, incoming];
+        });
+
+        // Mark as read if we're the recipient
+        if (incoming.recipient_email === currentUser.email && !incoming.read) {
+          DirectMessageApi.update(incoming.id, { read: true }).catch(() => {});
+        }
+      })
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'direct_messages',
+        filter: `conversation_id=eq.${convId}`,
+      }, (payload) => {
+        const updated = payload.new;
+        setMessages((prev) => prev.map((m) => (m.id === updated.id ? { ...m, ...updated } : m)));
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
-  }, [convId]);
+    const loadMessages = async () => {
+      const result = await DirectMessageApi.filter({ conversation_id: convId }, 'created_at', 100);
+      const msgs = Array.isArray(result) ? result : (result?.data ?? []);
+      if (cancelled) return;
+
+      loadDone = true;
+      const existingIds = new Set(msgs.map(m => m.id));
+      const extras = pendingMessages.filter(m => !existingIds.has(m.id));
+      setMessages(sortByDate([...msgs, ...extras]));
+
+      msgs.forEach(m => {
+        if (m.recipient_email === currentUser.email && !m.read) {
+          DirectMessageApi.update(m.id, { read: true }).catch(() => {});
+        }
+      });
+      extras.forEach(m => {
+        if (m.recipient_email === currentUser.email && !m.read) {
+          DirectMessageApi.update(m.id, { read: true }).catch(() => {});
+        }
+      });
+    };
+
+    loadMessages().catch(() => {});
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
+  }, [convId, currentUser.email]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const loadMessages = async () => {
-    const msgs = await DirectMessageApi.filter({ conversation_id: convId }, 'created_at', 100);
-    setMessages(msgs);
-    msgs.forEach(m => {
-      if (m.recipient_email === currentUser.email && !m.read) {
-        DirectMessageApi.update(m.id, { read: true }).catch(() => {});
-      }
-    });
-  };
-
   const send = async () => {
     if (!text.trim()) return;
+    const content = text.trim();
     const payload = {
       conversation_id: convId,
       sender_email: currentUser.email,
       sender_name: currentUser.full_name || currentUser.email,
       recipient_email: contact.email,
       recipient_name: contact.name,
-      content: text.trim(),
+      content,
       read: false,
+      created_at: new Date().toISOString(),
     };
+    const tempId = `temp_${Date.now()}`;
+
     setText('');
-    await DirectMessageApi.create(payload);
+    setMessages(prev => [...prev, { ...payload, id: tempId, pending: true }]);
+
+    try {
+      const created = await DirectMessageApi.create(payload);
+      if (!created?.id) return;
+      setMessages((prev) => {
+        const withoutTemp = prev.filter((m) => m.id !== tempId);
+        if (withoutTemp.some((m) => m.id === created.id)) {
+          return withoutTemp;
+        }
+        return [...withoutTemp, created];
+      });
+    } catch (error) {
+      setMessages(prev => prev.filter(m => m.id !== tempId));
+      setText(content);
+    }
   };
 
   const handleKey = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  };
+
+  const renderMessageStatus = (message) => {
+    if (message.pending) {
+      return <Clock3 className="w-2.5 h-2.5" />;
+    }
+    if (message.read) {
+      return <CheckCheck className="w-2.5 h-2.5 text-sky-300" />;
+    }
+    return <Check className="w-2.5 h-2.5" />;
   };
 
   return (
@@ -102,15 +173,21 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
         )}
         {messages.map(m => {
           const mine = m.sender_email === currentUser.email;
+          const pending = Boolean(m.pending);
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[80%] px-3 py-1.5 rounded-2xl text-xs ${
                 mine ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white/10 text-white/90 rounded-bl-sm'
-              }`}>
+              } ${pending ? 'opacity-60' : ''}`}>
                 <p>{m.content}</p>
-                <p className="text-[9px] mt-0.5 opacity-50">
-                  {formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: ptBR })}
-                </p>
+                <div className="flex items-center justify-end gap-1 text-[9px] mt-0.5 opacity-60">
+                  <span>
+                    {pending
+                      ? 'Enviando...'
+                      : formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: ptBR })}
+                  </span>
+                  {mine && renderMessageStatus(m)}
+                </div>
               </div>
             </div>
           );

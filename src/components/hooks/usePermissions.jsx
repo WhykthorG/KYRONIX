@@ -5,7 +5,7 @@ import { UserProfileApi } from '@/api/supabaseApi';
 export function usePermissions() {
   const { user, isAuthenticated } = useAuth();
 
-  const { data: profiles = [] } = useQuery({
+  const { data: profiles = [], isLoading: isLoadingProfile } = useQuery({
     queryKey: ['user-profile-permissions', user?.email],
     queryFn: () => UserProfileApi.filter({ user_email: user.email }),
     enabled: isAuthenticated && !!user?.email,
@@ -16,6 +16,7 @@ export function usePermissions() {
 
   return {
     profileType,
+    isLoadingProfile,
     isAdmin:      profileType === 'administrador',
     isCoordinator: profileType === 'coordenador',
     isTeacher:    profileType === 'professor',
