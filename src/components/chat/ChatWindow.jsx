@@ -17,9 +17,12 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
   const convId = makeConversationId(currentUser.email, contact.email);
 
   useEffect(() => {
-    loadMessages();
+    let cancelled = false;
 
-    // Supabase Realtime subscription
+    // Guarda mensagens que chegarem via realtime ANTES do loadMessages terminar
+    const pendingMessages = [];
+    let loadDone = false;
+
     const channel = supabase
       .channel(`chat_${convId}`)
       .on('postgres_changes', {
@@ -28,36 +31,58 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
         table: 'direct_messages',
         filter: `conversation_id=eq.${convId}`,
       }, (payload) => {
+        if (!loadDone) {
+          // Load ainda não terminou: acumula para mesclar depois
+          pendingMessages.push(payload.new);
+          return;
+        }
+
+        // Load já terminou: adiciona normalmente evitando duplicatas
         setMessages(prev => {
           if (prev.find(m => m.id === payload.new.id)) return prev;
           return [...prev, payload.new];
         });
-        // Mark as read if we're the recipient
+
+        // Marca como lida se formos o destinatário
         if (payload.new.recipient_email === currentUser.email && !payload.new.read) {
           DirectMessageApi.update(payload.new.id, { read: true }).catch(() => {});
         }
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    // Carrega mensagens existentes
+    DirectMessageApi.filter({ conversation_id: convId }, 'created_at', 100)
+      .then(msgs => {
+        if (cancelled) return;
+
+        loadDone = true;
+
+        // Mescla mensagens do banco com as pendentes (sem duplicatas)
+        const existingIds = new Set(msgs.map(m => m.id));
+        const extras = pendingMessages.filter(m => !existingIds.has(m.id));
+        setMessages([...msgs, ...extras]);
+
+        // Marca mensagens existentes como lidas
+        msgs.forEach(m => {
+          if (m.recipient_email === currentUser.email && !m.read) {
+            DirectMessageApi.update(m.id, { read: true }).catch(() => {});
+          }
+        });
+      });
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
   }, [convId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const loadMessages = async () => {
-    const msgs = await DirectMessageApi.filter({ conversation_id: convId }, 'created_at', 100);
-    setMessages(msgs);
-    msgs.forEach(m => {
-      if (m.recipient_email === currentUser.email && !m.read) {
-        DirectMessageApi.update(m.id, { read: true }).catch(() => {});
-      }
-    });
-  };
-
   const send = async () => {
     if (!text.trim()) return;
+
     const payload = {
       conversation_id: convId,
       sender_email: currentUser.email,
@@ -66,9 +91,28 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
       recipient_name: contact.name,
       content: text.trim(),
       read: false,
+      created_at: new Date().toISOString(),
     };
+
     setText('');
-    await DirectMessageApi.create(payload);
+
+    // Inserção otimista: mostra na tela imediatamente sem esperar o banco
+    const tempId = `temp_${Date.now()}`;
+    setMessages(prev => [...prev, { ...payload, id: tempId }]);
+
+    try {
+      const created = await DirectMessageApi.create(payload);
+
+      // Substitui o registro temporário pelo real (com id do banco)
+      if (created?.id) {
+        setMessages(prev => prev.map(m => m.id === tempId ? created : m));
+      }
+    } catch (err) {
+      // Em caso de erro, remove a mensagem otimista
+      setMessages(prev => prev.filter(m => m.id !== tempId));
+      setText(payload.content); // Devolve o texto para o input
+      console.error('Erro ao enviar mensagem:', err);
+    }
   };
 
   const handleKey = (e) => {
@@ -92,8 +136,12 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
           <p className="text-white text-xs font-semibold truncate">{contact.name}</p>
           <p className="text-white/40 text-[10px] truncate capitalize">{contact.role}</p>
         </div>
-        <button onClick={onMinimize} className="text-white/40 hover:text-white p-1"><Minimize2 className="w-3.5 h-3.5" /></button>
-        <button onClick={onClose} className="text-white/40 hover:text-red-400 p-1"><X className="w-3.5 h-3.5" /></button>
+        <button onClick={onMinimize} className="text-white/40 hover:text-white p-1">
+          <Minimize2 className="w-3.5 h-3.5" />
+        </button>
+        <button onClick={onClose} className="text-white/40 hover:text-red-400 p-1">
+          <X className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -102,14 +150,18 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
         )}
         {messages.map(m => {
           const mine = m.sender_email === currentUser.email;
+          const isTemp = String(m.id).startsWith('temp_');
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] px-3 py-1.5 rounded-2xl text-xs ${
+              <div className={`max-w-[80%] px-3 py-1.5 rounded-2xl text-xs transition-opacity ${
                 mine ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white/10 text-white/90 rounded-bl-sm'
-              }`}>
+              } ${isTemp ? 'opacity-60' : 'opacity-100'}`}>
                 <p>{m.content}</p>
                 <p className="text-[9px] mt-0.5 opacity-50">
-                  {formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: ptBR })}
+                  {isTemp
+                    ? 'Enviando...'
+                    : formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: ptBR })
+                  }
                 </p>
               </div>
             </div>
@@ -126,8 +178,11 @@ export default function ChatWindow({ contact, currentUser, onClose, onMinimize }
           placeholder="Mensagem..."
           className="flex-1 bg-white/10 text-white text-xs rounded-full px-3 py-1.5 outline-none placeholder-white/30 border border-white/10 focus:border-indigo-500"
         />
-        <button onClick={send} disabled={!text.trim()}
-          className="w-7 h-7 rounded-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 flex items-center justify-center transition-colors flex-shrink-0">
+        <button
+          onClick={send}
+          disabled={!text.trim()}
+          className="w-7 h-7 rounded-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 flex items-center justify-center transition-colors flex-shrink-0"
+        >
           <Send className="w-3 h-3 text-white" />
         </button>
       </div>
