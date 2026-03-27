@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { GradeApi, AttendanceApi, SubjectApi } from '@/api/supabaseApi';
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
@@ -69,7 +70,15 @@ export default function StudentReportCard({ studentId }) {
   }, [attendance]);
 
   if (isLoading) {
-    return <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
+    return (
+      <div className="space-y-4">
+        <div className="flex gap-2 mb-4">
+          <Skeleton className="h-10 w-32" />
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <Skeleton className="h-[400px] w-full rounded-xl" />
+      </div>
+    );
   }
 
   return (

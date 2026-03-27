@@ -68,6 +68,12 @@ export async function createAuthUser(email, password) {
     );
   }
 
+  // Pre-check to avoid ugly 422 network errors in the browser console
+  const existing = await getAuthUserByEmail(email);
+  if (existing) {
+    throw new Error('Este e-mail já está cadastrado no sistema.');
+  }
+
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
     method: 'POST',
     headers: {

@@ -6,39 +6,42 @@ import RecentActivity from '@/components/dashboard/RecentActivity';
 import QuickActions from '@/components/dashboard/QuickActions';
 import UpcomingEvents from '@/components/dashboard/UpcomingEvents';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ClassApi, EventApi, GradeApi, StudentApi, TeacherApi } from '@/api/supabaseApi';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, Legend
+  PieChart, Pie, Cell
 } from 'recharts';
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 export default function Dashboard() {
-  const { data: students = [] } = useQuery({
+  const { data: students = [], isLoading: loadingStudents } = useQuery({
     queryKey: ['students'],
     queryFn: () => StudentApi.list(),
   });
 
-  const { data: teachers = [] } = useQuery({
+  const { data: teachers = [], isLoading: loadingTeachers } = useQuery({
     queryKey: ['teachers'],
     queryFn: () => TeacherApi.list(),
   });
 
-  const { data: classes = [] } = useQuery({
+  const { data: classes = [], isLoading: loadingClasses } = useQuery({
     queryKey: ['classes'],
     queryFn: () => ClassApi.list(),
   });
 
-  const { data: grades = [] } = useQuery({
+  const { data: grades = [], isLoading: loadingGrades } = useQuery({
     queryKey: ['grades'],
     queryFn: () => GradeApi.list(),
   });
 
-  const { data: events = [] } = useQuery({
+  const { data: events = [], isLoading: loadingEvents } = useQuery({
     queryKey: ['events'],
     queryFn: () => EventApi.list('-start_date', 10),
   });
+
+  const isLoading = loadingStudents || loadingTeachers || loadingClasses || loadingGrades || loadingEvents;
 
   const activeStudents = students.filter(s => s.enrollment_status === 'ativo').length;
   const activeTeachers = teachers.filter(t => t.status === 'ativo').length;
@@ -70,6 +73,24 @@ export default function Dashboard() {
     name,
     value: students.filter(s => s.shift === key).length,
   })).filter(s => s.value > 0);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 rounded-xl" />)}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

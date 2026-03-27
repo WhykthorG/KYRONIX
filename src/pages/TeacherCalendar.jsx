@@ -24,7 +24,7 @@ import {
 import { ptBR } from 'date-fns/locale';
 import { cn } from "@/lib/utils";
 import { toast } from 'sonner';
-import { AssignmentApi, ClassApi, DiaryApi, EventApi, TeacherApi, TeacherCalendarApi } from '@/api/supabaseApi';
+import { AssignmentApi, ClassApi, DiaryApi, EventApi, TeacherApi, TeacherCalendarApi, UserProfileApi } from '@/api/supabaseApi';
 
 const EVENT_TYPES = {
   office_hours: { label: 'Atendimento', color: 'bg-blue-500', icon: Users },
@@ -64,7 +64,32 @@ export default function TeacherCalendar() {
 
       const teacherData = await TeacherApi.filter({ email: currentUser.email });
       
+      // Fallback: if not in teachers table, check if admin/coordinator
       if (teacherData.length === 0) {
+        const profiles = await UserProfileApi.filter({ user_email: currentUser.email });
+        const profile = profiles[0];
+        const isAdminOrCoord = profile && ['administrador', 'coordenador'].includes(profile.profile_type);
+        
+        if (!isAdminOrCoord) {
+          setLoading(false);
+          return;
+        }
+
+        // Admin/coordinator sees everything (global view)
+        setTeacher({ id: profile.id, full_name: profile.full_name, email: currentUser.email });
+
+        const [generalEvents, classesData, assignmentsData, diaryData] = await Promise.all([
+          EventApi.list('-start_date', 100),
+          ClassApi.list(),
+          AssignmentApi.list(),
+          DiaryApi.list('-date', 100)
+        ]);
+
+        setEvents([]);
+        setSchoolEvents(generalEvents);
+        setClasses(classesData);
+        setAssignments(assignmentsData);
+        setDiaryEntries(diaryData);
         setLoading(false);
         return;
       }
@@ -127,6 +152,14 @@ export default function TeacherCalendar() {
     } catch (error) {
       toast.error('Erro ao remover evento');
     }
+  };
+
+  const handleExport = () => {
+    toast.info("Exportação em desenvolvimento...", { description: "Em breve você poderá exportar seu calendário em PDF e iCal."});
+  };
+
+  const handleSync = () => {
+    toast.info("Sincronização em desenvolvimento...", { description: "Integrações com Google Calendar e Outlook estarão disponíveis em breve." });
   };
 
   // Consolidar todos os eventos
@@ -206,8 +239,8 @@ export default function TeacherCalendar() {
         <Card>
           <CardContent className="p-12 text-center">
             <CalendarIcon className="w-16 h-16 mx-auto mb-4 text-slate-300" />
-            <h2 className="text-xl font-semibold mb-2">Acesso de Professor Necessário</h2>
-            <p className="text-slate-600">Esta funcionalidade é exclusiva para professores.</p>
+            <h2 className="text-xl font-semibold mb-2">Acesso Necessário</h2>
+            <p className="text-slate-600">Esta funcionalidade é exclusiva para professores e coordenadores.</p>
           </CardContent>
         </Card>
       </div>
@@ -229,11 +262,11 @@ export default function TeacherCalendar() {
         actionIcon={Plus}
       >
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExport} aria-label="Exportar calendário">
             <Download className="w-4 h-4 mr-2" />
             Exportar
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleSync} aria-label="Sincronizar calendário externo">
             <Upload className="w-4 h-4 mr-2" />
             Sincronizar
           </Button>

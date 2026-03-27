@@ -7,6 +7,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   BarChart3, PieChart, TrendingUp, Users, GraduationCap, 
   Calendar, Download, FileText, Loader2 
@@ -22,20 +23,22 @@ const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'
 export default function Reports() {
   const [selectedReport, setSelectedReport] = useState('alunos');
 
-  const { data: students = [] } = useQuery({
+  const { data: students = [], isLoading: loadingStudents } = useQuery({
     queryKey: ['students'],
     queryFn: () => StudentApi.list(),
   });
 
-  const { data: grades = [] } = useQuery({
+  const { data: grades = [], isLoading: loadingGrades } = useQuery({
     queryKey: ['grades'],
     queryFn: () => GradeApi.list(),
   });
 
-  const { data: attendance = [] } = useQuery({
+  const { data: attendance = [], isLoading: loadingAttendance } = useQuery({
     queryKey: ['attendance'],
     queryFn: () => AttendanceApi.list(),
   });
+
+  const isLoading = loadingStudents || loadingGrades || loadingAttendance;
 
   // Students by status
   const studentsByStatus = [
@@ -75,6 +78,24 @@ export default function Reports() {
     { id: 'notas', name: 'Notas', icon: BarChart3 },
     { id: 'frequencia', name: 'Frequência', icon: Calendar },
   ];
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <div className="flex gap-3">
+          {[1,2,3].map(i => <Skeleton key={i} className="h-10 w-24" />)}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

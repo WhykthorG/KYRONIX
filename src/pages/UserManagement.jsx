@@ -4,7 +4,7 @@ import {
   Shield, GraduationCap, Users, Briefcase, ClipboardList, ArrowLeft,
   Search, CheckCircle, XCircle, Clock, Eye,
   MoreVertical, UserCheck, UserX, Edit, Trash2,
-  AlertTriangle, Copy, Check, KeyRound, ChevronLeft, ChevronRight, ArrowRight
+  AlertTriangle, Copy, Check, KeyRound, ChevronLeft, ChevronRight, ArrowRight, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ import { formatCPF, validateCPF, formatPhone, normalizeEmail, formatName } from 
 import { CPFInput, PhoneInput, EmailInput, NameInput } from '@/components/common/ValidatedInput';
 import { createAuthUser, generateTempPassword, resetUserPassword, getAuthUserByEmail } from '@/lib/supabaseAdmin';
 import { toast } from 'sonner';
+import { useWindowStore } from '@/lib/stores/windowStore';
 
 // ── Configs ─────────────────────────────────────────────────
 const PROFILE_CONFIG = {
@@ -281,23 +282,11 @@ function UserProfileFlow({ onSuccess, onBack }) {
                   onChange={e => setForm({ ...form, email: normalizeEmail(e.target.value) })}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
-              <div>
-                <Label>CPF</Label>
-                <input
-                  placeholder="000.000.000-00"
-                  maxLength={14}
-                  value={form.cpf || ''}
-                  onChange={e => {
-                    const d = e.target.value.replace(/\D/g,'').slice(0,11);
-                    const masked = d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
-                    setForm({ ...form, cpf: masked });
-                  }}
-                  className={`mt-1 flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${form.cpf && form.cpf.replace(/\D/g,'').length === 11 && !validateCPF(form.cpf) ? 'border-red-400' : 'border-input'}`}
-                />
-                {form.cpf && form.cpf.replace(/\D/g,'').length === 11 && !validateCPF(form.cpf) && (
-                  <p className="text-xs text-red-500 mt-1">CPF inválido — verifique os dígitos</p>
-                )}
-              </div>
+              <CPFInput
+                value={form.cpf}
+                onChange={v => setForm({ ...form, cpf: v })}
+                label="CPF"
+              />
               <div>
                 <Label>Telefone</Label>
                 <input placeholder="(00) 00000-0000"
@@ -347,7 +336,7 @@ function UserProfileFlow({ onSuccess, onBack }) {
 }
 
 // ── Main Component ────────────────────────────────────────────
-export default function UserManagement() {
+export default function UserManagement({ openApp }) {
   const queryClient = useQueryClient();
   const [view, setView] = useState('list');
   const [search, setSearch]               = useState('');
@@ -369,12 +358,14 @@ export default function UserManagement() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => UserProfileApi.update(id, data),
-    onSuccess: () => { queryClient.invalidateQueries(['userProfiles']); setEditOpen(false); },
+    onError: (err) => toast.error('Erro ao salvar alteração: ' + err.message),
+    onSuccess: () => { queryClient.invalidateQueries(['userProfiles']); setEditOpen(false); toast.success('Perfil alterado'); },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => UserProfileApi.delete(id),
-    onSuccess: () => queryClient.invalidateQueries(['userProfiles']),
+    onError: (err) => toast.error('Erro ao excluir: ' + err.message),
+    onSuccess: () => { queryClient.invalidateQueries(['userProfiles']); toast.success('Excluído com sucesso'); },
   });
 
   const resetPasswordMutation = useMutation({
@@ -428,7 +419,7 @@ export default function UserManagement() {
           <h1 className="text-2xl font-bold text-slate-900">Gestão de Usuários</h1>
           <p className="text-slate-500">Gerencie perfis, permissões e acessos ao sistema</p>
         </div>
-        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { window.location.href = '/Registration?mode=usuario'; }}>
+        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => openApp?.('registration', { initialModeProp: 'usuario' })}>
           <Users className="w-4 h-4 mr-2" /> Novo Usuário
         </Button>
       </div>
@@ -634,8 +625,9 @@ export default function UserManagement() {
             <div><Label>Observações</Label><Input value={editForm.notes || ''} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="mt-1" /></div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
-            <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={handleSaveEdit} disabled={updateMutation.isPending}>Salvar</Button>
+            <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={handleSaveEdit} disabled={updateMutation.isPending}>
+              {updateMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : 'Salvar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

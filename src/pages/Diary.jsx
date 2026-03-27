@@ -63,11 +63,15 @@ export default function Diary() {
 
   const handleSaveDiary = async (formData) => {
     try {
+      const payload = { ...formData };
+      if (!payload.class_id) payload.class_id = null;
+      if (!payload.subject_id) payload.subject_id = null;
+
       if (selectedEntry) {
-        await DiaryApi.update(selectedEntry.id, formData);
+        await DiaryApi.update(selectedEntry.id, payload);
         toast.success('Aula atualizada com sucesso');
       } else {
-        await DiaryApi.create(formData);
+        await DiaryApi.create(payload);
         toast.success('Aula registrada com sucesso');
       }
       setShowDiaryDialog(false);
@@ -80,11 +84,14 @@ export default function Diary() {
 
   const handleSavePlan = async (formData) => {
     try {
+      const payload = { ...formData };
+      if (!payload.subject_id) payload.subject_id = null;
+
       if (selectedPlan) {
-        await LessonPlanApi.update(selectedPlan.id, formData);
+        await LessonPlanApi.update(selectedPlan.id, payload);
         toast.success('Plano de aula atualizado');
       } else {
-        await LessonPlanApi.create(formData);
+        await LessonPlanApi.create(payload);
         toast.success('Plano de aula criado');
       }
       setShowPlanDialog(false);

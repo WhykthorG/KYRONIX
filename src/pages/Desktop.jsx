@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,7 +13,10 @@ import StartMenu from '@/components/desktop/StartMenu';
 import DesktopIcon from '@/components/desktop/DesktopIcon';
 import NotificationBar from '@/components/desktop/NotificationBar';
 import ChatHub from '@/components/chat/ChatHub';
-import { createPageUrl } from '@/utils';
+import appRegistry from '@/lib/appRegistry';
+import { Loader2 as PageLoader } from 'lucide-react';
+import { useIsMobile } from '@/hooks/useIsMobile';
+import MobileShell from '@/components/desktop/MobileShell';
 import { usePermissions } from '@/components/hooks/usePermissions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
@@ -54,6 +57,7 @@ const getApp = (id) => ALL_APPS.find(a => a.id === id);
 
 export default function Desktop() {
   const { profileType } = usePermissions();
+  const isMobile = useIsMobile();
   const queryClient = useQueryClient();
   const [windows, setWindows] = useState([]);
   const [zCounter, setZCounter] = useState(100);
@@ -70,6 +74,9 @@ export default function Desktop() {
   const APPS = useMemo(() => profileType
     ? ALL_APPS.filter(app => app.roles.includes(profileType))
     : ALL_APPS, [profileType]);
+
+  // ── Mobile layout ──────────────────────────────────────────
+  if (isMobile) return <MobileShell apps={APPS} />;
 
   // Dynamic Desktop Shortcuts State
   const [desktopAppsIds, setDesktopAppsIds] = useState(() => {
@@ -258,19 +265,19 @@ export default function Desktop() {
     return () => clearInterval(t);
   }, []);
 
-  const openApp = useCallback((appId) => {
+  const openApp = useCallback((appId, appProps) => {
     setWindows(prev => {
       const existing = prev.find(w => w.id === appId);
       if (existing) {
         setZCounter(z => z + 1);
         return prev.map(w => w.id === appId
-          ? { ...w, minimized: false, zIndex: zCounter + 1, focused: true }
+          ? { ...w, minimized: false, zIndex: zCounter + 1, focused: true, ...(appProps && { appProps }) }
           : { ...w, focused: false }
         );
       }
       const z = zCounter + 1;
       setZCounter(z);
-      return [...prev.map(w => ({ ...w, focused: false })), { id: appId, minimized: false, zIndex: z, focused: true }];
+      return [...prev.map(w => ({ ...w, focused: false })), { id: appId, appProps, minimized: false, zIndex: z, focused: true }];
     });
   }, [zCounter]);
 
@@ -377,7 +384,7 @@ export default function Desktop() {
 
           <div className="absolute inset-0 top-10 bottom-12 pointer-events-none z-10">
             <AnimatePresence>
-              {windows.filter(w => !w.minimized).map(win => {
+              {windows.map(win => {
                 const app = getApp(win.id);
                 if (!app) return null;
                 return (
@@ -390,15 +397,23 @@ export default function Desktop() {
                     zIndex={win.zIndex}
                     // @ts-ignore
                     alwaysOnTop={win.alwaysOnTop}
+                    minimized={win.minimized}
                     onClose={() => closeWindow(win.id)}
                     onMinimize={() => minimizeWindow(win.id)}
                     onFocus={() => focusWindow(win.id)}
                   >
-                    <iframe
-                      src={createPageUrl(app.page)}
-                      className="w-full h-full border-0 pointer-events-auto"
-                      title={app.title}
-                    />
+                    <Suspense fallback={
+                      <div className="flex items-center justify-center h-full bg-slate-50">
+                        <PageLoader className="w-6 h-6 text-indigo-500 animate-spin" />
+                      </div>
+                    }>
+                      {(() => {
+                        const PageComponent = appRegistry[app.page];
+                        return PageComponent
+                          ? <PageComponent {...(win.appProps || {})} openApp={openApp} />
+                          : <div className="p-8 text-center text-slate-500">Módulo não encontrado</div>;
+                      })()}
+                    </Suspense>
                   </Window>
                 );
               })}

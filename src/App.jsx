@@ -1,4 +1,5 @@
 import { Toaster } from '@/components/ui/toaster';
+import { Toaster as SonnerToaster } from '@/components/ui/sonner';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/query-client';
 import { pagesConfig } from './pages.config';
@@ -7,6 +8,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import Login from '@/pages/Login';
 import ChangePasswordModal from '@/components/common/ChangePasswordModal';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import { Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { UserProfileApi } from '@/api/supabaseApi';
@@ -40,7 +42,7 @@ const AppShell = () => {
         
         const profiles = await UserProfileApi.filter({ user_email: userEmail });
         const profile = profiles[0];
-        if (profile?.notes?.includes('[primeiro_acesso]')) {
+        if (profile?.is_first_login) {
           setProfileId(profile.id);
           setFirstAccess(true);
         }
@@ -70,9 +72,8 @@ const AppShell = () => {
     try {
       const profiles = await UserProfileApi.filter({ id: profileId });
       const profile = profiles[0];
-      if (profile && profile.notes && profile.notes.includes('[primeiro_acesso]')) {
-        const newNotes = profile.notes.replace('[primeiro_acesso]', '').trim();
-        await UserProfileApi.update(profileId, { notes: newNotes });
+      if (profile) {
+        await UserProfileApi.update(profileId, { is_first_login: false });
       }
     } catch (err) {
       console.error('Failed to update first access flag', err);
@@ -130,6 +131,7 @@ const AppShell = () => {
           <Route path="*" element={<PageNotFound />} />
         </Routes>
         <Toaster />
+        <SonnerToaster position="top-right" richColors />
       </Router>
     </>
   );
@@ -137,11 +139,13 @@ const AppShell = () => {
 
 function App() {
   return (
-    <AuthProvider>
-      <QueryClientProvider client={queryClientInstance}>
-        <AppShell />
-      </QueryClientProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <QueryClientProvider client={queryClientInstance}>
+          <AppShell />
+        </QueryClientProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

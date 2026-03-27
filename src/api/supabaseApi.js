@@ -27,8 +27,12 @@ function parseSort(sort) {
 
 export function createEntityApi(tableName) {
   return {
-    /** List all rows, optionally sorted and limited */
-    async list(sort = '-created_at', limit = 1000) {
+    /**
+     * List rows with server-side pagination.
+     * Backward-compatible: list() still works, but now defaults to 100.
+     * For paginated UI, use listPaginated().
+     */
+    async list(sort = '-created_at', limit = 100) {
       const { column, ascending } = parseSort(sort);
       const { data, error } = await supabase
         .from(tableName)
@@ -37,6 +41,34 @@ export function createEntityApi(tableName) {
         .limit(limit);
       if (error) throw error;
       return data ?? [];
+    },
+
+    /**
+     * Paginated list with total count.
+     * @param {Object} options
+     * @param {string}  options.sort    - Column sort, prefix '-' for DESC
+     * @param {number}  options.page    - Page number (1-based, default 1)
+     * @param {number}  options.perPage - Items per page (default 50)
+     * @returns {{ data: any[], count: number, page: number, totalPages: number }}
+     */
+    async listPaginated({ sort = '-created_at', page = 1, perPage = 50 } = {}) {
+      const { column, ascending } = parseSort(sort);
+      const from = (page - 1) * perPage;
+      const to = from + perPage - 1;
+
+      const { data, error, count } = await supabase
+        .from(tableName)
+        .select('*', { count: 'exact' })
+        .order(column, { ascending })
+        .range(from, to);
+
+      if (error) throw error;
+      return {
+        data: data ?? [],
+        count: count ?? 0,
+        page,
+        totalPages: Math.ceil((count ?? 0) / perPage),
+      };
     },
 
     /** Fetch a single row by primary key */
@@ -84,11 +116,49 @@ export function createEntityApi(tableName) {
     },
 
     /**
-     * Filter rows by an object of field:value pairs.
-     * e.g. filter({ user_email: 'foo@bar.com', status: 'active' })
+     * Filter rows by field:value pairs.
+     * Supports pagination via options.page / options.perPage.
      */
-    async filter(filters = {}, sort = '-created_at', limit = 1000) {
+    async filter(filters = {}, sortOrOptions = '-created_at', limit = 100) {
+      // Backward-compatible: filter(filters, sort, limit)
+      // New signature:       filter(filters, { sort, page, perPage })
+      let sort, page, perPage;
+      if (typeof sortOrOptions === 'object' && sortOrOptions !== null) {
+        ({ sort = '-created_at', page, perPage } = sortOrOptions);
+      } else {
+        sort = sortOrOptions;
+      }
+
       const { column, ascending } = parseSort(sort);
+
+      if (page && perPage) {
+        // Paginated mode
+        const from = (page - 1) * perPage;
+        const to = from + perPage - 1;
+
+        let query = supabase
+          .from(tableName)
+          .select('*', { count: 'exact' })
+          .order(column, { ascending })
+          .range(from, to);
+
+        for (const [field, value] of Object.entries(filters)) {
+          if (value !== undefined && value !== null) {
+            query = query.eq(field, value);
+          }
+        }
+
+        const { data, error, count } = await query;
+        if (error) throw error;
+        return {
+          data: data ?? [],
+          count: count ?? 0,
+          page,
+          totalPages: Math.ceil((count ?? 0) / perPage),
+        };
+      }
+
+      // Legacy mode (returns array directly)
       let query = supabase
         .from(tableName)
         .select('*')
@@ -121,6 +191,7 @@ export function createEntityApi(tableName) {
     },
   };
 }
+
 
 /* ── Pre-built entity APIs ───────────────────────────────────────── */
 export const StudentApi        = createEntityApi('students');

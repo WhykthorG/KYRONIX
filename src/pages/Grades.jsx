@@ -196,7 +196,7 @@ export default function Grades() {
                 disabled={Object.keys(gradesData).length === 0 || bulkSaveMutation.isPending}
                 className="w-full bg-indigo-600 hover:bg-indigo-700"
               >
-                <Save className="w-4 h-4 mr-2" />
+                {bulkSaveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                 Salvar Notas
               </Button>
             </div>

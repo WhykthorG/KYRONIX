@@ -83,6 +83,8 @@ export default function TeacherHomework() {
     else { createMutation.mutate(payload); }
   };
 
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+
   const handleEdit = (hw) => { setSelectedHW(hw); setFormData(hw); setShowForm(true); };
   const getClassName = (id) => classes.find(c => c.id === id)?.name || '—';
   const getSubjectName = (id) => subjects.find(s => s.id === id)?.name || '—';
@@ -197,7 +199,9 @@ export default function TeacherHomework() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">{selectedHW ? 'Salvar Alterações' : 'Criar Tarefa'}</Button>
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={isSaving}>
+                {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" /> Salvando...</> : (selectedHW ? 'Salvar Alterações' : 'Criar Tarefa')}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>

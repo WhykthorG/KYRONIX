@@ -81,6 +81,7 @@ export default function TeacherPortal() {
       
       setStats({
         teacher: teacherResults[0] || { full_name: userProfile?.full_name || currentUser.full_name, id: null },
+        isAdminView: !teacherId,
         totalClasses: classes.length,
         totalStudents,
         avgGrade,
@@ -114,7 +115,7 @@ export default function TeacherPortal() {
             <AlertCircle className="w-16 h-16 mx-auto mb-4 text-slate-300" />
             <h2 className="text-xl font-semibold mb-2">Acesso Restrito</h2>
             <p className="text-slate-600">
-              Este portal é exclusivo para professores. Por favor, verifique suas permissões.
+              Este portal é exclusivo para professores e coordenadores. Por favor, verifique suas permissões.
             </p>
           </CardContent>
         </Card>
@@ -125,7 +126,7 @@ export default function TeacherPortal() {
   return (
     <div className="p-6 max-w-7xl mx-auto">
       <PageHeader
-        title={`Portal do Professor - ${stats.teacher.full_name}`}
+        title={`${stats.isAdminView ? 'Painel Administrativo' : 'Portal do Professor'} - ${stats.teacher.full_name}`}
         subtitle="Analytics, desempenho dos alunos e comunicação"
         backTo="/Dashboard"
         backLabel="Dashboard"

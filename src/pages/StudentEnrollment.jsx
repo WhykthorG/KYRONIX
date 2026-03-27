@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { UserPlus, User, MapPin, BookOpen, Users, Paperclip, CheckCircle, ChevronRight } from 'lucide-react';
+import { UserPlus, User, MapPin, BookOpen, Users, Paperclip, CheckCircle, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -266,7 +266,7 @@ export default function StudentEnrollment() {
             onClick={handleSave}
             disabled={saveMutation.isPending}
           >
-            {saveMutation.isPending ? 'Salvando...' : 'Salvar Matrícula'}
+            {saveMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" /> Salvando...</> : 'Salvar Matrícula'}
           </Button>
         </div>
       </div>

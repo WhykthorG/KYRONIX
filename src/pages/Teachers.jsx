@@ -97,19 +97,11 @@ function SectionPersonal({ data, onChange }) {
       </div>
       <EmailInput label="E-mail" required value={data.email} onChange={v => set('email', v)} />
       <PhoneInput label="Telefone" required value={data.phone} onChange={v => set('phone', v)} />
-      <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-slate-700">CPF</Label>
-        <Input
-          value={data.cpf}
-          onChange={e => { const d = e.target.value.replace(/\D/g,'').slice(0,11); set('cpf', d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')); }}
-          placeholder="000.000.000-00"
-          maxLength={14}
-          className={data.cpf && data.cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.cpf) ? 'border-red-400' : ''}
-        />
-        {data.cpf && data.cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.cpf) && (
-          <p className="text-xs text-red-500">CPF inválido</p>
-        )}
-      </div>
+      <CPFInput
+        label="CPF"
+        value={data.cpf}
+        onChange={v => set('cpf', v)}
+      />
 
       <DateInput label="Data de Nascimento" value={data.birth_date} onChange={v => set('birth_date', v)} />
       <Field label="Gênero">
@@ -229,7 +221,7 @@ function SectionDisciplines({ data, onChange, subjects }) {
   );
 }
 
-function TeacherForm({ initialData, isEdit, subjects, onBack, onSave }) {
+function TeacherForm({ initialData, isEdit, subjects, onBack, onSave, isSaving }) {
   const [step, setStep] = useState(0);
   const [data, setData] = useState(initialData ? { ...EMPTY, ...initialData } : { ...EMPTY });
   const totalSteps = SECTIONS.length;
@@ -294,8 +286,8 @@ function TeacherForm({ initialData, isEdit, subjects, onBack, onSave }) {
             Próximo <ChevronRight className="w-4 h-4 ml-1" />
           </Button>
         ) : (
-          <Button onClick={handleSubmit} className="bg-emerald-600 hover:bg-emerald-700 px-8">
-            {isEdit ? 'Salvar Alterações' : 'Cadastrar Professor'} <ArrowRight className="w-4 h-4 ml-2" />
+          <Button onClick={handleSubmit} disabled={isSaving} className="bg-emerald-600 hover:bg-emerald-700 px-8">
+            {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : <>{isEdit ? 'Salvar Alterações' : 'Cadastrar Professor'} <ArrowRight className="w-4 h-4 ml-2" /></>}
           </Button>
         )}
       </div>
@@ -342,6 +334,8 @@ export default function Teachers() {
     if (selectedTeacher) { updateMutation.mutate({ id: selectedTeacher.id, data }); }
     else { createMutation.mutate({ ...data, status: data.status || 'ativo' }); }
   };
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
   const getSubjectNames = (ids) => {
     if (!ids || ids.length === 0) return [];
@@ -400,7 +394,7 @@ export default function Teachers() {
   }
 
   if (view === 'new' || view === 'edit') {
-    return <TeacherForm initialData={view === 'edit' ? selectedTeacher : null} isEdit={view === 'edit'} subjects={subjects} onBack={() => { setView('list'); setSelectedTeacher(null); }} onSave={handleSave} />;
+    return <TeacherForm initialData={view === 'edit' ? selectedTeacher : null} isEdit={view === 'edit'} subjects={subjects} onBack={() => { setView('list'); setSelectedTeacher(null); }} onSave={handleSave} isSaving={isSaving} />;
   }
 
   return (

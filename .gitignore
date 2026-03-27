@@ -5,3 +5,21 @@ dist
 *.log
 .DS_Store
 .vite
+
+# Segurança: credenciais de teste nunca devem ser versionadas
+credenciais_teste.md
+**/credenciais_teste.md
+
+# Nunca commitar chaves de serviço
+*_SERVICE_ROLE_KEY
+*.service.key
+.env.prod
+IMPLEMENTACAO_CORRECOES.md
+install.cmd
+MIGRATION_ADMIN_TO_EDGE_FUNCTION.md
+RESUMO_CORRECOES.md
+senior_audit_report.md
+START_HERE.md
+ARQUIVO_REFERENCIAS.md
+DELIVERABLES.md
+AUDIT_REPORT.md

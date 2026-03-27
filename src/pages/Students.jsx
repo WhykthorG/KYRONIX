@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import {
   User, MapPin, Heart, BookOpen,
   Eye, Edit, Trash2, Upload, ChevronLeft, ChevronRight,
-  CheckCircle, ArrowRight
+  CheckCircle, ArrowRight, Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -90,19 +90,11 @@ function SectionPersonal({ data, onChange }) {
           </SelectContent>
         </Select>
       </Field>
-      <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-slate-700">CPF</Label>
-        <Input
-          value={data.cpf}
-          onChange={e => { const d = e.target.value.replace(/\D/g,'').slice(0,11); set('cpf', d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')); }}
-          placeholder="000.000.000-00"
-          maxLength={14}
-          className={data.cpf && data.cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.cpf) ? 'border-red-400' : ''}
-        />
-        {data.cpf && data.cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.cpf) && (
-          <p className="text-xs text-red-500">CPF inválido</p>
-        )}
-      </div>
+      <CPFInput
+        label="CPF"
+        value={data.cpf}
+        onChange={v => set('cpf', v)}
+      />
 
       <EmailInput label="E-mail" value={data.email} onChange={v => set('email', v)} />
       <PhoneInput label="Telefone" value={data.phone} onChange={v => set('phone', v)} />
@@ -159,19 +151,11 @@ function SectionGuardian({ data, onChange }) {
           </SelectContent>
         </Select>
       </Field>
-      <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-slate-700">CPF do Responsável</Label>
-        <Input
-          value={data.guardian_cpf}
-          onChange={e => { const d = e.target.value.replace(/\D/g,'').slice(0,11); set('guardian_cpf', d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')); }}
-          placeholder="000.000.000-00"
-          maxLength={14}
-          className={data.guardian_cpf && data.guardian_cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.guardian_cpf) ? 'border-red-400' : ''}
-        />
-        {data.guardian_cpf && data.guardian_cpf.replace(/\D/g,'').length === 11 && !validateCPF(data.guardian_cpf) && (
-          <p className="text-xs text-red-500">CPF inválido</p>
-        )}
-      </div>
+      <CPFInput
+        label="CPF do Responsável"
+        value={data.guardian_cpf}
+        onChange={v => set('guardian_cpf', v)}
+      />
       <PhoneInput label="Telefone" required value={data.guardian_phone} onChange={v => set('guardian_phone', v)} />
       <PhoneInput label="Celular" value={data.guardian_mobile} onChange={v => set('guardian_mobile', v)} />
       <div className="md:col-span-2"><EmailInput label="E-mail do Responsável" value={data.guardian_email} onChange={v => set('guardian_email', v)} /></div>
@@ -220,7 +204,7 @@ function SectionAcademic({ data, onChange, classes }) {
   );
 }
 
-function StudentForm({ initialData, isEdit, classes, onBack, onSave }) {
+function StudentForm({ initialData, isEdit, classes, onBack, onSave, isSaving }) {
   const [step, setStep] = useState(0);
   const [data, setData] = useState(initialData ? { ...EMPTY, ...initialData } : { ...EMPTY });
   const totalSteps = SECTIONS.length;
@@ -284,8 +268,8 @@ function StudentForm({ initialData, isEdit, classes, onBack, onSave }) {
             Próximo <ChevronRight className="w-4 h-4 ml-1" />
           </Button>
         ) : (
-          <Button onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 px-8">
-            {isEdit ? 'Salvar Alterações' : 'Cadastrar Aluno'} <ArrowRight className="w-4 h-4 ml-2" />
+          <Button onClick={handleSubmit} disabled={isSaving} className="bg-indigo-600 hover:bg-indigo-700 px-8">
+            {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : <>{isEdit ? 'Salvar Alterações' : 'Cadastrar Aluno'} <ArrowRight className="w-4 h-4 ml-2" /></>}
           </Button>
         )}
       </div>
@@ -328,9 +312,14 @@ export default function Students() {
   });
 
   const handleSave = (data) => {
-    if (selectedStudent) { updateMutation.mutate({ id: selectedStudent.id, data }); }
-    else { createMutation.mutate({ ...data, enrollment_status: data.enrollment_status || 'pendente' }); }
+    const payload = { ...data };
+    if (!payload.current_class_id) payload.current_class_id = null;
+
+    if (selectedStudent) { updateMutation.mutate({ id: selectedStudent.id, data: payload }); }
+    else { createMutation.mutate({ ...payload, enrollment_status: payload.enrollment_status || 'pendente' }); }
   };
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
   const filtered = students.filter(s =>
     s.full_name?.toLowerCase().includes(search.toLowerCase()) ||

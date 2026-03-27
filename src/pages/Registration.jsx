@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { useSearchParams } from 'react-router-dom';
 import {
   GraduationCap, Users, Briefcase, School, ChevronRight, ChevronLeft,
-  CheckCircle, ArrowRight, UserPlus
+  CheckCircle, ArrowRight, UserPlus, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,8 @@ import {
   validateDate, toISODate, generateRA
 } from '@/components/enrollment/enrollmentUtils';
 import { formatName, formatPhone, normalizeEmail } from '@/lib/validators';
+import { createAuthUser, generateTempPassword } from '@/lib/supabaseAdmin';
+import { toast } from 'sonner';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ClassApi, StudentApi, UserProfileApi } from '@/api/supabaseApi';
@@ -104,14 +106,21 @@ const EMPTY_ENROLLMENT = {
   access_email: '',
 };
 
-export default function Registration() {
+export default function Registration({ initialModeProp }) {
   const { user: authUser } = useAuth();
   // Read ?mode= from URL to allow external pages to deep-link into a specific flow
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode');
   const cameFromExternal = ['matricula', 'usuario'].includes(initialMode);
   // top-level: null | 'matricula' | 'usuario'
-  const [mode, setMode] = useState(cameFromExternal ? initialMode : null);
+  const [mode, setMode] = useState(cameFromExternal ? initialMode : (initialModeProp || null));
+
+  React.useEffect(() => {
+    if (initialModeProp && ['matricula', 'usuario'].includes(initialModeProp)) {
+      setMode(initialModeProp);
+    }
+  }, [initialModeProp]);
+
   const [saved, setSaved] = useState(false);
   const [savedData, setSavedData] = useState(null);
 
@@ -222,6 +231,9 @@ function EnrollmentFlow({ onSuccess, onBack }) {
         });
       }
       return student;
+    },
+    onError: (err) => {
+      import('react-hot-toast').then(({ toast }) => toast.error('Erro ao salvar matrícula: ' + err.message));
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['students']);
@@ -393,7 +405,7 @@ function EnrollmentFlow({ onSuccess, onBack }) {
             </Button>
           )}
           <Button className="bg-indigo-600 hover:bg-indigo-700 px-8" onClick={handleSave} disabled={saveMutation.isPending}>
-            {saveMutation.isPending ? 'Salvando...' : 'Salvar Matrícula'}
+            {saveMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" /> Salvando...</> : 'Salvar Matrícula'}
           </Button>
         </div>
       </div>
@@ -447,26 +459,53 @@ function UserProfileFlow({ onSuccess, onBack }) {
   const [selectedRole, setSelectedRole] = useState(null);
   const [selectedSubRole, setSelectedSubRole] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ full_name: '', phone: '', birth_date: '', document_id: '', address: '', department: '' });
+  const [form, setForm] = useState({ 
+    full_name: '', email: '', phone: '', birth_date: '', 
+    document_id: '', address: '', department: '', notes: '' 
+  });
 
   const canProceed = () => selectedRole && (selectedRole.id !== 'gestao' || selectedSubRole);
   const getFinalRole = () => selectedRole?.id === 'gestao' ? selectedSubRole : selectedRole?.id;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.email?.trim()) { 
+      toast.error('E-mail é obrigatório.');
+      return; 
+    }
+    if (!form.full_name?.trim()) { 
+      toast.error('Nome completo é obrigatório.');
+      return; 
+    }
+    
     setLoading(true);
-    const user = authUser;
-    await UserProfileApi.create({
-      ...form,
-      profile_type: getFinalRole(),
-      user_email: user.email,
-      status: 'pendente',
-    });
-    setLoading(false);
-    onSuccess({
-      successTitle: 'Cadastro Enviado!',
-      successMsg: `Perfil de ${getFinalRole()} enviado para aprovação do administrador.`,
-    });
+    try {
+      const tempPassword = generateTempPassword();
+      await createAuthUser(form.email, tempPassword);
+      
+      await UserProfileApi.create({
+        full_name: form.full_name,
+        user_email: form.email,
+        phone: form.phone || null,
+        birth_date: form.birth_date || null,
+        document_id: form.document_id || null,
+        address: form.address || null,
+        department: form.department || null,
+        notes: form.notes ? form.notes + ' [primeiro_acesso]' : '[primeiro_acesso]',
+        profile_type: getFinalRole(),
+        status: 'ativo',
+        approved_at: new Date().toISOString(),
+      });
+      
+      onSuccess({
+        successTitle: 'Usuário Criado!',
+        successMsg: `Acesso criado para ${form.full_name} (${getFinalRole()}). A senha temporária gerada é: ${tempPassword} — Por favor, anote-a agora e repasse ao usuário, pois ela não será exibida novamente.`,
+      });
+    } catch (err) {
+      toast.error(err.message ?? 'Erro ao criar usuário.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -563,6 +602,13 @@ function UserProfileFlow({ onSuccess, onBack }) {
                   onBlur={(e) => setForm(f => ({ ...f, full_name: formatName(e.target.value) }))}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
+              <div className="md:col-span-2">
+                <Label>E-mail *</Label>
+                <input required type="email" placeholder="email@escola.com"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: normalizeEmail(e.target.value) })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
               <div>
                 <Label>Telefone</Label>
                 <input placeholder="(00) 00000-0000"
@@ -597,16 +643,26 @@ function UserProfileFlow({ onSuccess, onBack }) {
                   value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })}
                   className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
               </div>
+              <div className="md:col-span-2">
+                <Label>Observações</Label>
+                <input placeholder="Informações adicionais"
+                  value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+              </div>
             </div>
           </div>
 
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
-            <p className="text-sm text-amber-800">⚠️ O cadastro será analisado por um administrador antes de ser ativado.</p>
+            <p className="text-sm text-amber-800">⚠️ O usuário receberá uma senha temporária gerada automaticamente e será ativada instantaneamente.</p>
           </div>
 
           <div className="flex justify-end">
             <Button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 px-8">
-              {loading ? 'Enviando...' : 'Enviar Cadastro'}
+              {loading ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Enviando...</>
+              ) : (
+                'Criar Usuário'
+              )}
             </Button>
           </div>
         </form>

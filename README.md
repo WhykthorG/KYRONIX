@@ -1,6 +1,6 @@
 # Project WG— Sistema de Gestão Escolar
 
-> React 18 + Vite + Supabase · Deployável no Vercel
+> React 18 + Vite + Supabase · Deployável no Vercel 
 
 ---
 
@@ -335,22 +335,3 @@ const { data: profiles } = await supabase
 ```
 
 ---
-
-## O que mudou em relação ao Base44
-
-| Antes (Base44) | Depois (Supabase) |
-|---|---|
-| `@base44/sdk` | `@supabase/supabase-js` |
-| `base44.entities.X.list()` | `supabase.from('x').select('*')` (via shim) |
-| `base44.auth.me()` | `supabase.auth.getUser()` |
-| `base44.auth.logout()` | `supabase.auth.signOut()` |
-| `base44.integrations.Core.UploadFile` | `supabase.storage.from(bucket).upload()` |
-| `base44.integrations.Core.ExtractDataFromUploadedFile` | PapaParse / SheetJS (client-side) |
-| `base44.appLogs.logUserInApp` | Removido (NavigationTracker simplificado) |
-| Auth via redirect para Base44 | Login próprio em `/login` (email+senha ou Google) |
-| Backend gerenciado pelo Base44 | PostgreSQL + RLS no Supabase |
-
-O shim `src/api/base44Client.js` exporta o mesmo objeto `base44` que o código
-original usava, fazendo com que todos os 20+ pages funcionem sem alteração de
-importação. As chamadas `base44.entities.Student.list()` são mapeadas para
-`supabase.from('students').select('*').order('created_at', { ascending: false })`.

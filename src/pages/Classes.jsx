@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import PageHeader from '@/components/common/PageHeader';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter 
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,12 +16,15 @@ import { Badge } from "@/components/ui/badge";
 import { Users, Clock, MapPin, Edit, Trash2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from "@/lib/utils";
-import { ClassApi, TeacherApi } from '@/api/supabaseApi';
+import { ClassApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
+import { useWindowStore } from '@/lib/stores/windowStore';
 
 export default function Classes() {
   const [showForm, setShowForm] = useState(false);
   const [selectedClass, setSelectedClass] = useState(null);
   const [formData, setFormData] = useState({});
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false);
   
   const queryClient = useQueryClient();
 
@@ -35,18 +38,44 @@ export default function Classes() {
     queryFn: () => TeacherApi.list(),
   });
 
+  // Fetch coordinators/admins from user_profiles so they appear in the coordinator dropdown
+  const { data: staffProfiles = [] } = useQuery({
+    queryKey: ['staff-profiles'],
+    queryFn: async () => {
+      const all = await UserProfileApi.list();
+      return all.filter(p => ['coordenador', 'administrador'].includes(p.profile_type));
+    },
+  });
+
+  // Merge teachers + staff into a unified coordinator list (deduplicated by email)
+  const coordinatorOptions = useMemo(() => {
+    const map = new Map();
+    teachers.forEach(t => map.set(t.email, { id: t.id, full_name: t.full_name, email: t.email, source: 'teacher' }));
+    staffProfiles.forEach(p => {
+      if (!map.has(p.user_email)) {
+        map.set(p.user_email, { id: p.id, full_name: p.full_name, email: p.user_email, source: 'profile' });
+      }
+    });
+    return Array.from(map.values());
+  }, [teachers, staffProfiles]);
+
   const createMutation = useMutation({
     mutationFn: (data) => ClassApi.create(data),
+    retry: false,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classes'] });
       setShowForm(false);
       setFormData({});
       toast.success('Turma criada com sucesso!');
     },
+    onError: (err) => {
+      toast.error(err.message ?? 'Erro ao criar turma.');
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => ClassApi.update(id, data),
+    retry: false,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classes'] });
       setShowForm(false);
@@ -54,24 +83,45 @@ export default function Classes() {
       setSelectedClass(null);
       toast.success('Turma atualizada com sucesso!');
     },
+    onError: (err) => {
+      toast.error(err.message ?? 'Erro ao atualizar turma.');
+    },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => ClassApi.delete(id),
+    retry: false,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classes'] });
       toast.success('Turma removida com sucesso!');
+    },
+    onError: (err) => {
+      toast.error(err.message ?? 'Erro ao remover turma.');
     },
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const payload = { ...formData };
+    if (!payload.coordinator_id) {
+      toast.error('Selecione um coordenador para a turma.');
+      return;
+    }
+    if (!payload.start_date) payload.start_date = null;
+    if (!payload.end_date) payload.end_date = null;
+    if (!payload.classroom) payload.classroom = null;
+    // Ensure defaults for NOT NULL columns that have display-only defaults
+    if (!payload.year) payload.year = new Date().getFullYear();
+    if (!payload.max_students) payload.max_students = 40;
+
     if (selectedClass) {
-      updateMutation.mutate({ id: selectedClass.id, data: formData });
+      updateMutation.mutate({ id: selectedClass.id, data: payload });
     } else {
-      createMutation.mutate({ ...formData, status: 'ativa', current_students: 0 });
+      createMutation.mutate({ ...payload, status: 'ativa', current_students: 0 });
     }
   };
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
   const handleEdit = (cls) => {
     setSelectedClass(cls);
@@ -94,8 +144,8 @@ export default function Classes() {
   };
 
   const getCoordinatorName = (id) => {
-    const teacher = teachers.find(t => t.id === id);
-    return teacher?.full_name || 'Não definido';
+    const person = coordinatorOptions.find(p => p.id === id);
+    return person?.full_name || 'Não definido';
   };
 
   if (isLoading) {
@@ -109,7 +159,11 @@ export default function Classes() {
   return (
     <div className="space-y-6">
       <PageHeader
-          backTo="/Dashboard"
+          backAction={() => {
+            const store = useWindowStore.getState();
+            store.closeWindow('classes');
+            store.openWindow({ id: 'dashboard', title: 'Dashboard', key: 'dashboard', page: 'Dashboard' });
+          }}
           backLabel="Dashboard"
         title="Turmas"
         subtitle={`${classes.length} turmas cadastradas`}
@@ -160,9 +214,8 @@ export default function Classes() {
                     variant="ghost" 
                     size="icon" 
                     onClick={() => {
-                      if (confirm('Tem certeza que deseja excluir esta turma?')) {
-                        deleteMutation.mutate(cls.id);
-                      }
+                      setDeleteTarget(cls);
+                      setDeleteConfirmed(false);
                     }}
                   >
                     <Trash2 className="w-4 h-4 text-rose-500" />
@@ -256,7 +309,7 @@ export default function Classes() {
                 />
               </div>
               <div>
-                <Label>Coordenador</Label>
+                <Label>Coordenador *</Label>
                 <Select
                   value={formData.coordinator_id || ''}
                   onValueChange={(value) => setFormData({ ...formData, coordinator_id: value })}
@@ -265,9 +318,9 @@ export default function Classes() {
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
-                    {teachers.map((teacher) => (
-                      <SelectItem key={teacher.id} value={teacher.id}>
-                        {teacher.full_name}
+                    {coordinatorOptions.map((person) => (
+                      <SelectItem key={person.id} value={person.id}>
+                        {person.full_name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -315,11 +368,50 @@ export default function Classes() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
-                {selectedClass ? 'Salvar Alterações' : 'Criar Turma'}
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={isSaving}>
+                {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : (selectedClass ? 'Salvar Alterações' : 'Criar Turma')}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      {/* ── Delete Confirmation Dialog ── */}
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) { setDeleteTarget(null); setDeleteConfirmed(false); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Excluir Turma</DialogTitle>
+            <DialogDescription>
+              Você está prestes a excluir a turma <strong>{deleteTarget?.name}</strong>. Esta ação não pode ser desfeita.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex items-start gap-3 py-4">
+            <input
+              type="checkbox"
+              id="confirm-delete"
+              checked={deleteConfirmed}
+              onChange={(e) => setDeleteConfirmed(e.target.checked)}
+              className="mt-1 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+            />
+            <label htmlFor="confirm-delete" className="text-sm text-slate-600 cursor-pointer select-none">
+              Entendo que esta ação é <strong className="text-rose-600">irreversível</strong> e todos os dados da turma serão apagados permanentemente.
+            </label>
+          </div>
+          <DialogFooter className="flex gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => { setDeleteTarget(null); setDeleteConfirmed(false); }}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={!deleteConfirmed || deleteMutation.isPending}
+              onClick={() => {
+                deleteMutation.mutate(deleteTarget.id, {
+                  onSuccess: () => { setDeleteTarget(null); setDeleteConfirmed(false); }
+                });
+              }}
+            >
+              {deleteMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Excluindo...</> : 'Excluir Turma'}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

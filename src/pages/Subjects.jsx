@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Edit, Trash2, BookOpen, Clock } from 'lucide-react';
+import { Edit, Trash2, BookOpen, Clock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SubjectApi } from '@/api/supabaseApi';
 
@@ -59,6 +59,8 @@ export default function Subjects() {
       toast.success('Disciplina removida com sucesso!');
     },
   });
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -304,8 +306,8 @@ export default function Subjects() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
-                {selectedSubject ? 'Salvar Alterações' : 'Cadastrar Disciplina'}
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={isSaving}>
+                {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : (selectedSubject ? 'Salvar Alterações' : 'Cadastrar Disciplina')}
               </Button>
             </DialogFooter>
           </form>

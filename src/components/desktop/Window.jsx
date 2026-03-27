@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Rnd } from 'react-rnd';
 import { motion } from 'framer-motion';
 import { X, Minus, Maximize2, Minimize2 } from 'lucide-react';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 
 const getStoredState = (id) => {
   try { return JSON.parse(localStorage.getItem(`win_${id}`)) || {}; }
@@ -12,7 +13,7 @@ const saveState = (id, state) => {
   try { localStorage.setItem(`win_${id}`, JSON.stringify(state)); } catch {}
 };
 
-export default function Window({ id, title, icon: Icon, iconColor, children, onClose, onMinimize, onFocus, zIndex }) {
+export default function Window({ id, title, icon: Icon, iconColor, children, onClose, onMinimize, onFocus, zIndex, minimized }) {
   const stored = getStoredState(id);
   const [pos, setPos] = useState(stored.pos || { x: 60 + (zIndex % 10) * 30, y: 40 + (zIndex % 8) * 25 });
   const [size, setSize] = useState(stored.size || { width: 900, height: 580 });
@@ -78,14 +79,16 @@ export default function Window({ id, title, icon: Icon, iconColor, children, onC
     >
       {titleBar}
       <div className="flex-1 overflow-auto bg-slate-50">
-        {children}
+        <ErrorBoundary>
+          {children}
+        </ErrorBoundary>
       </div>
     </motion.div>
   );
 
   if (isMaximized) {
     return (
-      <div className="absolute inset-0 pointer-events-auto" style={{ zIndex }} onMouseDown={onFocus}>
+      <div className="absolute inset-0 pointer-events-auto" style={{ zIndex, display: minimized ? 'none' : 'block' }} onMouseDown={onFocus}>
         {content}
       </div>
     );
@@ -102,7 +105,7 @@ export default function Window({ id, title, icon: Icon, iconColor, children, onC
       minWidth={420}
       minHeight={300}
       bounds="parent"
-      style={{ zIndex }}
+      style={{ zIndex, display: minimized ? 'none' : 'block' }}
       className="pointer-events-auto"
     >
       {content}

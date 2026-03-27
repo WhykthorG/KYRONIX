@@ -31,8 +31,8 @@ export default function BulkImportDialog({
 
       if (ext === 'csv') {
         // Lazy-load Papa Parse
-        const Papa = (await import('https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js')).default
-          ?? window.Papa;
+        const PapaModule = await import('papaparse');
+        const Papa = PapaModule.default || PapaModule;
         await new Promise((resolve) => {
           Papa.parse(file, {
             header: true,
@@ -57,8 +57,7 @@ export default function BulkImportDialog({
           });
         });
       } else if (ext === 'xlsx' || ext === 'xls') {
-        const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js')
-          .then(() => window.XLSX);
+        const XLSX = await import('xlsx');
         const ab = await file.arrayBuffer();
         const wb = XLSX.read(ab, { type: 'array' });
         const ws = wb.Sheets[wb.SheetNames[0]];
