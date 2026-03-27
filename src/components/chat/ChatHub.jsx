@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -15,9 +15,6 @@ export default function ChatHub() {
   const [totalUnread, setTotalUnread] = useState(0);
   const [toastMsg, setToastMsg] = useState(null);
 
-  // Ref para evitar múltiplos timers de toast simultâneos
-  const toastTimerRef = useRef(null);
-
   useEffect(() => {
     if (!authUser?.email) return;
 
@@ -27,6 +24,7 @@ export default function ChatHub() {
       id: authUser.id,
     });
 
+    // Subscribe to new direct messages via Supabase Realtime
     const channel = supabase
       .channel('chat_hub_inbox')
       .on('postgres_changes', {
@@ -38,33 +36,14 @@ export default function ChatHub() {
         const msg = payload.new;
         if (!msg.read) {
           const senderEmail = msg.sender_email;
-
-          setUnreadCounts(prev => ({
-            ...prev,
-            [senderEmail]: (prev[senderEmail] || 0) + 1,
-          }));
-
+          setUnreadCounts(prev => ({ ...prev, [senderEmail]: (prev[senderEmail] || 0) + 1 }));
           setToastMsg({ name: msg.sender_name, content: msg.content });
-
-          // Cancela o timer anterior antes de criar um novo
-          if (toastTimerRef.current) {
-            clearTimeout(toastTimerRef.current);
-          }
-          toastTimerRef.current = setTimeout(() => {
-            setToastMsg(null);
-            toastTimerRef.current = null;
-          }, 4000);
+          setTimeout(() => setToastMsg(null), 4000);
         }
       })
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-      // Limpa o timer ao desmontar para evitar memory leak
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
-    };
+    return () => { supabase.removeChannel(channel); };
   }, [authUser]);
 
   useEffect(() => {
@@ -84,9 +63,7 @@ export default function ChatHub() {
   };
 
   const closeChat = (email) => setOpenChats(prev => prev.filter(c => c.email !== email));
-  const minimizeChat = (email) => setOpenChats(prev => prev.map(c =>
-    c.email === email ? { ...c, minimized: !c.minimized } : c
-  ));
+  const minimizeChat = (email) => setOpenChats(prev => prev.map(c => c.email === email ? { ...c, minimized: !c.minimized } : c));
 
   if (!currentUser) return null;
 
@@ -126,12 +103,9 @@ export default function ChatHub() {
         </AnimatePresence>
 
         {openChats.filter(c => c.minimized).map(chat => (
-          <button
-            key={chat.email}
-            onClick={() => minimizeChat(chat.email)}
+          <button key={chat.email} onClick={() => minimizeChat(chat.email)}
             className="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-lg transition-colors"
-            title={chat.name}
-          >
+            title={chat.name}>
             {chat.name?.[0]?.toUpperCase()}
           </button>
         ))}
@@ -154,9 +128,7 @@ export default function ChatHub() {
           <MessageSquare className="w-5 h-5 text-white" />
           {totalUnread > 0 && (
             <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
-              <span className="text-[10px] text-white font-bold">
-                {totalUnread > 9 ? '9+' : totalUnread}
-              </span>
+              <span className="text-[10px] text-white font-bold">{totalUnread > 9 ? '9+' : totalUnread}</span>
             </div>
           )}
         </button>
