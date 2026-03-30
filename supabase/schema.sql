@@ -849,13 +849,6 @@ CREATE POLICY "student manage own goals" ON goals
 CREATE POLICY "teacher read goals" ON goals
   FOR SELECT USING (auth_profile_type() IN ('professor','coordenador','administrador'));
 
--- ── payments — admin/secretary access ────────────────────────
-CREATE POLICY "admin read payments" ON payments
-  FOR SELECT USING (auth_profile_type() IN ('administrador','secretario','coordenador'));
-
-CREATE POLICY "admin write payments" ON payments
-  FOR ALL USING (auth_profile_type() IN ('administrador','secretario'));
-
 -- ── diary, lesson_plans, occurrences ─────────────────────────
 CREATE POLICY "teacher manage diary" ON class_diary
   FOR ALL USING (auth_profile_type() IN ('administrador','coordenador','professor'));

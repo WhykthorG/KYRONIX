@@ -18,10 +18,10 @@ envContent.split('\n').forEach(line => {
 });
 
 const url = env.VITE_SUPABASE_URL;
-const key = env.VITE_SUPABASE_SERVICE_ROLE_KEY;
+const key = env.SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_SERVICE_ROLE_KEY;
 
 if (!url || !key) {
-  console.error("Missing SUPABASE URL or SERVICE_ROLE_KEY in .env.local");
+  console.error("Missing SUPABASE URL or SUPABASE_SERVICE_ROLE_KEY in .env.local");
   process.exit(1);
 }
 
