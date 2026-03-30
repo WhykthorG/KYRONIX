@@ -1,19 +1,52 @@
-node_modules
-dist
-.env.local
-.env.*.local
-*.log
-.DS_Store
-.vite
+# Dependencias e build
+node_modules/
+dist/
+coverage/
+.vite/
 
-# Segurança: credenciais de teste nunca devem ser versionadas
+# Logs e caches
+*.log
+*.tmp
+*.temp
+*.cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variaveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+!.env*.example
+*.local
+*.secret
+*.secret.*
+*.key
+*.pem
+*.p12
+*.crt
+*.cer
+*.der
+*.pfx
+
+# Diretórios locais de deploy/ferramentas
+.vercel/
+.netlify/
+
+# IDE e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Seguranca: credenciais de teste nunca devem ser versionadas
 credenciais_teste.md
 **/credenciais_teste.md
-
-# Nunca commitar chaves de serviço
 *_SERVICE_ROLE_KEY
 *.service.key
-.env.prod
+
+# Arquivos locais/privados do projeto
 IMPLEMENTACAO_CORRECOES.md
 install.cmd
 MIGRATION_ADMIN_TO_EDGE_FUNCTION.md

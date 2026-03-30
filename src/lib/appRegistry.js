@@ -11,6 +11,7 @@ import { lazy } from 'react';
  */
 const appRegistry = {
   Dashboard:        lazy(() => import('@/pages/Dashboard')),
+  Desktop:          lazy(() => import('@/pages/Desktop')),
   Students:         lazy(() => import('@/pages/Students')),
   Teachers:         lazy(() => import('@/pages/Teachers')),
   Classes:          lazy(() => import('@/pages/Classes')),
@@ -25,6 +26,7 @@ const appRegistry = {
   Reports:          lazy(() => import('@/pages/Reports')),
   Diary:            lazy(() => import('@/pages/Diary')),
   StudentGoals:     lazy(() => import('@/pages/StudentGoals')),
+  StudentEnrollment: lazy(() => import('@/pages/StudentEnrollment')),
   TeacherPortal:    lazy(() => import('@/pages/TeacherPortal')),
   AcademicRecord:   lazy(() => import('@/pages/AcademicRecord')),
   TeacherHomework:  lazy(() => import('@/pages/TeacherHomework')),

@@ -10,7 +10,7 @@ import Login from '@/pages/Login';
 import ChangePasswordModal from '@/components/common/ChangePasswordModal';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import { Loader2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { UserProfileApi } from '@/api/supabaseApi';
 import { usePermissions } from '@/components/hooks/usePermissions';
 
@@ -171,9 +171,16 @@ const AppShell = () => {
             element={
               canAccessPage(mainPageKey)
                 ? (
-                  <LayoutWrapper currentPageName={mainPageKey}>
-                    <MainPage />
-                  </LayoutWrapper>
+                  <Suspense fallback={
+                    <div className="fixed inset-0 flex items-center justify-center bg-slate-900">
+                      <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+                    </div>
+                  }
+                  >
+                    <LayoutWrapper currentPageName={mainPageKey}>
+                      <MainPage />
+                    </LayoutWrapper>
+                  </Suspense>
                 )
                 : <Navigate to="/Desktop" replace />
             }
@@ -185,9 +192,16 @@ const AppShell = () => {
               element={
                 canAccessPage(path)
                   ? (
-                    <LayoutWrapper currentPageName={path}>
-                      <Page />
-                    </LayoutWrapper>
+                    <Suspense fallback={
+                      <div className="fixed inset-0 flex items-center justify-center bg-slate-900">
+                        <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+                      </div>
+                    }
+                    >
+                      <LayoutWrapper currentPageName={path}>
+                        <Page />
+                      </LayoutWrapper>
+                    </Suspense>
                   )
                   : <Navigate to="/Desktop" replace />
               }

@@ -376,7 +376,10 @@ export default function Desktop() {
 
         {/* This trigger covers the desktop area for custom context menu */}
         <ContextMenuTrigger className="block w-full h-full relative z-0">
-          <div ref={desktopRef} className="absolute inset-0 top-10 bottom-12 overflow-hidden">
+          <div
+            ref={desktopRef}
+              className="absolute inset-0 left-[-5px] top-[-2px] bottom-12 overflow-hidden"
+          >
             {desktopAppsIds.filter((id) => allowedAppIds.has(id)).map(id => {
               const app = getApp(id);
               if (!app) return null;
@@ -464,28 +467,37 @@ export default function Desktop() {
         />
       </div>
 
+      {/* @ts-ignore - shadcn wrappers typing in JS */}
       <ContextMenuContent className="w-56 bg-white/5 backdrop-blur-2xl border-white/10 text-white rounded-xl shadow-2xl overflow-hidden p-1 shadow-black/50">
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={() => setStartOpen(true)} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <Plus className="w-4 h-4 mr-2 text-indigo-400" />
           Novo Atalho
+          {/* @ts-ignore - shadcn wrappers typing in JS */}
           <ContextMenuShortcut>Start</ContextMenuShortcut>
         </ContextMenuItem>
         
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuSeparator className="bg-white/10 mx-1" />
 
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={handleRefreshData} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <RefreshCw className="w-4 h-4 mr-2 text-emerald-400" />
           Atualizar Área de Trabalho
+          {/* @ts-ignore - shadcn wrappers typing in JS */}
           <ContextMenuShortcut>F5</ContextMenuShortcut>
         </ContextMenuItem>
         
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={handleRearrangeIcons} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <LayoutGrid className="w-4 h-4 mr-2 text-blue-400" />
           Organizar Ícones
         </ContextMenuItem>
 
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuSeparator className="bg-white/10 mx-1" />
         
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={() => setSystemInfoOpen(true)} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <Info className="w-4 h-4 mr-2 text-slate-400" />
           Sobre o Sistema
@@ -493,14 +505,18 @@ export default function Desktop() {
       </ContextMenuContent>
 
       <Dialog open={systemInfoOpen} onOpenChange={setSystemInfoOpen}>
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <DialogContent className="bg-slate-900/90 backdrop-blur-3xl border-slate-700 text-white sm:max-w-[425px] rounded-3xl overflow-hidden shadow-2xl shadow-black">
+          {/* @ts-ignore - shadcn wrappers typing in JS */}
           <DialogHeader>
             <div className="mx-auto w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center mb-4 shadow-xl shadow-indigo-500/20 rotate-3">
               <School className="w-8 h-8 text-white" />
             </div>
+            {/* @ts-ignore - shadcn wrappers typing in JS */}
             <DialogTitle className="text-center text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
               Project WG
             </DialogTitle>
+            {/* @ts-ignore - shadcn wrappers typing in JS */}
             <DialogDescription className="text-center text-slate-400">
               Sistema Integrado de Gestão Escolar
             </DialogDescription>
