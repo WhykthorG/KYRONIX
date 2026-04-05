@@ -5,6 +5,7 @@ import StatsCard from '@/components/dashboard/StatsCard';
 import RecentActivity from '@/components/dashboard/RecentActivity';
 import QuickActions from '@/components/dashboard/QuickActions';
 import UpcomingEvents from '@/components/dashboard/UpcomingEvents';
+import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClassApi, EventApi, GradeApi, StudentApi, TeacherApi } from '@/api/supabaseApi';
@@ -13,9 +14,15 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+const COLORS = [
+  'hsl(var(--chart-1))',
+  'hsl(var(--chart-2))',
+  'hsl(var(--chart-3))',
+  'hsl(var(--destructive))',
+  'hsl(var(--chart-4))',
+];
 
-export default function Dashboard() {
+export default function Dashboard({ openApp }) {
   const { data: students = [], isLoading: loadingStudents } = useQuery({
     queryKey: ['students'],
     queryFn: () => StudentApi.list(),
@@ -77,11 +84,11 @@ export default function Dashboard() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div>
+        <div className="app-surface-card px-6 py-6">
           <Skeleton className="h-8 w-48 mb-2" />
           <Skeleton className="h-4 w-64" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="app-metric-grid">
           {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 rounded-xl" />)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -94,14 +101,13 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p className="text-slate-500">Visão geral do sistema escolar</p>
-      </div>
+      <PageHeader
+        title="Dashboard"
+        subtitle="Visão geral do sistema escolar, com indicadores de operação, calendário e atividade recente."
+      />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="app-metric-grid">
         <StatsCard
           title="Total de Alunos"
           value={activeStudents || 0}
@@ -132,7 +138,7 @@ export default function Dashboard() {
       </div>
 
       {/* Quick Actions */}
-      <QuickActions />
+      <QuickActions openApp={openApp} />
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -145,17 +151,18 @@ export default function Dashboard() {
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyEnrollments}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
-                  <YAxis stroke="#64748b" fontSize={12} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
                   <Tooltip 
                     contentStyle={{ 
-                      backgroundColor: 'white', 
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px'
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '16px',
+                      boxShadow: 'var(--shadow-soft)',
                     }} 
                   />
-                  <Bar dataKey="matriculas" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="matriculas" fill="hsl(var(--chart-1))" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -177,7 +184,7 @@ export default function Dashboard() {
                     cy="50%"
                     innerRadius={60}
                     outerRadius={80}
-                    fill="#8884d8"
+                    fill="hsl(var(--chart-1))"
                     paddingAngle={5}
                     dataKey="value"
                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}

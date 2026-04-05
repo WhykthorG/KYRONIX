@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Shield, GraduationCap, Users, Briefcase, ClipboardList, ArrowLeft,
-  Search, CheckCircle, XCircle, Clock, Eye,
+  Search, CheckCircle, Clock, Eye,
   MoreVertical, UserCheck, UserX, Edit, Trash2,
-  AlertTriangle, Copy, Check, KeyRound, ChevronLeft, ChevronRight, ArrowRight, Loader2
+  AlertTriangle, Copy, Check, KeyRound, ChevronLeft, ArrowRight, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,14 +15,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import ProfileCard from '@/components/usermanagement/ProfileCard';
-import { UserProfileApi } from '@/api/supabaseApi';
-import { formatCPF, validateCPF, formatPhone, normalizeEmail, formatName } from '@/lib/validators';
-import { CPFInput, PhoneInput, EmailInput, NameInput } from '@/components/common/ValidatedInput';
-import { createAuthUser, generateTempPassword, resetUserPassword, getAuthUserByEmail } from '@/lib/supabaseAdmin';
+import { ClassApi, GuardianStudentLinkApi, StudentApi, UserProfileApi } from '@/api/supabaseApi';
+import { formatPhone, normalizeEmail, formatName } from '@/lib/validators';
+import { CPFInput } from '@/components/common/ValidatedInput';
+import {
+  createManagedProfile,
+  deleteManagedUser,
+  generateTempPassword,
+  resetUserPassword,
+  getAuthUserByEmail,
+} from '@/lib/supabaseAdmin';
 import { toast } from 'sonner';
-import { useWindowStore } from '@/lib/stores/windowStore';
+import { useLocation } from 'react-router-dom';
+import { usePermissions } from '@/components/hooks/usePermissions';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
+import { canAccessDashboard } from '@/lib/contracts/access';
 
 // ── Configs ─────────────────────────────────────────────────
 const PROFILE_CONFIG = {
@@ -30,14 +40,14 @@ const PROFILE_CONFIG = {
   coordenador:   { label: 'Coordenador',   color: 'bg-violet-100 text-violet-700 border-violet-200',  icon: Briefcase,    dot: 'bg-violet-500' },
   secretario:    { label: 'Secretário',    color: 'bg-amber-100 text-amber-700 border-amber-200',     icon: ClipboardList, dot: 'bg-amber-500' },
   professor:     { label: 'Professor',     color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: Users,      dot: 'bg-emerald-500' },
+  responsavel:   { label: 'Responsável',   color: 'bg-cyan-100 text-cyan-700 border-cyan-200',        icon: UserCheck,   dot: 'bg-cyan-500' },
   aluno:         { label: 'Aluno',         color: 'bg-blue-100 text-blue-700 border-blue-200',         icon: GraduationCap, dot: 'bg-blue-500' },
 };
 
 const STATUS_CONFIG = {
   pendente: { label: 'Pendente', color: 'bg-amber-100 text-amber-700 border-amber-200', icon: Clock },
   ativo:    { label: 'Ativo',    color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle },
-  inativo:  { label: 'Inativo',  color: 'bg-slate-100 text-slate-600 border-slate-200',  icon: XCircle },
-  suspenso: { label: 'Suspenso', color: 'bg-red-100 text-red-700 border-red-200',        icon: AlertTriangle },
+  inativo:  { label: 'Inativo',  color: 'bg-red-100 text-red-700 border-red-200',        icon: AlertTriangle },
 };
 
 // ── Role cards — exatamente como no Registration.jsx ────────
@@ -61,6 +71,15 @@ const ROLE_CARDS = [
     permissions: ['Lançar notas e frequência', 'Gerenciar atividades', 'Acessar diário de classe'],
   },
   {
+    id: 'responsavel',
+    label: 'Responsável',
+    description: 'Acesso somente leitura ao portal do aluno vinculado.',
+    icon: UserCheck,
+    color: 'from-cyan-500 to-sky-600',
+    bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-700',
+    permissions: ['Consultar notas e frequência', 'Ler comunicados', 'Baixar documentos permitidos'],
+  },
+  {
     id: 'gestao',
     label: 'Gestão',
     description: 'Coordenadores e Secretários com acesso administrativo.',
@@ -72,15 +91,6 @@ const ROLE_CARDS = [
       { id: 'secretario',  label: 'Secretário',  desc: 'Matrículas, documentação e financeiro.' },
     ],
     permissions: ['Gerenciar alunos e professores', 'Aprovar matrículas', 'Emitir relatórios'],
-  },
-  {
-    id: 'aluno',
-    label: 'Aluno',
-    description: 'Acesso ao boletim, tarefas de casa e metas pessoais.',
-    icon: GraduationCap,
-    color: 'from-blue-500 to-blue-600',
-    bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700',
-    permissions: ['Ver boletim e frequência', 'Acompanhar tarefas de casa', 'Definir metas pessoais'],
   },
 ];
 
@@ -153,19 +163,17 @@ function UserProfileFlow({ onSuccess, onBack }) {
     setLoading(true);
     try {
       const tempPassword = generateTempPassword();
-      await createAuthUser(form.email, tempPassword);
-      await UserProfileApi.create({
+      await createManagedProfile({
+        email: form.email,
+        password: tempPassword,
         full_name: form.full_name,
-        user_email: form.email,
-        phone: form.phone,
-        birth_date: form.birth_date,
-        document_id: form.cpf,
-        address: form.address,
-        department: form.department,
+        phone: form.phone || null,
+        birth_date: form.birth_date || null,
+        document_id: form.cpf || null,
+        address: form.address || null,
+        department: form.department || null,
         notes: form.notes ? form.notes + ' [primeiro_acesso]' : '[primeiro_acesso]',
         profile_type: getFinalRole(),
-        status: 'ativo',
-        approved_at: new Date().toISOString(),
       });
       onSuccess({ email: form.email, password: tempPassword, name: form.full_name });
     } catch (err) {
@@ -336,8 +344,10 @@ function UserProfileFlow({ onSuccess, onBack }) {
 }
 
 // ── Main Component ────────────────────────────────────────────
-export default function UserManagement({ openApp }) {
+export default function UserManagement({ openApp, globalSearch }) {
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const { profileType } = usePermissions();
   const [view, setView] = useState('list');
   const [search, setSearch]               = useState('');
   const [filterProfile, setFilterProfile] = useState('todos');
@@ -350,6 +360,8 @@ export default function UserManagement({ openApp }) {
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [resetCredentials, setResetCredentials] = useState(null);
   const [copiedField, setCopiedField]     = useState('');
+  const [highlightedProfileId, setHighlightedProfileId] = useState(null);
+  const [linkedStudentIds, setLinkedStudentIds] = useState([]);
 
   const { data: profiles = [], isLoading } = useQuery({
     queryKey: ['userProfiles'],
@@ -361,14 +373,75 @@ export default function UserManagement({ openApp }) {
     queryFn: () => ClassApi.list(),
   });
 
+  const { data: students = [] } = useQuery({
+    queryKey: ['guardian-link-students'],
+    queryFn: () => StudentApi.list('full_name', 600),
+  });
+
+  const {
+    data: guardianLinks = [],
+    isLoading: guardianLinksLoading,
+  } = useQuery({
+    queryKey: ['guardian-links', editForm.id],
+    queryFn: () => GuardianStudentLinkApi.filter({ guardian_profile_id: editForm.id }, 'created_at', 200),
+    enabled: editOpen && !!editForm.id,
+  });
+
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => UserProfileApi.update(id, data),
     onError: (err) => toast.error('Erro ao salvar alteração: ' + err.message),
     onSuccess: () => { queryClient.invalidateQueries(['userProfiles']); setEditOpen(false); toast.success('Perfil alterado'); },
   });
 
+  const saveEditMutation = useMutation({
+    mutationFn: async ({ profile, existingLinks, nextStudentIds }) => {
+      const payload = {
+        full_name: profile.full_name,
+        profile_type: profile.profile_type,
+        status: profile.status,
+        department: profile.department || null,
+        phone: profile.phone || null,
+        notes: profile.notes || null,
+      };
+
+      const updatedProfile = await UserProfileApi.update(profile.id, payload);
+      const desiredStudentIds = new Set(
+        profile.profile_type === 'responsavel' ? nextStudentIds : []
+      );
+      const currentLinks = Array.isArray(existingLinks) ? existingLinks : [];
+      const currentStudentIds = new Set(currentLinks.map((link) => link.student_id));
+      const linksToDelete = currentLinks.filter((link) => !desiredStudentIds.has(link.student_id));
+      const studentIdsToCreate = [...desiredStudentIds].filter(
+        (studentId) => !currentStudentIds.has(studentId)
+      );
+
+      if (linksToDelete.length > 0) {
+        await Promise.all(linksToDelete.map((link) => GuardianStudentLinkApi.delete(link.id)));
+      }
+
+      if (studentIdsToCreate.length > 0) {
+        await GuardianStudentLinkApi.bulkCreate(
+          studentIdsToCreate.map((studentId) => ({
+            guardian_profile_id: profile.id,
+            student_id: studentId,
+          }))
+        );
+      }
+
+      return updatedProfile;
+    },
+    onError: (err) => toast.error('Erro ao salvar alteração: ' + err.message),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userProfiles'] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-links'] });
+      setEditOpen(false);
+      setLinkedStudentIds([]);
+      toast.success('Perfil alterado');
+    },
+  });
+
   const deleteMutation = useMutation({
-    mutationFn: (id) => UserProfileApi.delete(id),
+    mutationFn: (profile) => deleteManagedUser({ email: profile.user_email, profileId: profile.id }),
     onError: (err) => toast.error('Erro ao excluir: ' + err.message),
     onSuccess: () => { queryClient.invalidateQueries(['userProfiles']); toast.success('Excluído com sucesso'); },
   });
@@ -378,7 +451,10 @@ export default function UserManagement({ openApp }) {
       const newPassword = generateTempPassword();
       const authUser = await getAuthUserByEmail(userEmail);
       if (!authUser?.id) throw new Error('Usuário não encontrado no sistema de autenticação.');
-      await resetUserPassword(authUser.id, newPassword);
+      await resetUserPassword(authUser.id, newPassword, {
+        email: userEmail,
+        full_name: name,
+      });
       return { email: userEmail, password: newPassword, name };
     },
     onSuccess: (result) => { setResetCredentials(result); setResetDialogOpen(true); },
@@ -386,9 +462,13 @@ export default function UserManagement({ openApp }) {
   });
 
   const handleApprove  = (p) => updateMutation.mutate({ id: p.id, data: { status: 'ativo', approved_at: new Date().toISOString() } });
-  const handleSuspend  = (p) => updateMutation.mutate({ id: p.id, data: { status: 'suspenso' } });
-  const handleEdit     = (p) => { setEditForm({ ...p }); setEditOpen(true); };
-  const handleSaveEdit = () => updateMutation.mutate({ id: editForm.id, data: editForm });
+  const handleSuspend  = (p) => updateMutation.mutate({ id: p.id, data: { status: 'inativo' } });
+  const handleEdit     = (p) => { setEditForm({ ...p }); setLinkedStudentIds([]); setEditOpen(true); };
+  const handleSaveEdit = () => saveEditMutation.mutate({
+    profile: editForm,
+    existingLinks: guardianLinks,
+    nextStudentIds: linkedStudentIds,
+  });
   const handleResetPassword = (p) => {
     if (!p.user_email) { toast.error('E-mail não encontrado.'); return; }
     if (!confirm(`Redefinir senha de ${p.full_name}?`)) return;
@@ -398,6 +478,31 @@ export default function UserManagement({ openApp }) {
     await navigator.clipboard.writeText(text);
     setCopiedField(field);
     setTimeout(() => setCopiedField(''), 2000);
+  };
+
+  useEffect(() => {
+    if (!editOpen || !editForm.id) {
+      setLinkedStudentIds([]);
+      return;
+    }
+
+    setLinkedStudentIds(
+      guardianLinks.map((link) => link.student_id).filter(Boolean)
+    );
+  }, [editOpen, editForm.id, guardianLinks]);
+
+  const availableGuardianStudents = students
+    .filter((student) => student?.id)
+    .sort((left, right) => (
+      String(left.full_name || '').localeCompare(String(right.full_name || ''), 'pt-BR')
+    ));
+
+  const toggleLinkedStudent = (studentId) => {
+    setLinkedStudentIds((current) => (
+      current.includes(studentId)
+        ? current.filter((value) => value !== studentId)
+        : [...current, studentId]
+    ));
   };
 
   const filtered = profiles.filter((p) => {
@@ -412,15 +517,38 @@ export default function UserManagement({ openApp }) {
   const stats = Object.entries(PROFILE_CONFIG).map(([key, cfg]) => ({
     key, ...cfg, count: profiles.filter(p => p.profile_type === key).length,
   }));
+  const canSeeDashboard = canAccessDashboard(profileType);
+  const cameFromDashboard = Boolean(
+    location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
+  );
+  const showDashboardBack = canSeeDashboard && cameFromDashboard;
+
+  useGlobalSearchNavigation({
+    entityKey: 'users',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      const matchedProfile = profiles.find((profile) => profile.id === recordId) || null;
+      setView('list');
+      setFilterProfile('todos');
+      setFilterStatus('todos');
+      setActiveTab('todos');
+      setSearch(query || '');
+      setHighlightedProfileId(recordId || null);
+      setSelectedProfile(matchedProfile);
+    },
+  });
 
   // ── Lista ───────────────────────────────────────────────────
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Dashboard
-          </button>
+          {showDashboardBack && (
+            <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors">
+              <ArrowLeft className="w-4 h-4" /> Dashboard
+            </button>
+          )}
           <h1 className="text-2xl font-bold text-slate-900">Gestão de Usuários</h1>
           <p className="text-slate-500">Gerencie perfis, permissões e acessos ao sistema</p>
         </div>
@@ -430,7 +558,7 @@ export default function UserManagement({ openApp }) {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
         {stats.map(({ key, label, color, icon: Icon, count, dot }) => (
           <button key={key} onClick={() => setFilterProfile(filterProfile === key ? 'todos' : key)}
             className={cn('p-4 rounded-2xl border-2 text-left transition-all hover:shadow-md',
@@ -498,7 +626,13 @@ export default function UserManagement({ openApp }) {
                   const PIcon = pCfg.icon;
                   const SIcon = sCfg.icon;
                   return (
-                    <tr key={profile.id} className="hover:bg-slate-50/50 transition-colors">
+                    <tr
+                      key={profile.id}
+                      className={cn(
+                        "hover:bg-slate-50/50 transition-colors",
+                        highlightedProfileId === profile.id && "bg-indigo-50/80"
+                      )}
+                    >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <Avatar className="w-9 h-9">
@@ -545,9 +679,9 @@ export default function UserManagement({ openApp }) {
                               <DropdownMenuItem onClick={() => handleEdit(profile)}><Edit className="w-4 h-4 mr-2" /> Editar</DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleResetPassword(profile)} className="text-indigo-600"><KeyRound className="w-4 h-4 mr-2" /> Redefinir senha</DropdownMenuItem>
                               {profile.status === 'ativo' && <DropdownMenuItem onClick={() => handleSuspend(profile)} className="text-amber-600"><UserX className="w-4 h-4 mr-2" /> Suspender</DropdownMenuItem>}
-                              {profile.status === 'suspenso' && <DropdownMenuItem onClick={() => handleApprove(profile)} className="text-emerald-600"><UserCheck className="w-4 h-4 mr-2" /> Reativar</DropdownMenuItem>}
+                              {profile.status === 'inativo' && <DropdownMenuItem onClick={() => handleApprove(profile)} className="text-emerald-600"><UserCheck className="w-4 h-4 mr-2" /> Reativar</DropdownMenuItem>}
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem onClick={() => deleteMutation.mutate(profile.id)} className="text-red-600"><Trash2 className="w-4 h-4 mr-2" /> Excluir</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => deleteMutation.mutate(profile)} className="text-red-600"><Trash2 className="w-4 h-4 mr-2" /> Excluir</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
@@ -640,10 +774,53 @@ export default function UserManagement({ openApp }) {
             </div>
             <div><Label>Telefone</Label><Input value={editForm.phone || ''} onChange={e => setEditForm({ ...editForm, phone: formatPhone(e.target.value) })} className="mt-1" placeholder="(00) 00000-0000" maxLength={15} /></div>
             <div><Label>Observações</Label><Input value={editForm.notes || ''} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="mt-1" /></div>
+            {editForm.profile_type === 'responsavel' && (
+              <div className="space-y-3 rounded-xl border border-cyan-200 bg-cyan-50 p-4">
+                <div>
+                  <Label>Vínculo responsável-aluno</Label>
+                  <p className="mt-1 text-xs text-cyan-800">
+                    O responsável verá apenas notas, faltas, recados e documentos dos alunos marcados abaixo.
+                  </p>
+                </div>
+                <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg border border-cyan-200 bg-white p-3">
+                  {guardianLinksLoading ? (
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Carregando vínculos atuais...
+                    </div>
+                  ) : availableGuardianStudents.length === 0 ? (
+                    <p className="text-sm text-slate-500">Nenhum aluno disponível para vínculo.</p>
+                  ) : availableGuardianStudents.map((student) => {
+                    const isChecked = linkedStudentIds.includes(student.id);
+
+                    return (
+                      <label
+                        key={student.id}
+                        className={cn(
+                          'flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors',
+                          isChecked ? 'border-cyan-300 bg-cyan-50' : 'border-slate-200 hover:bg-slate-50'
+                        )}
+                      >
+                        <Checkbox
+                          checked={isChecked}
+                          onCheckedChange={() => toggleLinkedStudent(student.id)}
+                        />
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-900">{student.full_name}</p>
+                          <p className="text-xs text-slate-500">
+                            {student.registration_number || 'Sem matrícula'} • {student.current_grade || 'Série não informada'}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
           <DialogFooter>
-            <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={handleSaveEdit} disabled={updateMutation.isPending}>
-              {updateMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : 'Salvar'}
+            <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={handleSaveEdit} disabled={saveEditMutation.isPending}>
+              {saveEditMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</> : 'Salvar'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -24,7 +24,7 @@ export function FormField({ label, error, hint, required, children }) {
   return (
     <div className="space-y-1.5">
       {label && (
-        <Label className="text-sm font-medium text-slate-700">
+        <Label className="text-sm font-medium text-foreground">
           {label}
           {required && <span className="text-rose-500 ml-0.5">*</span>}
         </Label>
@@ -37,7 +37,7 @@ export function FormField({ label, error, hint, required, children }) {
         </p>
       )}
       {!error && hint && (
-        <p className="text-xs text-slate-400">{hint}</p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
       )}
     </div>
   );
@@ -272,7 +272,7 @@ export function PasswordInput({ value, onChange, label = 'Senha', required, show
         <button
           type="button"
           onClick={() => setShow(s => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
         >
           {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
@@ -282,7 +282,7 @@ export function PasswordInput({ value, onChange, label = 'Senha', required, show
       {showStrength && value && !confirm && (
         <div className="mt-2 space-y-1">
           <div className="flex items-center gap-2">
-            <div className="flex-1 bg-slate-100 rounded-full h-1.5">
+            <div className="flex-1 rounded-full bg-muted h-1.5">
               <div className={cn('h-1.5 rounded-full transition-all', strengthColors[strength], strengthWidths[strength])} />
             </div>
             <span className={cn('text-xs font-medium',
@@ -295,7 +295,7 @@ export function PasswordInput({ value, onChange, label = 'Senha', required, show
           {errors.length > 0 && (
             <ul className="space-y-0.5">
               {errors.map((e, i) => (
-                <li key={i} className="flex items-center gap-1 text-xs text-slate-500">
+                <li key={i} className="flex items-center gap-1 text-xs text-muted-foreground">
                   <AlertCircle className="w-3 h-3 flex-shrink-0 text-amber-400" />
                   {e}
                 </li>

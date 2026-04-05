@@ -15,6 +15,7 @@
 import React from 'react';
 import { AlertCircle, CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 /**
  * Exibe estado de loading/success/error em um box compacto
@@ -28,7 +29,7 @@ export function FormFeedback({
 }) {
   if (isLoading) {
     return (
-      <div className={cn('flex items-center gap-2 px-4 py-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm', className)}>
+      <div className={cn('flex items-center gap-2 rounded-[calc(var(--radius)-4px)] border px-4 py-3 text-sm bg-[hsl(var(--feedback-info-bg))] text-[hsl(var(--feedback-info-fg))] border-[hsl(var(--feedback-info-fg)/0.14)]', className)}>
         <Loader2 className="w-4 h-4 animate-spin" />
         <span>Processando...</span>
       </div>
@@ -37,7 +38,7 @@ export function FormFeedback({
 
   if (error) {
     return (
-      <div className={cn('flex items-start gap-2 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm', className)}>
+      <div className={cn('flex items-start gap-2 rounded-[calc(var(--radius)-4px)] border px-4 py-3 text-sm bg-[hsl(var(--feedback-danger-bg))] text-[hsl(var(--feedback-danger-fg))] border-[hsl(var(--feedback-danger-fg)/0.14)]', className)}>
         <XCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
         <div>
           <p className="font-semibold">Erro!</p>
@@ -49,7 +50,7 @@ export function FormFeedback({
 
   if (success) {
     return (
-      <div className={cn('flex items-center gap-2 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm', className)}>
+      <div className={cn('flex items-center gap-2 rounded-[calc(var(--radius)-4px)] border px-4 py-3 text-sm bg-[hsl(var(--feedback-success-bg))] text-[hsl(var(--feedback-success-fg))] border-[hsl(var(--feedback-success-fg)/0.14)]', className)}>
         <CheckCircle className="w-4 h-4" />
         <span>{successMessage}</span>
       </div>
@@ -74,18 +75,13 @@ export function SubmitButton({
   ...props
 }) {
   return (
-    <button
+    <Button
       type="submit"
       disabled={isLoading || success}
+      variant={variant === 'outline' ? 'outline' : 'default'}
       className={cn(
-        'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
-        'disabled:opacity-50 disabled:cursor-not-allowed',
-        // Variantes
-        variant === 'default' && 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-600',
-        variant === 'outline' && 'border border-slate-300 text-slate-900 hover:bg-slate-50 disabled:bg-slate-100',
-        // Estados
-        success && '!bg-emerald-600 !text-white',
-        error && '!bg-red-100 !text-red-700',
+        success && '!bg-[hsl(var(--feedback-success-fg))] !text-white',
+        error && '!border-[hsl(var(--feedback-danger-fg)/0.16)] !bg-[hsl(var(--feedback-danger-bg))] !text-[hsl(var(--feedback-danger-fg))]',
         className
       )}
       {...props}
@@ -103,7 +99,7 @@ export function SubmitButton({
       ) : (
         children
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -119,32 +115,32 @@ export function FormAlert({
 }) {
   const variants = {
     error: {
-      bg: 'bg-red-50',
-      border: 'border-red-200',
-      text: 'text-red-900',
+      bg: 'bg-[hsl(var(--feedback-danger-bg))]',
+      border: 'border-[hsl(var(--feedback-danger-fg)/0.14)]',
+      text: 'text-[hsl(var(--feedback-danger-fg))]',
       icon: XCircle,
-      iconColor: 'text-red-500',
+      iconColor: 'text-[hsl(var(--feedback-danger-fg))]',
     },
     success: {
-      bg: 'bg-emerald-50',
-      border: 'border-emerald-200',
-      text: 'text-emerald-900',
+      bg: 'bg-[hsl(var(--feedback-success-bg))]',
+      border: 'border-[hsl(var(--feedback-success-fg)/0.14)]',
+      text: 'text-[hsl(var(--feedback-success-fg))]',
       icon: CheckCircle,
-      iconColor: 'text-emerald-500',
+      iconColor: 'text-[hsl(var(--feedback-success-fg))]',
     },
     warning: {
-      bg: 'bg-amber-50',
-      border: 'border-amber-200',
-      text: 'text-amber-900',
+      bg: 'bg-[hsl(var(--feedback-warning-bg))]',
+      border: 'border-[hsl(var(--feedback-warning-fg)/0.14)]',
+      text: 'text-[hsl(var(--feedback-warning-fg))]',
       icon: AlertCircle,
-      iconColor: 'text-amber-500',
+      iconColor: 'text-[hsl(var(--feedback-warning-fg))]',
     },
     info: {
-      bg: 'bg-blue-50',
-      border: 'border-blue-200',
-      text: 'text-blue-900',
+      bg: 'bg-[hsl(var(--feedback-info-bg))]',
+      border: 'border-[hsl(var(--feedback-info-fg)/0.14)]',
+      text: 'text-[hsl(var(--feedback-info-fg))]',
       icon: AlertCircle,
-      iconColor: 'text-blue-500',
+      iconColor: 'text-[hsl(var(--feedback-info-fg))]',
     },
   };
 
@@ -154,7 +150,7 @@ export function FormAlert({
   return (
     <div
       className={cn(
-        'flex items-start gap-3 px-4 py-3 rounded-lg border',
+        'flex items-start gap-3 rounded-[calc(var(--radius)-4px)] border px-4 py-3',
         variant.bg,
         variant.border,
         variant.text,
@@ -186,8 +182,8 @@ export function FormSkeleton({ fields = 3, className = '' }) {
     <div className={cn('space-y-4', className)}>
       {Array.from({ length: fields }).map((_, i) => (
         <div key={i} className="space-y-1.5">
-          <div className="h-4 bg-slate-200 rounded w-1/3 animate-pulse" />
-          <div className="h-10 bg-slate-100 rounded animate-pulse" />
+          <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+          <div className="h-10 animate-pulse rounded-[calc(var(--radius)-4px)] bg-accent" />
         </div>
       ))}
     </div>

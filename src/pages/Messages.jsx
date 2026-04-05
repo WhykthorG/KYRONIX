@@ -1,13 +1,12 @@
-
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/AuthContext';
 import PageHeader from '@/components/common/PageHeader';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter 
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,39 +16,56 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  MessageSquare, Send, Mail, Smartphone, Clock, Users, Eye, Trash2, Loader2 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Clock, Eye, Loader2, Mail, MessageSquare, Search, Send, Smartphone, Trash2, Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { cn } from "@/lib/utils";
 import { ClassApi, MessageApi, StudentApi } from '@/api/supabaseApi';
 import { usePermissions } from '@/components/hooks/usePermissions';
+import { supabase } from '@/lib/supabase';
+import { cn } from '@/lib/utils';
+import {
+  buildMessagePayload,
+  filterMessagesForStudent,
+  getMessageRecipientLabel,
+  MESSAGE_RECIPIENT_TYPES,
+  MESSAGE_STATUSES,
+  normalizeMessageStatus,
+  STAFF_MESSAGE_RECIPIENT_OPTIONS,
+} from '@/lib/contracts/messages';
+import {
+  canCreateOwnClassMessages,
+  canManageMessages,
+} from '@/lib/contracts/access';
+import { createManagedMessage } from '@/lib/notificationsClient';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
-export default function Messages() {
+const EMPTY_FORM = {
+  channels: ['app'],
+  recipient_type: MESSAGE_RECIPIENT_TYPES.ALL,
+  class_id: '',
+  subject: '',
+  content: '',
+  category: 'comunicado',
+  priority: 'normal',
+};
+
+export default function Messages({ globalSearch }) {
   const { profileType, isStudent } = usePermissions();
   const { user } = useAuth();
   const [showForm, setShowForm] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState(null);
-  const [formData, setFormData] = useState({ channels: ['app'] });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [activeTab, setActiveTab] = useState('todas');
-  
+  const [search, setSearch] = useState('');
+  const [highlightedMessageId, setHighlightedMessageId] = useState(null);
+
   const queryClient = useQueryClient();
-  const canManageMessages = ['professor', 'coordenador', 'secretario', 'administrador'].includes(profileType);
-  const canCreateClassMessage = isStudent;
-  const canWriteMessages = canManageMessages || canCreateClassMessage;
-
-  const { data: messages = [], isLoading } = useQuery({
-    queryKey: ['messages'],
-    queryFn: () => MessageApi.list('-created_at'),
-  });
-
-  const { data: classes = [] } = useQuery({
-    queryKey: ['classes'],
-    queryFn: () => ClassApi.list(),
-  });
+  const canManageMessagesPermission = canManageMessages(profileType);
+  const canCreateClassMessage = isStudent && canCreateOwnClassMessages(profileType);
+  const canWriteMessages = canManageMessagesPermission || canCreateClassMessage;
 
   const { data: studentRecords = [] } = useQuery({
     queryKey: ['student-by-email', user?.email],
@@ -59,13 +75,66 @@ export default function Messages() {
 
   const student = studentRecords[0] || null;
 
+  const { data: messages = [], isLoading } = useQuery({
+    queryKey: ['messages', profileType, user?.email, student?.id, student?.current_class_id],
+    enabled: !isStudent || !!student?.id,
+    queryFn: async () => {
+      if (!isStudent) {
+        return MessageApi.list('-created_at');
+      }
+
+      if (!student?.id) {
+        return [];
+      }
+
+      const [broadcastMessages, classMessages, directResult] = await Promise.all([
+        MessageApi.filter({ recipient_type: MESSAGE_RECIPIENT_TYPES.ALL }, '-created_at', 100),
+        student.current_class_id
+          ? MessageApi.filter({
+              recipient_type: MESSAGE_RECIPIENT_TYPES.CLASS,
+              class_id: student.current_class_id,
+            }, '-created_at', 100)
+          : [],
+        supabase
+          .from('messages')
+          .select('*')
+          .eq('recipient_type', MESSAGE_RECIPIENT_TYPES.STUDENT)
+          .contains('recipient_ids', [student.id])
+          .order('created_at', { ascending: false })
+          .limit(100),
+      ]);
+
+      if (directResult.error) throw directResult.error;
+
+      return [...broadcastMessages, ...classMessages, ...(directResult.data ?? [])]
+        .reduce((uniqueMessages, message) => {
+          if (!uniqueMessages.find((item) => item.id === message.id)) {
+            uniqueMessages.push(message);
+          }
+          return uniqueMessages;
+        }, [])
+        .sort((left, right) => (
+          new Date(right.created_at || right.sent_at || 0).getTime()
+          - new Date(left.created_at || left.sent_at || 0).getTime()
+        ));
+    },
+  });
+
+  const { data: classes = [] } = useQuery({
+    queryKey: ['classes'],
+    queryFn: () => ClassApi.list(),
+  });
+
   const createMutation = useMutation({
-    mutationFn: (data) => MessageApi.create(data),
+    mutationFn: (data) => createManagedMessage(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['messages'] });
       setShowForm(false);
-      setFormData({ channels: ['app'] });
+      setFormData(EMPTY_FORM);
       toast.success('Comunicado criado com sucesso!');
+    },
+    onError: (error) => {
+      toast.error(error?.message || 'Nao foi possivel enviar o comunicado.');
     },
   });
 
@@ -81,53 +150,57 @@ export default function Messages() {
     e.preventDefault();
     if (!canWriteMessages) return;
 
-    if (isStudent) {
-      if (!student?.current_class_id) {
-        toast.error('Não foi possível identificar sua turma. Contate a coordenação.');
-        return;
-      }
-      if (formData.recipient_type !== 'turma') {
-        toast.error('Alunos só podem enviar mensagens para a turma.');
-        return;
-      }
-      createMutation.mutate({
-        ...formData,
-        recipient_type: 'turma',
-        class_id: student.current_class_id,
-        status: 'enviada',
-        sent_at: new Date().toISOString(),
-      });
+    if (isStudent && !student?.current_class_id) {
+      toast.error('Não foi possível identificar sua turma. Contate a coordenação.');
       return;
     }
 
-    createMutation.mutate({
-      ...formData,
-      status: 'enviada',
-      sent_at: new Date().toISOString(),
-    });
+    try {
+      const payload = buildMessagePayload({
+        formData,
+        sender: user,
+        senderType: isStudent ? 'aluno' : profileType,
+        studentContext: isStudent ? student : null,
+      });
+
+      createMutation.mutate(payload);
+    } catch (error) {
+      toast.error(error.message || 'Não foi possível enviar o comunicado.');
+    }
   };
 
   const handleChannelToggle = (channel) => {
+    if (isStudent && channel === 'email') {
+      return;
+    }
+
     const channels = formData.channels || [];
     if (channels.includes(channel)) {
-      setFormData({ ...formData, channels: channels.filter(c => c !== channel) });
+      setFormData({ ...formData, channels: channels.filter((item) => item !== channel) });
     } else {
       setFormData({ ...formData, channels: [...channels, channel] });
     }
   };
 
-  const visibleMessages = messages.filter(m => {
-    if (!isStudent) return true;
+  const visibleMessages = isStudent
+    ? filterMessagesForStudent(messages, student)
+    : messages;
 
-    if (m.recipient_type === 'todos') return true;
-    if (m.recipient_type === 'turma' && student && student.current_class_id === m.class_id) return true;
-
-    return false;
-  });
-
-  const filteredMessages = visibleMessages.filter(m => {
+  const filteredMessages = visibleMessages.filter((message) => {
     if (activeTab === 'todas') return true;
-    return m.status === activeTab;
+    return normalizeMessageStatus(message.status) === activeTab;
+  }).filter((message) => {
+    const normalizedSearch = search.trim().toLowerCase();
+    if (!normalizedSearch) return true;
+
+    return [
+      message.subject,
+      message.content,
+      message.category,
+      message.priority,
+      message.status,
+      getMessageRecipientLabel(message, classes),
+    ].some((value) => String(value ?? '').toLowerCase().includes(normalizedSearch));
   });
 
   const categoryLabels = {
@@ -157,6 +230,18 @@ export default function Messages() {
     urgente: 'bg-rose-100 text-rose-700',
   };
 
+  useGlobalSearchNavigation({
+    entityKey: 'messages',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      setActiveTab('todas');
+      setShowForm(false);
+      setSearch(query || '');
+      setHighlightedMessageId(recordId || null);
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -168,13 +253,16 @@ export default function Messages() {
   return (
     <div className="space-y-6">
       <PageHeader
-          backTo="/Dashboard"
-          backLabel="Dashboard"
+        backTo="/Dashboard"
+        backLabel="Dashboard"
         title="Comunicados"
         subtitle={`${filteredMessages.length} comunicados disponíveis`}
         action={canWriteMessages ? () => {
-          setSelectedMessage(null);
-          setFormData({ channels: ['app'], recipient_type: canCreateClassMessage ? 'turma' : undefined, class_id: canCreateClassMessage ? student?.current_class_id : undefined });
+          setFormData({
+            ...EMPTY_FORM,
+            recipient_type: canCreateClassMessage ? MESSAGE_RECIPIENT_TYPES.CLASS : MESSAGE_RECIPIENT_TYPES.ALL,
+            class_id: canCreateClassMessage ? student?.current_class_id || '' : '',
+          });
           setShowForm(true);
         } : undefined}
         actionLabel={canWriteMessages ? (canCreateClassMessage ? "Nova Mensagem de Turma" : "Novo Comunicado") : undefined}
@@ -184,15 +272,31 @@ export default function Messages() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="todas">Todos</TabsTrigger>
-          <TabsTrigger value="enviada">Enviados</TabsTrigger>
-          <TabsTrigger value="rascunho">Rascunhos</TabsTrigger>
-          <TabsTrigger value="agendada">Agendados</TabsTrigger>
+          <TabsTrigger value={MESSAGE_STATUSES.SENT}>Enviados</TabsTrigger>
+          <TabsTrigger value={MESSAGE_STATUSES.DRAFT}>Rascunhos</TabsTrigger>
+          <TabsTrigger value={MESSAGE_STATUSES.SCHEDULED}>Agendados</TabsTrigger>
         </TabsList>
       </Tabs>
 
+      <div className="app-search-field max-w-xl">
+        <Search className="w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar por assunto, conteúdo, destinatário ou status..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="h-auto border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0"
+        />
+      </div>
+
       <div className="space-y-4">
         {filteredMessages.map((message) => (
-          <Card key={message.id} className="hover:shadow-md transition-shadow">
+          <Card
+            key={message.id}
+            className={cn(
+              "hover:shadow-md transition-shadow",
+              highlightedMessageId === message.id && "ring-2 ring-indigo-300 ring-offset-2"
+            )}
+          >
             <CardContent className="p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
@@ -211,15 +315,14 @@ export default function Messages() {
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       <span>
-                        {message.sent_at 
+                        {message.sent_at
                           ? format(new Date(message.sent_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })
-                          : 'Não enviado'
-                        }
+                          : 'Não enviado'}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Users className="w-4 h-4" />
-                      <span>{message.recipient_type === 'todos' ? 'Todos' : message.recipient_type}</span>
+                      <span>{getMessageRecipientLabel(message, classes)}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Eye className="w-4 h-4" />
@@ -227,7 +330,7 @@ export default function Messages() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    {message.channels?.map(channel => (
+                    {message.channels?.map((channel) => (
                       <Badge key={channel} variant="outline" className="text-xs">
                         {channel === 'app' && <Smartphone className="w-3 h-3 mr-1" />}
                         {channel === 'email' && <Mail className="w-3 h-3 mr-1" />}
@@ -236,10 +339,10 @@ export default function Messages() {
                     ))}
                   </div>
                 </div>
-                {canManageMessages && (
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
+                {canManageMessagesPermission && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => {
                       if (confirm('Tem certeza que deseja excluir este comunicado?')) {
                         deleteMutation.mutate(message.id);
@@ -266,7 +369,6 @@ export default function Messages() {
         )}
       </div>
 
-      {/* Form Modal */}
       <Dialog open={canWriteMessages && showForm} onOpenChange={setShowForm}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -334,7 +436,7 @@ export default function Messages() {
                   </div>
                   <div className="mt-2 text-xs text-slate-500">
                     {student?.current_class_id
-                      ? `Turma identificada: ${classes.find(c => c.id === student.current_class_id)?.name || 'não disponível'}.`
+                      ? `Turma identificada: ${classes.find((item) => item.id === student.current_class_id)?.name || 'não disponível'}.`
                       : 'Nenhuma turma associada no perfil. Contate a coordenação.'}
                   </div>
                 </div>
@@ -343,21 +445,24 @@ export default function Messages() {
                   <Label>Destinatários</Label>
                   <Select
                     value={formData.recipient_type || ''}
-                    onValueChange={(value) => setFormData({ ...formData, recipient_type: value })}
+                    onValueChange={(value) => setFormData({
+                      ...formData,
+                      recipient_type: value,
+                      class_id: value === MESSAGE_RECIPIENT_TYPES.CLASS ? formData.class_id : '',
+                    })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="todos">Todos</SelectItem>
-                      <SelectItem value="turma">Turma específica</SelectItem>
-                      <SelectItem value="professores">Professores</SelectItem>
-                      <SelectItem value="responsaveis">Responsáveis</SelectItem>
+                      {STAFF_MESSAGE_RECIPIENT_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
               )}
-              {(formData.recipient_type === 'turma' || isStudent) && (
+              {(formData.recipient_type === MESSAGE_RECIPIENT_TYPES.CLASS || isStudent) && (
                 <div>
                   <Label>Turma</Label>
                   <Select
@@ -369,8 +474,8 @@ export default function Messages() {
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
-                      {classes.map(cls => (
-                        <SelectItem key={cls.id} value={cls.id}>{cls.name}</SelectItem>
+                      {classes.map((item) => (
+                        <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -393,14 +498,20 @@ export default function Messages() {
                 <div className="flex items-center gap-2">
                   <Checkbox
                     checked={formData.channels?.includes('email')}
+                    disabled={isStudent}
                     onCheckedChange={() => handleChannelToggle('email')}
                   />
-                  <Label className="flex items-center gap-1">
+                  <Label className={`flex items-center gap-1 ${isStudent ? 'text-slate-400' : ''}`}>
                     <Mail className="w-4 h-4" />
                     E-mail
                   </Label>
                 </div>
               </div>
+              {isStudent && (
+                <p className="mt-2 text-xs text-slate-500">
+                  Mensagens enviadas por aluno ficam restritas ao aplicativo e passam pelo endpoint autenticado.
+                </p>
+              )}
             </div>
 
             <DialogFooter>
@@ -408,8 +519,12 @@ export default function Messages() {
                 Cancelar
               </Button>
               <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={createMutation.isPending}>
-                <Send className="w-4 h-4 mr-2" />
-                Enviar Comunicado
+                {createMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4 mr-2" />
+                )}
+                {createMutation.isPending ? 'Enviando...' : 'Enviar Comunicado'}
               </Button>
             </DialogFooter>
           </form>

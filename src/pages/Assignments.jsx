@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, Calendar, Clock, Users, Edit, Trash2, Eye, Upload, Loader2 } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar, Edit, FileText, Loader2, Search, Trash2, Upload, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { format, isPast } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -25,7 +25,24 @@ import { AssignmentApi, ClassApi, SubjectApi, SubmissionApi } from '@/api/supaba
 import { usePermissions } from '@/components/hooks/usePermissions';
 import { useAuth } from '@/lib/AuthContext';
 import { StudentApi } from '@/api/supabaseApi';
-import { supabase } from '@/lib/supabase';
+import {
+  ASSIGNMENT_STATUSES,
+  buildPublishedAssignmentUpdate,
+  isAssignmentPublished,
+} from '@/lib/contracts/assignments';
+import { canManageAssignments as canManageAssignmentsByPermission } from '@/lib/contracts/access';
+import {
+  createStorageFileReference,
+  deleteStorageFile,
+  deleteStorageFiles,
+  diffRemovedStorageFileReferences,
+  getStoredFileName,
+  getStorageFileKey,
+  normalizeStorageFileReferences,
+  resolveStorageFileUrl,
+  uploadStorageFile,
+} from '@/lib/storageFiles';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
 const SUBMISSION_ALLOWED_TYPES = [
   'application/pdf',
@@ -35,7 +52,7 @@ const SUBMISSION_ALLOWED_TYPES = [
 const SUBMISSION_MAX_SIZE = 10 * 1024 * 1024;
 const BUCKET = import.meta.env.VITE_STORAGE_BUCKET ?? 'project-wg-files';
 
-export default function Assignments() {
+export default function Assignments({ globalSearch }) {
   const { profileType } = usePermissions();
   const { user: authUser } = useAuth();
   const [showForm, setShowForm] = useState(false);
@@ -44,17 +61,25 @@ export default function Assignments() {
   const [showSubmissionForm, setShowSubmissionForm] = useState(false);
   const [selectedAssignmentForSubmission, setSelectedAssignmentForSubmission] = useState(null);
   const [submissionFormData, setSubmissionFormData] = useState({ content: '', file_urls: [] });
+  const [openingSubmissionFileKey, setOpeningSubmissionFileKey] = useState(null);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [activeTab, setActiveTab] = useState('todas');
+  const [search, setSearch] = useState('');
+  const [highlightedAssignmentId, setHighlightedAssignmentId] = useState(null);
   const fileRef = useRef(null);
+  const initialSubmissionFilesRef = useRef([]);
 
-  const canManageAssignments = ['professor', 'coordenador', 'administrador'].includes(profileType);
+  const canManageAssignments = canManageAssignmentsByPermission(profileType);
   const isStudent = profileType === 'aluno';
   const queryClient = useQueryClient();
 
   const { data: assignments = [], isLoading } = useQuery({
-    queryKey: ['assignments'],
-    queryFn: () => AssignmentApi.list('-created_at'),
+    queryKey: ['assignments', isStudent],
+    queryFn: () => (
+      isStudent
+        ? AssignmentApi.filter({ status: ASSIGNMENT_STATUSES.PUBLISHED }, '-created_at', 100)
+        : AssignmentApi.list('-created_at')
+    ),
   });
 
   const { data: classes = [] } = useQuery({
@@ -67,16 +92,21 @@ export default function Assignments() {
     queryFn: () => SubjectApi.list(),
   });
 
-  const { data: submissions = [] } = useQuery({
-    queryKey: ['submissions'],
-    queryFn: () => SubmissionApi.list(),
-  });
-
   const { data: myStudentRecord } = useQuery({
     queryKey: ['my-student', authUser?.email],
     queryFn: () => StudentApi.filter({ email: authUser.email }),
     enabled: isStudent && !!authUser?.email,
     select: (data) => data[0],
+  });
+
+  const { data: submissions = [] } = useQuery({
+    queryKey: ['submissions', isStudent, myStudentRecord?.id],
+    enabled: !isStudent || !!myStudentRecord?.id,
+    queryFn: () => (
+      isStudent
+        ? SubmissionApi.filter({ student_id: myStudentRecord.id }, '-submitted_at', 100)
+        : SubmissionApi.list()
+    ),
   });
 
   const createMutation = useMutation({
@@ -114,7 +144,7 @@ export default function Assignments() {
     if (selectedAssignment) {
       updateMutation.mutate({ id: selectedAssignment.id, data: formData });
     } else {
-      createMutation.mutate({ ...formData, status: 'rascunho' });
+      createMutation.mutate({ ...formData, status: ASSIGNMENT_STATUSES.DRAFT });
     }
   };
 
@@ -129,7 +159,7 @@ export default function Assignments() {
     if (!canManageAssignments) return;
     updateMutation.mutate({ 
       id: assignment.id, 
-      data: { ...assignment, status: 'publicada', published_at: new Date().toISOString() } 
+      data: buildPublishedAssignmentUpdate(assignment),
     });
   };
 
@@ -140,10 +170,13 @@ export default function Assignments() {
 
   const openSubmissionForm = (assignment) => {
     const existing = getMySubmission(assignment.id);
+    const normalizedFiles = normalizeStorageFileReferences(existing?.file_urls);
+
+    initialSubmissionFilesRef.current = normalizedFiles;
     setSelectedAssignmentForSubmission(assignment);
     setSubmissionFormData({
       content: existing?.content || '',
-      file_urls: existing?.file_urls || [],
+      file_urls: normalizedFiles,
     });
     setShowSubmissionForm(true);
   };
@@ -166,16 +199,18 @@ export default function Assignments() {
 
     setUploadingFile(true);
     try {
-      const ext = file.name.split('.').pop();
-      const path = `submissions/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from(BUCKET)
-        .upload(path, file, { cacheControl: '3600', upsert: false });
-      if (upErr) throw upErr;
-      const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+      const folder = authUser?.id ? `submissions/${authUser.id}` : 'submissions';
+      const path = await uploadStorageFile({ file, folder, bucket: BUCKET });
       setSubmissionFormData((prev) => ({
         ...prev,
-        file_urls: [...(prev.file_urls || []), data.publicUrl],
+        file_urls: [
+          ...(prev.file_urls || []),
+          createStorageFileReference({
+            path,
+            fileName: file.name,
+            bucket: BUCKET,
+          }),
+        ],
       }));
       toast.success('Arquivo anexado.');
     } catch (err) {
@@ -186,11 +221,68 @@ export default function Assignments() {
     }
   };
 
-  const removeSubmissionFile = (url) => {
+  const removeSubmissionFile = async (fileRefToRemove) => {
+    const fileKey = getStorageFileKey(fileRefToRemove);
+    const isPersistedFile = initialSubmissionFilesRef.current.some(
+      (fileRef) => getStorageFileKey(fileRef) === fileKey
+    );
+
+    if (!isPersistedFile) {
+      try {
+        await deleteStorageFile(fileRefToRemove, { bucket: BUCKET });
+      } catch (error) {
+        toast.error(`Falha ao remover ${getStoredFileName(fileRefToRemove)}: ${error.message}`);
+        return;
+      }
+    }
+
     setSubmissionFormData((prev) => ({
       ...prev,
-      file_urls: (prev.file_urls || []).filter((u) => u !== url),
+      file_urls: (prev.file_urls || []).filter((fileRef) => getStorageFileKey(fileRef) !== fileKey),
     }));
+  };
+
+  const openSubmissionFile = async (fileRef) => {
+    const fileKey = getStorageFileKey(fileRef);
+    if (!fileKey || openingSubmissionFileKey === fileKey) {
+      return;
+    }
+
+    setOpeningSubmissionFileKey(fileKey);
+
+    try {
+      const url = await resolveStorageFileUrl(fileRef, { bucket: BUCKET });
+      if (typeof window !== 'undefined' && url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    } catch (error) {
+      toast.error(error?.message || 'Nao foi possivel abrir o anexo agora.');
+    } finally {
+      setOpeningSubmissionFileKey(null);
+    }
+  };
+
+  const closeSubmissionForm = async () => {
+    const transientFiles = diffRemovedStorageFileReferences(
+      submissionFormData.file_urls || [],
+      initialSubmissionFilesRef.current,
+      BUCKET
+    );
+
+    if (transientFiles.length > 0) {
+      try {
+        await deleteStorageFiles(transientFiles, { bucket: BUCKET });
+      } catch (error) {
+        toast.error(`Falha ao descartar anexos temporários: ${error.message}`);
+        return;
+      }
+    }
+
+    initialSubmissionFilesRef.current = [];
+    setOpeningSubmissionFileKey(null);
+    setShowSubmissionForm(false);
+    setSelectedAssignmentForSubmission(null);
+    setSubmissionFormData({ content: '', file_urls: [] });
   };
 
   const submitMutation = useMutation({
@@ -199,12 +291,25 @@ export default function Assignments() {
       if (existing) return SubmissionApi.update(existing.id, payload);
       return SubmissionApi.create(payload);
     },
-    onSuccess: () => {
+    onSuccess: async (_data, variables) => {
+      if (variables?.removedPersistedFiles?.length > 0) {
+        try {
+          await deleteStorageFiles(variables.removedPersistedFiles, { bucket: BUCKET });
+        } catch (error) {
+          toast.error(`A resposta foi salva, mas houve falha ao limpar anexos antigos: ${error.message}`);
+        }
+      }
+
+      initialSubmissionFilesRef.current = [];
+      setOpeningSubmissionFileKey(null);
       queryClient.invalidateQueries({ queryKey: ['submissions'] });
       setShowSubmissionForm(false);
       setSelectedAssignmentForSubmission(null);
       setSubmissionFormData({ content: '', file_urls: [] });
       toast.success('Resposta enviada com sucesso!');
+    },
+    onError: (error) => {
+      toast.error(error?.message || 'Não foi possível enviar a resposta.');
     },
   });
 
@@ -212,16 +317,23 @@ export default function Assignments() {
     e.preventDefault();
     if (!isStudent || !myStudentId || !selectedAssignmentForSubmission) return;
 
+    const normalizedFileRefs = normalizeStorageFileReferences(submissionFormData.file_urls);
+
     submitMutation.mutate({
       assignment: selectedAssignmentForSubmission,
       payload: {
         assignment_id: selectedAssignmentForSubmission.id,
         student_id: myStudentId,
         content: submissionFormData.content || '',
-        file_urls: submissionFormData.file_urls || [],
+        file_urls: normalizedFileRefs,
         submitted_at: new Date().toISOString(),
         status: 'enviado',
       },
+      removedPersistedFiles: diffRemovedStorageFileReferences(
+        initialSubmissionFilesRef.current,
+        normalizedFileRefs,
+        BUCKET
+      ),
     });
   };
 
@@ -230,15 +342,28 @@ export default function Assignments() {
   const getSubmissionCount = (assignmentId) => submissions.filter(s => s.assignment_id === assignmentId).length;
 
   const baseAssignments = isStudent
-    ? assignments.filter((a) => a.status === 'publicada')
+    ? assignments.filter((assignment) => isAssignmentPublished(assignment))
     : assignments;
 
   const filteredAssignments = baseAssignments.filter(a => {
     if (activeTab === 'todas') return true;
-    if (activeTab === 'publicadas') return a.status === 'publicada';
-    if (activeTab === 'rascunhos') return a.status === 'rascunho';
-    if (activeTab === 'encerradas') return a.status === 'encerrada';
+    if (activeTab === 'publicadas') return isAssignmentPublished(a);
+    if (activeTab === 'rascunhos') return a.status === ASSIGNMENT_STATUSES.DRAFT;
+    if (activeTab === 'encerradas') return a.status === ASSIGNMENT_STATUSES.CLOSED;
     return true;
+  }).filter((assignment) => {
+    const normalizedSearch = search.trim().toLowerCase();
+    if (!normalizedSearch) return true;
+
+    return [
+      assignment.title,
+      assignment.description,
+      assignment.instructions,
+      assignment.type,
+      assignment.status,
+      getClassName(assignment.class_id),
+      getSubjectName(assignment.subject_id),
+    ].some((value) => String(value ?? '').toLowerCase().includes(normalizedSearch));
   });
 
   const typeLabels = {
@@ -250,6 +375,21 @@ export default function Assignments() {
     apresentacao: 'Apresentação',
     outro: 'Outro',
   };
+
+  useGlobalSearchNavigation({
+    entityKey: 'assignments',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      setActiveTab('todas');
+      setShowForm(false);
+      setShowSubmissionForm(false);
+      setSelectedAssignment(null);
+      setSelectedAssignmentForSubmission(null);
+      setSearch(query || '');
+      setHighlightedAssignmentId(recordId || null);
+    },
+  });
 
   if (isLoading) {
     return (
@@ -281,13 +421,29 @@ export default function Assignments() {
         </Tabs>
       )}
 
+      <div className="app-search-field max-w-xl">
+        <Search className="w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar por atividade, turma, disciplina ou status..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="h-auto border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0"
+        />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredAssignments.map((assignment) => {
           const isOverdue = isPast(new Date(assignment.due_date));
           const submissionCount = getSubmissionCount(assignment.id);
           
           return (
-            <Card key={assignment.id} className="hover:shadow-lg transition-shadow">
+            <Card
+              key={assignment.id}
+              className={cn(
+                "hover:shadow-lg transition-shadow",
+                highlightedAssignmentId === assignment.id && "ring-2 ring-indigo-300 ring-offset-2"
+              )}
+            >
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
@@ -313,7 +469,7 @@ export default function Assignments() {
                 <div className="flex items-center justify-between text-sm">
                   <div className={cn(
                     "flex items-center gap-1",
-                    isOverdue && assignment.status === 'publicada' ? "text-rose-500" : "text-slate-500"
+                    isOverdue && isAssignmentPublished(assignment) ? "text-rose-500" : "text-slate-500"
                   )}>
                     <Calendar className="w-4 h-4" />
                     <span>
@@ -330,7 +486,7 @@ export default function Assignments() {
                 </div>
 
                 <div className="flex items-center gap-2 pt-2 border-t">
-                  {canManageAssignments && assignment.status === 'rascunho' && (
+                  {canManageAssignments && assignment.status === ASSIGNMENT_STATUSES.DRAFT && (
                     <Button 
                       size="sm" 
                       onClick={() => handlePublish(assignment)}
@@ -539,7 +695,11 @@ export default function Assignments() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isStudent && showSubmissionForm} onOpenChange={setShowSubmissionForm}>
+      <Dialog open={isStudent && showSubmissionForm} onOpenChange={(open) => {
+        if (!open && !submitMutation.isPending) {
+          void closeSubmissionForm();
+        }
+      }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Responder Atividade</DialogTitle>
@@ -571,22 +731,37 @@ export default function Assignments() {
 
               {(submissionFormData.file_urls || []).length > 0 && (
                 <div className="space-y-2">
-                  {submissionFormData.file_urls.map((url) => (
-                    <div key={url} className="flex items-center justify-between rounded-lg border p-2 text-sm">
-                      <a href={url} target="_blank" rel="noreferrer" className="truncate text-indigo-600 hover:underline">
-                        {url.split('/').pop()}
-                      </a>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => removeSubmissionFile(url)}>
-                        Remover
-                      </Button>
-                    </div>
-                  ))}
+                  {submissionFormData.file_urls.map((fileRef) => {
+                    const fileKey = getStorageFileKey(fileRef);
+                    const isOpeningFile = openingSubmissionFileKey === fileKey;
+
+                    return (
+                      <div key={fileKey} className="flex items-center justify-between rounded-lg border p-2 text-sm">
+                        <button
+                          type="button"
+                          className="truncate text-left text-indigo-600 hover:underline disabled:cursor-wait disabled:no-underline"
+                          onClick={() => void openSubmissionFile(fileRef)}
+                          disabled={isOpeningFile}
+                        >
+                          {isOpeningFile ? 'Abrindo anexo...' : getStoredFileName(fileRef)}
+                        </button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void removeSubmissionFile(fileRef)}
+                        >
+                          Remover
+                        </Button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowSubmissionForm(false)}>
+              <Button type="button" variant="outline" onClick={() => void closeSubmissionForm()} disabled={submitMutation.isPending}>
                 Cancelar
               </Button>
               <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={submitMutation.isPending || !myStudentId}>

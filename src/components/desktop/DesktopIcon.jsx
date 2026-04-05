@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Play, Pin, PinOff, Trash2, Info, School } from 'lucide-react';
+import { Play, Pin, PinOff, Trash2, Info } from 'lucide-react';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -16,6 +16,14 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
   const [propertiesOpen, setPropertiesOpen] = useState(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
   const didDrag = useRef(false);
+  const accessEntries = Array.isArray(app.roles) && app.roles.length > 0
+    ? app.roles
+    : Array.isArray(app.permissions)
+      ? app.permissions
+      : [];
+  const accessLabel = Array.isArray(app.roles) && app.roles.length > 0
+    ? 'Perfis com Acesso:'
+    : 'Permissões de Acesso:';
 
   return (
     <>
@@ -40,6 +48,17 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
       onDragEnd={(e, info) => {
         setDragging(false);
         if (onPositionChange) {
+          const containerRect = dragConstraintsRef?.current?.getBoundingClientRect?.();
+          const iconRect = e.currentTarget?.getBoundingClientRect?.();
+
+          if (containerRect && iconRect) {
+            onPositionChange(app.id, {
+              x: iconRect.left - containerRect.left,
+              y: iconRect.top - containerRect.top,
+            });
+            return;
+          }
+
           onPositionChange(app.id, { x: info.point.x - 44, y: info.point.y - 44 });
         }
       }}
@@ -135,13 +154,17 @@ export default function DesktopIcon({ app, onOpen, onRemove, onPin, isPinned, in
             <span className="font-mono">{app.page}.jsx</span>
           </div>
           <div className="flex flex-col gap-2 py-2 border-b border-slate-800">
-            <span className="text-slate-500">Perfis com Acesso:</span>
+            <span className="text-slate-500">{accessLabel}</span>
             <div className="flex flex-wrap gap-1">
-              {app.roles.map(role => (
-                <span key={role} className="bg-slate-800 px-2 py-0.5 rounded text-xs font-medium text-slate-300">
-                  {role}
+              {accessEntries.length > 0 ? accessEntries.map(entry => (
+                <span key={entry} className="bg-slate-800 px-2 py-0.5 rounded text-xs font-medium text-slate-300">
+                  {entry}
                 </span>
-              ))}
+              )) : (
+                <span className="bg-slate-800 px-2 py-0.5 rounded text-xs font-medium text-slate-400">
+                  Sem regra declarada
+                </span>
+              )}
             </div>
           </div>
         </div>

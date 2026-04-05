@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import PageHeader from "@/components/common/PageHeader";
 import { 
   Calendar as CalendarIcon, Plus, ChevronLeft, ChevronRight, Clock, 
-  MapPin, Users, Bell, Filter, Download, Upload, Edit, Trash2,
+  MapPin, Users, Bell, Filter, Download, Upload, Edit, Trash2, Loader2,
   BookOpen, FileText, CheckSquare, Video
 } from 'lucide-react';
 import { 
@@ -25,6 +25,8 @@ import { ptBR } from 'date-fns/locale';
 import { cn } from "@/lib/utils";
 import { toast } from 'sonner';
 import { AssignmentApi, ClassApi, DiaryApi, EventApi, TeacherApi, TeacherCalendarApi, UserProfileApi } from '@/api/supabaseApi';
+import { isAssignmentPublished } from '@/lib/contracts/assignments';
+import { buildCalendarFilename, buildIcsCalendar } from '@/lib/calendarExport';
 
 const EVENT_TYPES = {
   office_hours: { label: 'Atendimento', color: 'bg-blue-500', icon: Users },
@@ -34,6 +36,8 @@ const EVENT_TYPES = {
   evento_pessoal: { label: 'Pessoal', color: 'bg-pink-500', icon: CalendarIcon },
   outro: { label: 'Outro', color: 'bg-slate-500', icon: CalendarIcon }
 };
+
+const ALL_CALENDAR_FILTER_TYPES = ['escolar', 'aula', 'atividade', ...Object.keys(EVENT_TYPES)];
 
 export default function TeacherCalendar() {
   const { user: authUser } = useAuth();
@@ -50,15 +54,20 @@ export default function TeacherCalendar() {
   const [assignments, setAssignments] = useState([]);
   const [diaryEntries, setDiaryEntries] = useState([]);
   const [filterTypes, setFilterTypes] = useState([]);
+  const [syncing, setSyncing] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [authUser?.id, authUser?.email]);
 
-  const loadData = async () => {
+  const loadData = async ({ silent = false } = {}) => {
     try {
       const _au = authUser;
-      if (!_au) { setLoading(false); return; }
+      if (!_au) {
+        setLoading(false);
+        return false;
+      }
       const currentUser = { email: _au.email, id: _au.id };
       setUser(currentUser);
 
@@ -91,7 +100,7 @@ export default function TeacherCalendar() {
         setAssignments(assignmentsData);
         setDiaryEntries(diaryData);
         setLoading(false);
-        return;
+        return true;
       }
 
       setTeacher(teacherData[0]);
@@ -115,8 +124,13 @@ export default function TeacherCalendar() {
       setClasses(classesData);
       setAssignments(assignmentsData);
       setDiaryEntries(diaryData);
+      return true;
     } catch (error) {
       console.error('Erro ao carregar calendário:', error);
+      if (!silent) {
+        toast.error('Nao foi possivel carregar o calendario.');
+      }
+      return false;
     } finally {
       setLoading(false);
     }
@@ -155,11 +169,76 @@ export default function TeacherCalendar() {
   };
 
   const handleExport = () => {
-    toast.info("Exportação em desenvolvimento...", { description: "Em breve você poderá exportar seu calendário em PDF e iCal."});
+    if (exporting) return;
+    if (allEvents.length === 0) {
+      toast.info('Nao ha eventos para exportar no filtro atual.');
+      return;
+    }
+
+    setExporting(true);
+
+    try {
+      const entries = allEvents.map((event) => ({
+        id: `${event.source}-${event.id ?? event.title}`,
+        title: event.title,
+        description: [
+          event.description,
+          event.content,
+          event.objectives,
+          event.notes,
+        ].filter(Boolean).join('\n\n'),
+        location: event.location,
+        url: event.meeting_url,
+        start: event.start,
+        end: event.end,
+        allDay: event.all_day || ['school', 'diary', 'assignment'].includes(event.source),
+        categories: [
+          event.source === 'teacher'
+            ? EVENT_TYPES[event.event_type]?.label
+            : event.source === 'school'
+              ? 'Calendario Escolar'
+              : event.source === 'diary'
+                ? 'Aula'
+                : 'Atividade',
+        ],
+      }));
+
+      const file = buildIcsCalendar(entries, {
+        calendarName: `Calendario de ${teacher?.full_name || 'Professor'}`,
+      });
+      const blob = new Blob([file], { type: 'text/calendar;charset=utf-8' });
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = buildCalendarFilename(`calendario-${teacher?.full_name || 'professor'}`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+      toast.success(`Calendario exportado com ${entries.length} evento(s).`);
+    } catch (error) {
+      console.error('Erro ao exportar calendario:', error);
+      toast.error('Nao foi possivel exportar o calendario.');
+    } finally {
+      setExporting(false);
+    }
   };
 
-  const handleSync = () => {
-    toast.info("Sincronização em desenvolvimento...", { description: "Integrações com Google Calendar e Outlook estarão disponíveis em breve." });
+  const handleSync = async () => {
+    if (syncing) return;
+    setSyncing(true);
+
+    try {
+      const synced = await loadData({ silent: true });
+      if (!synced) {
+        toast.error('Nao foi possivel sincronizar o calendario agora.');
+        return;
+      }
+
+      toast.success('Calendario sincronizado com os dados mais recentes.');
+    } finally {
+      setSyncing(false);
+    }
   };
 
   // Consolidar todos os eventos
@@ -262,13 +341,13 @@ export default function TeacherCalendar() {
         actionIcon={Plus}
       >
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleExport} aria-label="Exportar calendário">
-            <Download className="w-4 h-4 mr-2" />
-            Exportar
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting || syncing} aria-label="Exportar calendário">
+            {exporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+            {exporting ? 'Exportando...' : 'Exportar'}
           </Button>
-          <Button variant="outline" size="sm" onClick={handleSync} aria-label="Sincronizar calendário externo">
-            <Upload className="w-4 h-4 mr-2" />
-            Sincronizar
+          <Button variant="outline" size="sm" onClick={handleSync} disabled={syncing} aria-label="Sincronizar calendário externo">
+            {syncing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
+            {syncing ? 'Sincronizando...' : 'Sincronizar'}
           </Button>
         </div>
       </PageHeader>
@@ -403,7 +482,7 @@ export default function TeacherCalendar() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-slate-600">Atividades Pendentes</span>
-                <Badge>{assignments.filter(a => a.status === 'publicada').length}</Badge>
+                <Badge>{assignments.filter((assignment) => isAssignmentPublished(assignment)).length}</Badge>
               </div>
             </CardContent>
           </Card>
@@ -598,13 +677,31 @@ function DayView({ currentDate, events, onEventClick }) {
 
 function FilterDialog({ filterTypes, setFilterTypes }) {
   const [open, setOpen] = useState(false);
+  const [draftFilterTypes, setDraftFilterTypes] = useState(ALL_CALENDAR_FILTER_TYPES);
+
+  useEffect(() => {
+    if (open) {
+      setDraftFilterTypes(
+        filterTypes.length === 0 ? [...ALL_CALENDAR_FILTER_TYPES] : [...filterTypes]
+      );
+    }
+  }, [filterTypes, open]);
 
   const toggleFilter = (type) => {
-    if (filterTypes.includes(type)) {
-      setFilterTypes(filterTypes.filter(t => t !== type));
+    setDraftFilterTypes((current) => (
+      current.includes(type)
+        ? current.filter((item) => item !== type)
+        : [...current, type]
+    ));
+  };
+
+  const applyFilters = () => {
+    if (draftFilterTypes.length === 0 || draftFilterTypes.length === ALL_CALENDAR_FILTER_TYPES.length) {
+      setFilterTypes([]);
     } else {
-      setFilterTypes([...filterTypes, type]);
+      setFilterTypes(draftFilterTypes);
     }
+    setOpen(false);
   };
 
   return (
@@ -622,28 +719,33 @@ function FilterDialog({ filterTypes, setFilterTypes }) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span>Eventos Escolares</span>
-              <Switch checked={filterTypes.length === 0 || filterTypes.includes('escolar')} 
+              <Switch checked={draftFilterTypes.includes('escolar')}
                       onCheckedChange={() => toggleFilter('escolar')} />
             </div>
             <div className="flex items-center justify-between">
               <span>Aulas</span>
-              <Switch checked={filterTypes.length === 0 || filterTypes.includes('aula')} 
+              <Switch checked={draftFilterTypes.includes('aula')}
                       onCheckedChange={() => toggleFilter('aula')} />
             </div>
             <div className="flex items-center justify-between">
               <span>Atividades</span>
-              <Switch checked={filterTypes.length === 0 || filterTypes.includes('atividade')} 
+              <Switch checked={draftFilterTypes.includes('atividade')}
                       onCheckedChange={() => toggleFilter('atividade')} />
             </div>
             {Object.keys(EVENT_TYPES).map(type => (
               <div key={type} className="flex items-center justify-between">
                 <span>{EVENT_TYPES[type].label}</span>
-                <Switch checked={filterTypes.length === 0 || filterTypes.includes(type)} 
+                <Switch checked={draftFilterTypes.includes(type)}
                         onCheckedChange={() => toggleFilter(type)} />
               </div>
             ))}
           </div>
-          <Button onClick={() => setOpen(false)}>Aplicar</Button>
+          <div className="flex items-center justify-between gap-3">
+            <Button variant="outline" onClick={() => setDraftFilterTypes([...ALL_CALENDAR_FILTER_TYPES])}>
+              Mostrar Todos
+            </Button>
+            <Button onClick={applyFilters}>Aplicar</Button>
+          </div>
         </DialogContent>
       </Dialog>
     </>

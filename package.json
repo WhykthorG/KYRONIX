@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:vite": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . --quiet",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "node --test tests/auth.integration.test.js tests/audit.integration.test.js tests/enterprise-data.integration.test.js tests/observability.integration.test.js tests/notifications.integration.test.js tests/messages.integration.test.js tests/assignments.integration.test.js tests/grades.integration.test.js tests/attendance.integration.test.js tests/pdf-reports.integration.test.js tests/enrollment.integration.test.js tests/access.integration.test.js tests/guardian-portal.integration.test.js tests/calendar.integration.test.js tests/settings.integration.test.js tests/system-export.integration.test.js tests/storage.integration.test.js tests/premium-foundation.integration.test.js tests/desktop-shell.integration.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
@@ -41,7 +43,7 @@
     "@radix-ui/react-toggle": "^1.1.2",
     "@radix-ui/react-toggle-group": "^1.1.2",
     "@radix-ui/react-tooltip": "^1.1.8",
-    "@supabase/supabase-js": "^2.46.2",
+    "@supabase/supabase-js": "^2.101.1",
     "@tanstack/react-query": "^5.84.1",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
@@ -93,6 +95,7 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.2",
+    "vercel": "^50.38.2",
     "vite": "^6.1.0"
   }
 }

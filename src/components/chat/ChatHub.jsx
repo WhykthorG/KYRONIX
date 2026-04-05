@@ -5,11 +5,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { MessageSquare } from 'lucide-react';
 import ChatWindow from './ChatWindow';
 import ContactList from './ContactList';
+import { usePermissions } from '@/components/hooks/usePermissions';
+import { canUseDirectChat } from '@/lib/contracts/access';
 
 export default function ChatHub() {
   const { user: authUser } = useAuth();
+  const { profileType } = usePermissions();
   const [currentUser, setCurrentUser] = useState(null);
-  const [showContacts, setShowContacts] = useState(true);
+  const [showContacts, setShowContacts] = useState(false);
   const [openChats, setOpenChats] = useState([]);
   const [unreadCounts, setUnreadCounts] = useState({});
   const [totalUnread, setTotalUnread] = useState(0);
@@ -75,7 +78,7 @@ export default function ChatHub() {
   const closeChat = (email) => setOpenChats(prev => prev.filter(c => c.email !== email));
   const minimizeChat = (email) => setOpenChats(prev => prev.map(c => c.email === email ? { ...c, minimized: !c.minimized } : c));
 
-  if (!currentUser) return null;
+  if (!currentUser || !canUseDirectChat(profileType)) return null;
 
   return (
     <>

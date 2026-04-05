@@ -8,13 +8,13 @@ import { ptBR } from 'date-fns/locale';
 export default function UpcomingEvents({ events = [] }) {
   const getEventColor = (type) => {
     const colors = {
-      aula: "bg-blue-100 text-blue-700 border-blue-200",
-      prova: "bg-red-100 text-red-700 border-red-200",
-      reuniao: "bg-purple-100 text-purple-700 border-purple-200",
-      evento: "bg-emerald-100 text-emerald-700 border-emerald-200",
-      feriado: "bg-amber-100 text-amber-700 border-amber-200",
+      aula: "bg-[hsl(var(--feedback-info-bg))] text-[hsl(var(--feedback-info-fg))] border-transparent",
+      prova: "bg-[hsl(var(--feedback-danger-bg))] text-[hsl(var(--feedback-danger-fg))] border-transparent",
+      reuniao: "bg-[hsl(var(--chart-4)/0.16)] text-[hsl(var(--chart-4))] border-transparent",
+      evento: "bg-[hsl(var(--feedback-success-bg))] text-[hsl(var(--feedback-success-fg))] border-transparent",
+      feriado: "bg-[hsl(var(--feedback-warning-bg))] text-[hsl(var(--feedback-warning-fg))] border-transparent",
     };
-    return colors[type] || "bg-slate-100 text-slate-700 border-slate-200";
+    return colors[type] || "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] border-transparent";
   };
 
   const defaultEvents = [
@@ -30,18 +30,18 @@ export default function UpcomingEvents({ events = [] }) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg font-semibold">Próximos Eventos</CardTitle>
-        <Calendar className="w-5 h-5 text-slate-400" />
+        <Calendar className="w-5 h-5 text-muted-foreground" />
       </CardHeader>
       <CardContent className="space-y-4">
         {displayEvents.slice(0, 4).map((event) => (
-          <div key={event.id} className="p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors">
+          <div key={event.id} className="app-list-item">
             <div className="flex items-start justify-between mb-2">
-              <h4 className="font-medium text-slate-900">{event.title}</h4>
+              <h4 className="font-medium text-foreground">{event.title}</h4>
               <Badge variant="outline" className={getEventColor(event.type)}>
                 {event.type}
               </Badge>
             </div>
-            <div className="flex items-center gap-4 text-sm text-slate-500">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
                 <span>{format(new Date(event.start_date), "dd/MM 'às' HH:mm", { locale: ptBR })}</span>

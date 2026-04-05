@@ -1,23 +1,25 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { useQueryClient } from '@tanstack/react-query';
-import {
-  LayoutDashboard, GraduationCap, Users, School, BookOpen,
-  ClipboardList, Clock, FileText, Calendar, MessageSquare,
-  Library, BarChart3, Settings, Target, Shield, BookMarked,
-  RefreshCw, LayoutGrid, Info, Plus
-} from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { School, RefreshCw, LayoutGrid, Info, Plus } from 'lucide-react';
 import Window from '@/components/desktop/Window';
 import Taskbar from '@/components/desktop/Taskbar';
 import StartMenu from '@/components/desktop/StartMenu';
 import DesktopIcon from '@/components/desktop/DesktopIcon';
 import NotificationBar from '@/components/desktop/NotificationBar';
+import GlobalSearchBar from '@/components/desktop/GlobalSearchBar';
+import DesktopIdleOverlay from '@/components/desktop/DesktopIdleOverlay';
 import ChatHub from '@/components/chat/ChatHub';
 import appRegistry from '@/lib/appRegistry';
 import { Loader2 as PageLoader } from 'lucide-react';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useUserInactivity } from '@/hooks/useUserInactivity';
 import MobileShell from '@/components/desktop/MobileShell';
 import { usePermissions } from '@/components/hooks/usePermissions';
+import { useAuth } from '@/lib/AuthContext';
+import { canAccessPage } from '@/lib/contracts/access';
+import desktopWallpaper from '@/img/Liquid Glass Purple upscaled.png';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   ContextMenu,
@@ -27,105 +29,211 @@ import {
   ContextMenuTrigger,
   ContextMenuShortcut,
 } from "@/components/ui/context-menu";
+import { getAppsForProfile, getAppById } from '@/lib/appManifest';
+import { useDesktopShellStore } from '@/lib/stores/desktopShellStore';
+import {
+  fetchWorkspaceState,
+  upsertWorkspaceState,
+  readLegacyLocalWorkspace,
+  filterWorkspaceForProfile,
+  normalizeWindowsForShell,
+  serializeWindowsForStorage,
+} from '@/lib/workspaceStateClient';
 
-const ALL_APPS = [
-  { id: 'dashboard',       title: 'Dashboard',        icon: LayoutDashboard, iconColor: '#6366f1', bgColor: '#1e1b4b', page: 'Dashboard',        roles: ['coordenador', 'secretario', 'administrador'] },
-  { id: 'students',        title: 'Alunos',           icon: GraduationCap,   iconColor: '#10b981', bgColor: '#064e3b', page: 'Students',         roles: ['coordenador', 'secretario', 'administrador', 'professor'] },
-  { id: 'teachers',        title: 'Professores',      icon: Users,           iconColor: '#f59e0b', bgColor: '#451a03', page: 'Teachers',         roles: ['coordenador', 'secretario', 'administrador'] },
-  { id: 'classes',         title: 'Turmas',           icon: School,          iconColor: '#3b82f6', bgColor: '#1e3a5f', page: 'Classes',          roles: ['coordenador', 'secretario', 'administrador', 'professor'] },
-  { id: 'subjects',        title: 'Disciplinas',      icon: BookOpen,        iconColor: '#8b5cf6', bgColor: '#2e1065', page: 'Subjects',         roles: ['coordenador', 'secretario', 'administrador'] },
-  { id: 'grades',          title: 'Notas',            icon: ClipboardList,   iconColor: '#ec4899', bgColor: '#500724', page: 'Grades',           roles: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'] },
-  { id: 'attendance',      title: 'Frequência',       icon: Clock,           iconColor: '#06b6d4', bgColor: '#083344', page: 'Attendance',       roles: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'] },
-  { id: 'assignments',     title: 'Atividades',       icon: FileText,        iconColor: '#f97316', bgColor: '#431407', page: 'Assignments',      roles: ['aluno', 'professor', 'coordenador', 'administrador'] },
-  { id: 'schoolcalendar',  title: 'Cal. Escolar',     icon: Calendar,        iconColor: '#84cc16', bgColor: '#1a2e05', page: 'SchoolCalendar',   roles: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'] },
-  { id: 'teachercalendar', title: 'Cal. Professor',   icon: Calendar,        iconColor: '#a3e635', bgColor: '#1a2e05', page: 'TeacherCalendar',  roles: ['professor', 'coordenador'] },
-  { id: 'messages',        title: 'Comunicados',      icon: MessageSquare,   iconColor: '#22d3ee', bgColor: '#0c2233', page: 'Messages',         roles: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'] },
-  { id: 'library',         title: 'Biblioteca',       icon: Library,         iconColor: '#a78bfa', bgColor: '#1e0a4b', page: 'LibraryPage',      roles: ['aluno', 'professor', 'coordenador', 'secretario', 'administrador'] },
-  { id: 'reports',         title: 'Relatórios',       icon: BarChart3,       iconColor: '#fb923c', bgColor: '#431407', page: 'Reports',          roles: ['coordenador', 'secretario', 'administrador'] },
-  { id: 'diary',           title: 'Diário',           icon: BookMarked,      iconColor: '#34d399', bgColor: '#022c22', page: 'Diary',            roles: ['professor', 'coordenador', 'administrador'] },
-  { id: 'goals',           title: 'Metas',            icon: Target,          iconColor: '#f472b6', bgColor: '#500724', page: 'StudentGoals',     roles: ['aluno'] },
-  { id: 'teacherportal',   title: 'Portal Prof.',     icon: Users,           iconColor: '#fde68a', bgColor: '#3b1c08', page: 'TeacherPortal',    roles: ['professor', 'coordenador', 'administrador'] },
-  { id: 'academicrecord',  title: 'Reg. Acadêmico',   icon: ClipboardList,   iconColor: '#67e8f9', bgColor: '#0c2233', page: 'AcademicRecord',   roles: ['professor', 'coordenador', 'secretario', 'administrador'] },
-  { id: 'teacherhomework', title: 'Tarefas (Prof)',    icon: BookMarked,      iconColor: '#fcd34d', bgColor: '#3b2000', page: 'TeacherHomework',  roles: ['professor', 'coordenador', 'administrador'] },
-  { id: 'studenthomework', title: 'Minhas Tarefas',   icon: BookMarked,      iconColor: '#86efac', bgColor: '#052e16', page: 'StudentHomework',  roles: ['aluno'] },
-  { id: 'registration',    title: 'Cadastro',         icon: GraduationCap,   iconColor: '#6ee7b7', bgColor: '#064e3b', page: 'Registration',     roles: ['coordenador', 'secretario', 'administrador'] },
-  { id: 'users',           title: 'Usuários',         icon: Shield,          iconColor: '#fbbf24', bgColor: '#451a03', page: 'UserManagement',   roles: ['coordenador', 'secretario', 'administrador'] },
-  { id: 'settings',        title: 'Configurações',    icon: Settings,        iconColor: '#94a3b8', bgColor: '#1e293b', page: 'SettingsPage',     roles: ['coordenador', 'secretario', 'administrador'] },
-];
-
-const getApp = (id) => ALL_APPS.find(a => a.id === id);
+const DESKTOP_IDLE_TIMEOUT_MS = 90_000;
 
 export default function Desktop() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { profileType } = usePermissions();
+  const { user } = useAuth();
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
-  const [windows, setWindows] = useState([]);
-  const [zCounter, setZCounter] = useState(100);
+  const windows = useDesktopShellStore((s) => s.windows);
+  const openWindow = useDesktopShellStore((s) => s.openWindow);
+  const closeWindow = useDesktopShellStore((s) => s.closeWindow);
+  const minimizeWindow = useDesktopShellStore((s) => s.minimizeWindow);
+  const focusWindow = useDesktopShellStore((s) => s.focusWindow);
+  const toggleAlwaysOnTop = useDesktopShellStore((s) => s.toggleAlwaysOnTop);
+  const pruneWindowsNotAllowed = useDesktopShellStore((s) => s.pruneWindowsNotAllowed);
+  const loadWorkspace = useDesktopShellStore((s) => s.loadWorkspace);
+  const resetShell = useDesktopShellStore((s) => s.resetShell);
+  const [hydrationDone, setHydrationDone] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
+  const [searchActivated, setSearchActivated] = useState(false);
+  const [globalSearchToggleKey, setGlobalSearchToggleKey] = useState(0);
+  const [globalSearchUiOpen, setGlobalSearchUiOpen] = useState(false);
   const [time, setTime] = useState('');
   const [systemInfoOpen, setSystemInfoOpen] = useState(false);
   const desktopRef = useRef(null);
+  const windowLayerRef = useRef(null);
+  const startButtonRef = useRef(null);
   const [containerSize, setContainerSize] = useState({ 
     width: typeof window !== 'undefined' ? window.innerWidth : 1024, 
     height: typeof window !== 'undefined' ? window.innerHeight - 88 : 768 
   });
+  const {
+    isIdle: idleModeActive,
+    idleSince,
+    markActive: resumeFromIdle,
+  } = useUserInactivity({
+    timeoutMs: DESKTOP_IDLE_TIMEOUT_MS,
+    disabled: isMobile || !hydrationDone,
+  });
 
   // Filter available apps by role
   const canAccessApp = useCallback(
-    (app) => Boolean(profileType) && app.roles.includes(profileType),
+    (app) => Boolean(profileType) && canAccessPage(profileType, app.page),
     [profileType]
   );
-  const APPS = useMemo(() => ALL_APPS.filter(canAccessApp), [canAccessApp]);
+  const APPS = useMemo(
+    () => (profileType ? getAppsForProfile(profileType, canAccessPage) : []),
+    [profileType]
+  );
   const allowedAppIds = useMemo(() => new Set(APPS.map((app) => app.id)), [APPS]);
+  const appsById = useMemo(
+    () => Object.fromEntries(APPS.map((app) => [app.id, app])),
+    [APPS]
+  );
+  const desktopIconsTopInset = 56;
+  const desktopTopInset = 112;
 
-  // ── Mobile layout ──────────────────────────────────────────
-  if (isMobile) return <MobileShell apps={APPS} />;
+  const [desktopAppsIds, setDesktopAppsIds] = useState([]);
+  const [pinnedAppsIds, setPinnedAppsIds] = useState([]);
+  const [iconPositions, setIconPositions] = useState({});
 
-  // Dynamic Desktop Shortcuts State
-  const [desktopAppsIds, setDesktopAppsIds] = useState(() => {
-    try {
-      const saved = localStorage.getItem('edu_desktop_shortcuts_v1');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    // Default: use all available APPS for current role
-    return APPS.map(a => a.id);
+  useEffect(() => {
+    setHydrationDone(false);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (user?.id) return;
+    resetShell();
+  }, [user?.id, resetShell]);
+
+  const { data: remoteWorkspace, isFetched: workspaceFetched } = useQuery({
+    queryKey: ['workspace-state', user?.id],
+    queryFn: async () => {
+      try {
+        return await fetchWorkspaceState(user.id);
+      } catch (e) {
+        console.warn(
+          '[workspace-state] Falha ao carregar (aplique migration_workspace_state.sql no Supabase se necessário).',
+          e
+        );
+        return null;
+      }
+    },
+    enabled: Boolean(user?.id && !isMobile),
+    staleTime: 60_000,
   });
 
-  // Since APPS can load asynchronously based on auth, sync with defaults if empty
   useEffect(() => {
-    if (desktopAppsIds.length === 0 && APPS.length > 0) {
-      setDesktopAppsIds(APPS.map(a => a.id));
+    if (
+      !user?.id ||
+      isMobile ||
+      !profileType ||
+      !workspaceFetched ||
+      hydrationDone ||
+      APPS.length === 0
+    ) {
+      return;
     }
-  }, [APPS, desktopAppsIds.length]);
 
-  // Enforce role permissions over persisted shortcuts/pins/windows.
+    let cancelled = false;
+
+    (async () => {
+      let state = remoteWorkspace;
+      if (!state) {
+        const legacy = readLegacyLocalWorkspace();
+        if (legacy) {
+          state = filterWorkspaceForProfile(legacy, allowedAppIds);
+          try {
+            await upsertWorkspaceState(user.id, state);
+          } catch {
+            /* migração best-effort */
+          }
+        }
+      }
+
+      if (cancelled) return;
+
+      if (state) {
+        const filtered = filterWorkspaceForProfile(state, allowedAppIds);
+        setDesktopAppsIds(
+          filtered.desktopShortcuts.length > 0 ? filtered.desktopShortcuts : APPS.map((a) => a.id)
+        );
+        setPinnedAppsIds(filtered.taskbarPins);
+        setIconPositions(filtered.iconPositions);
+        loadWorkspace(normalizeWindowsForShell(filtered.windows), filtered.activeWindowId);
+      } else {
+        setDesktopAppsIds(APPS.map((a) => a.id));
+        setPinnedAppsIds([]);
+        setIconPositions({});
+        loadWorkspace([], null);
+      }
+
+      setHydrationDone(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    user?.id,
+    isMobile,
+    profileType,
+    workspaceFetched,
+    remoteWorkspace,
+    allowedAppIds,
+    APPS,
+    loadWorkspace,
+    hydrationDone,
+  ]);
+
   useEffect(() => {
-    if (!profileType) return;
+    if (!hydrationDone || desktopAppsIds.length > 0 || APPS.length === 0) return;
+    setDesktopAppsIds(APPS.map((a) => a.id));
+  }, [APPS, desktopAppsIds.length, hydrationDone]);
+
+  useEffect(() => {
+    if (!profileType || !hydrationDone) return;
     setDesktopAppsIds((prev) => prev.filter((id) => allowedAppIds.has(id)));
     setPinnedAppsIds((prev) => prev.filter((id) => allowedAppIds.has(id)));
-    setWindows((prev) => prev.filter((w) => allowedAppIds.has(w.id)));
-  }, [allowedAppIds, profileType]);
+    pruneWindowsNotAllowed(allowedAppIds);
+  }, [allowedAppIds, profileType, hydrationDone, pruneWindowsNotAllowed]);
 
   useEffect(() => {
-    localStorage.setItem('edu_desktop_shortcuts_v1', JSON.stringify(desktopAppsIds));
-  }, [desktopAppsIds]);
+    if (!user?.id || isMobile || !hydrationDone) return;
 
-  // Taskbar Pinned Apps State
-  const [pinnedAppsIds, setPinnedAppsIds] = useState(() => {
-    try {
-      const saved = localStorage.getItem('edu_taskbar_pinned_v1');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return []; // Empty by default
-  });
+    const t = setTimeout(() => {
+      const ws = useDesktopShellStore.getState();
+      upsertWorkspaceState(user.id, {
+        desktopShortcuts: desktopAppsIds,
+        taskbarPins: pinnedAppsIds,
+        iconPositions,
+        windows: serializeWindowsForStorage(ws.windows),
+        activeWindowId: ws.activeWindowId,
+      }).catch(() => {});
+    }, 850);
 
-  useEffect(() => {
-    localStorage.setItem('edu_taskbar_pinned_v1', JSON.stringify(pinnedAppsIds));
-  }, [pinnedAppsIds]);
+    return () => clearTimeout(t);
+  }, [
+    user?.id,
+    isMobile,
+    hydrationDone,
+    desktopAppsIds,
+    pinnedAppsIds,
+    iconPositions,
+    windows,
+  ]);
 
   const CELL_W = 96;
   const CELL_H = 104;
   const PADDING = 16;
+  const FREEFORM_PADDING = 8;
+  const ICON_BOX_W = 88;
+  const ICON_BOX_H = 96;
 
   // Grid constraints: user wants strictly 6 rows per column
   const maxRows = 6;
@@ -161,44 +269,66 @@ export default function Desktop() {
     return positions;
   }, []);
 
-  const pixelToCell = (x, y) => ({
-    col: Math.round((x - PADDING) / CELL_W),
-    row: Math.round((y - PADDING) / CELL_H),
-  });
-
   const cellToPixel = (col, row) => ({
     x: col * CELL_W + PADDING,
     y: row * CELL_H + PADDING,
   });
 
-  const [iconPositions, setIconPositions] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('desktop_icon_positions_v4') || '{}');
-    } catch {}
-    return {};
-  });
+  const isFreeformPosition = (position) => (
+    position
+    && Number.isFinite(position.x)
+    && Number.isFinite(position.y)
+  );
+
+  const isGridPosition = (position) => (
+    position
+    && Number.isFinite(position.col)
+    && Number.isFinite(position.row)
+  );
+
+  const clampFreePosition = useCallback((pixelPos) => ({
+    x: Math.min(
+      Math.max(pixelPos.x, FREEFORM_PADDING),
+      Math.max(FREEFORM_PADDING, containerSize.width - ICON_BOX_W - FREEFORM_PADDING)
+    ),
+    y: Math.min(
+      Math.max(pixelPos.y, FREEFORM_PADDING),
+      Math.max(FREEFORM_PADDING, containerSize.height - ICON_BOX_H - FREEFORM_PADDING)
+    ),
+  }), [containerSize.height, containerSize.width]);
 
   const computedPositions = useMemo(() => {
-    const defaults = getDefaultPositions(desktopAppsIds.map(id => getApp(id)).filter(Boolean));
     const finalPositions = {};
-    const occupied = new Set();
-    
-    // 1. Place user-defined overrides first
-    desktopAppsIds.forEach(id => {
+    const gridManagedIds = [];
+
+    desktopAppsIds.forEach((id) => {
       const userPos = iconPositions[id];
-      if (userPos && userPos.col !== undefined && userPos.row !== undefined) {
-        if (!occupied.has(`${userPos.col},${userPos.row}`)) {
-          finalPositions[id] = userPos;
-          occupied.add(`${userPos.col},${userPos.row}`);
-        }
+      if (isFreeformPosition(userPos)) {
+        finalPositions[id] = clampFreePosition(userPos);
+        return;
       }
+      gridManagedIds.push(id);
     });
-    
-    // 2. Place remaining defaults, searching for next free slot if conflict
-    desktopAppsIds.forEach(id => {
-      if (finalPositions[id]) return; // already placed
-      let { col, row } = defaults[id] || { col: 0, row: 0 };
-      
+
+    const defaults = getDefaultPositions(
+      gridManagedIds.map((id) => getAppById(id)).filter(Boolean)
+    );
+    const finalGridPositions = {};
+    const occupied = new Set();
+
+    gridManagedIds.forEach(id => {
+      const userPos = iconPositions[id];
+      let preferred = defaults[id] || { col: 0, row: 0 };
+
+      if (isGridPosition(userPos)) {
+        preferred = {
+          col: Math.max(0, Math.min(userPos.col, maxCols - 1)),
+          row: Math.max(0, Math.min(userPos.row, maxRows - 1)),
+        };
+      }
+
+      let { col, row } = preferred;
+
       if (occupied.has(`${col},${row}`)) {
         let r = 0, c = col;
         while(occupied.has(`${c},${r}`)) {
@@ -208,62 +338,23 @@ export default function Desktop() {
         col = c;
         row = r;
       }
-      finalPositions[id] = { col, row };
+
+      finalGridPositions[id] = { col, row };
       occupied.add(`${col},${row}`);
     });
-    
-    // convert matrix cells to pixel offsets
-    const pxPositions = {};
-    Object.keys(finalPositions).forEach(id => {
-      pxPositions[id] = cellToPixel(finalPositions[id].col, finalPositions[id].row);
+
+    Object.keys(finalGridPositions).forEach((id) => {
+      finalPositions[id] = cellToPixel(finalGridPositions[id].col, finalGridPositions[id].row);
     });
-    return pxPositions;
-  }, [desktopAppsIds, iconPositions, getDefaultPositions]);
+
+    return finalPositions;
+  }, [clampFreePosition, desktopAppsIds, getDefaultPositions, iconPositions, maxCols]);
 
   const handlePositionChange = (appId, pixelPos) => {
-    setIconPositions(prev => {
-      const rawCell = pixelToCell(pixelPos.x, pixelPos.y);
-      // Clamp to visible grid bounds
-      const cell = {
-        col: Math.max(0, Math.min(rawCell.col, maxCols - 1)),
-        row: Math.max(0, Math.min(rawCell.row, maxRows - 1)),
-      };
-      
-      const allPos = getDefaultPositions(desktopAppsIds.map(id => getApp(id)).filter(Boolean));
-      // Construct accurate occupied set for ALL OTHER items considering overrides
-      const tempOccupied = new Set();
-      desktopAppsIds.forEach(id => {
-        if (id === appId) return; // Ignore the one being dropped
-        const p = prev[id] || allPos[id];
-        if (p) tempOccupied.add(`${p.col},${p.row}`);
-      });
-
-      let found = null;
-      const visited = new Set();
-      const queue = [{ col: cell.col, row: cell.row }];
-      while (queue.length > 0) {
-        const { col, row } = queue.shift();
-        const key = `${col},${row}`;
-        if (visited.has(key)) continue;
-        visited.add(key);
-        // Clamp search within visible bounds
-        if (col >= 0 && row >= 0 && col < maxCols && row < maxRows && !tempOccupied.has(key)) {
-          found = { col, row };
-          break;
-        }
-        for (const [dc, dr] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]) {
-          const nc = col + dc;
-          const nr = row + dr;
-          if (nc >= 0 && nr >= 0 && nc < maxCols && nr < maxRows) {
-            queue.push({ col: nc, row: nr });
-          }
-        }
-      }
-      const nextCell = found || cell;
-      const next = { ...prev, [appId]: nextCell };
-      localStorage.setItem('desktop_icon_positions_v4', JSON.stringify(next));
-      return next;
-    });
+    setIconPositions((prev) => ({
+      ...prev,
+      [appId]: clampFreePosition(pixelPos),
+    }));
   };
 
   useEffect(() => {
@@ -276,54 +367,64 @@ export default function Desktop() {
     return () => clearInterval(t);
   }, []);
 
-  const openApp = useCallback((appId, appProps) => {
-    const app = getApp(appId);
-    if (!app || !canAccessApp(app)) return;
+  useEffect(() => {
+    if (!idleModeActive) return;
 
-    setWindows(prev => {
-      const existing = prev.find(w => w.id === appId);
-      if (existing) {
-        setZCounter(z => z + 1);
-        return prev.map(w => w.id === appId
-          ? { ...w, minimized: false, zIndex: zCounter + 1, focused: true, ...(appProps && { appProps }) }
-          : { ...w, focused: false }
-        );
+    setStartOpen(false);
+    setSystemInfoOpen(false);
+  }, [idleModeActive]);
+
+  const triggerGlobalSearch = useCallback(() => {
+    setSearchActivated(true);
+    setStartOpen(false);
+    setGlobalSearchToggleKey((current) => current + 1);
+  }, []);
+
+  useEffect(() => {
+    const handleGlobalShortcut = (event) => {
+      if (!(event.ctrlKey || event.metaKey)) {
+        return;
       }
-      const z = zCounter + 1;
-      setZCounter(z);
-      return [...prev.map(w => ({ ...w, focused: false })), { id: appId, appProps, minimized: false, zIndex: z, focused: true }];
-    });
-  }, [canAccessApp, zCounter]);
 
-  const closeWindow   = (id) => setWindows(prev => prev.filter(w => w.id !== id));
-  const minimizeWindow = (id) => setWindows(prev => prev.map(w => w.id === id ? { ...w, minimized: true, focused: false } : w));
+      const normalizedKey = event.key.toLowerCase();
 
-  const focusWindow = (id) => {
-    setZCounter(z => z + 1);
-    setWindows(prev => prev.map(w => w.id === id
-      ? { ...w, zIndex: w.alwaysOnTop ? 5000 + zCounter : zCounter + 1, focused: true, minimized: false }
-      : { ...w, focused: false }
-    ));
-  };
-
-  const toggleAlwaysOnTop = (id) => {
-    setWindows(prev => prev.map(w => {
-      if (w.id === id) {
-        const nextAlwaysOnTop = !w.alwaysOnTop;
-        const newZ = nextAlwaysOnTop ? 5000 + zCounter : zCounter + 1;
-        setZCounter(z => z + 1); // bump global counter just to be safe
-        return { ...w, alwaysOnTop: nextAlwaysOnTop, zIndex: newZ, focused: true, minimized: false };
+      if (normalizedKey === 'k') {
+        event.preventDefault();
+        setSearchActivated(true);
+        setStartOpen((current) => !current);
+        return;
       }
-      return w;
-    }));
-  };
+
+      if (normalizedKey === 'g') {
+        event.preventDefault();
+        triggerGlobalSearch();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalShortcut);
+    return () => window.removeEventListener('keydown', handleGlobalShortcut);
+  }, [triggerGlobalSearch]);
+
+  const openApp = useCallback(
+    (appId, appProps, context) => {
+      const app = getAppById(appId);
+      if (!app || !canAccessApp(app)) return;
+      setStartOpen(false);
+      openWindow(appId, appProps, context);
+    },
+    [canAccessApp, openWindow]
+  );
+
+  useEffect(() => {
+    const requestedAppId = location.state?.desktopOpenAppId;
+    if (!requestedAppId) return;
+
+    openApp(requestedAppId, location.state?.desktopOpenAppProps || undefined);
+    navigate('/Desktop', { replace: true, state: {} });
+  }, [location.state, navigate, openApp]);
 
   const removeShortcut = (id) => {
     setDesktopAppsIds(prev => prev.filter(appId => appId !== id));
-  };
-
-  const addShortcut = (id) => {
-    if (!desktopAppsIds.includes(id)) setDesktopAppsIds(prev => [...prev, id]);
   };
 
   const togglePinTaskbar = (id) => {
@@ -338,16 +439,26 @@ export default function Desktop() {
     win.focused && !win.minimized ? minimizeWindow(id) : focusWindow(id);
   };
 
+  const toggleTaskMinimize = (id) => {
+    const win = windows.find((item) => item.id === id);
+    if (!win) return;
+    if (win.minimized) {
+      focusWindow(id);
+      return;
+    }
+    minimizeWindow(id);
+  };
+
   const openTaskbarWindows = windows.map(w => {
-    const app = getApp(w.id);
+    const app = getAppById(w.appId);
     return { ...w, title: app?.title, icon: app?.icon, iconColor: app?.iconColor, isPinned: false, isOpen: true };
   });
 
   const pinnedTaskbarItems = pinnedAppsIds
     .filter((id) => allowedAppIds.has(id))
-    .filter(id => !windows.some(w => w.id === id)) // don't show duplicates if open
+    .filter((id) => !windows.some((w) => w.appId === id))
     .map(id => {
-      const app = getApp(id);
+      const app = getAppById(id);
       return { id, title: app?.title, icon: app?.icon, iconColor: app?.iconColor, isPinned: true, focused: false, minimized: false, isOpen: false };
     });
 
@@ -358,27 +469,70 @@ export default function Desktop() {
   };
 
   const handleRearrangeIcons = () => {
-    setIconPositions({});
-    localStorage.removeItem('desktop_icon_positions_v4');
+    const orderedIds = [...desktopAppsIds]
+      .filter((id) => allowedAppIds.has(id))
+      .sort((leftId, rightId) => {
+        const leftPos = computedPositions[leftId] || { x: 0, y: 0 };
+        const rightPos = computedPositions[rightId] || { x: 0, y: 0 };
+        return leftPos.x - rightPos.x || leftPos.y - rightPos.y || leftId.localeCompare(rightId);
+      });
+
+    const alignedPositions = {};
+    orderedIds.forEach((id, index) => {
+      alignedPositions[id] = {
+        col: Math.floor(index / maxRows),
+        row: index % maxRows,
+      };
+    });
+
+    setIconPositions(alignedPositions);
   };
+
+  if (isMobile) {
+    return <MobileShell apps={APPS} />;
+  }
 
   return (
     <ContextMenu>
       <div
         className="fixed inset-0 overflow-hidden select-none"
         style={{
-          backgroundImage: 'url(https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6997b2eff206b9868152a202/709919cfe_LiquidGlassPurpleupscaled.png)',
+          backgroundImage: `url(${desktopWallpaper})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
-        <NotificationBar />
+        <NotificationBar onOpenApp={openApp} />
+        <GlobalSearchBar
+          appsById={appsById}
+          profileType={profileType}
+          searchEnabled={searchActivated}
+          enableShortcut={false}
+          showShortcutHint
+          shortcutTriggerKey="g"
+          shortcutKeyLabel="Ctrl G"
+          toggleRequestKey={globalSearchToggleKey}
+          hidden={startOpen || idleModeActive || !globalSearchUiOpen}
+          forceClosed={startOpen || idleModeActive}
+          topOffset={48}
+          user={user}
+          onActivate={() => setSearchActivated(true)}
+          onUiOpenChange={setGlobalSearchUiOpen}
+          onOpenResult={(appId, appProps) => {
+            setStartOpen(false);
+            openApp(appId, appProps);
+          }}
+        />
 
         {/* This trigger covers the desktop area for custom context menu */}
         <ContextMenuTrigger className="block w-full h-full relative z-0">
-          <div ref={desktopRef} className="absolute inset-0 top-10 bottom-12 overflow-hidden">
+          <div
+            ref={desktopRef}
+            className="absolute inset-x-0 bottom-12 overflow-hidden"
+            style={{ left: 0, top: desktopIconsTopInset }}
+          >
             {desktopAppsIds.filter((id) => allowedAppIds.has(id)).map(id => {
-              const app = getApp(id);
+              const app = getAppById(id);
               if (!app) return null;
               return (
                 <DesktopIcon
@@ -397,10 +551,10 @@ export default function Desktop() {
             })}
           </div>
 
-          <div className="absolute inset-0 top-10 bottom-12 pointer-events-none z-10">
+          <div ref={windowLayerRef} className="absolute inset-x-0 bottom-12 pointer-events-none z-10" style={{ top: desktopTopInset }}>
             <AnimatePresence>
               {windows.map(win => {
-                const app = getApp(win.id);
+                const app = getAppById(win.appId);
                 if (!app) return null;
                 return (
                   <Window
@@ -410,6 +564,7 @@ export default function Desktop() {
                     icon={app.icon}
                     iconColor={app.iconColor}
                     zIndex={win.zIndex}
+                    boundsRef={windowLayerRef}
                     // @ts-ignore
                     alwaysOnTop={win.alwaysOnTop}
                     minimized={win.minimized}
@@ -425,7 +580,14 @@ export default function Desktop() {
                       {(() => {
                         const PageComponent = appRegistry[app.page];
                         return PageComponent
-                          ? <PageComponent {...(win.appProps || {})} openApp={openApp} />
+                          ? (
+                            <PageComponent
+                              {...(win.appProps || {})}
+                              openApp={openApp}
+                              closeWindow={closeWindow}
+                              desktopWindowId={win.id}
+                            />
+                          )
                           : <div className="p-8 text-center text-slate-500">Módulo não encontrado</div>;
                       })()}
                     </Suspense>
@@ -443,7 +605,14 @@ export default function Desktop() {
           {startOpen && (
             <div key="start-menu-floating" className="fixed inset-0 pointer-events-none z-[10000]">
               <div className="pointer-events-auto w-full h-full relative">
-                <StartMenu apps={APPS} onOpenApp={openApp} onClose={() => setStartOpen(false)} />
+                <StartMenu
+                  apps={APPS}
+                  onOpenApp={openApp}
+                  onClose={() => setStartOpen(false)}
+                  startButtonRef={startButtonRef}
+                  profileType={profileType}
+                  user={user}
+                />
               </div>
             </div>
           )}
@@ -455,37 +624,58 @@ export default function Desktop() {
           onStartClick={() => setStartOpen(o => !o)}
           // @ts-ignore
           onCloseTask={closeWindow}
-          onMinimizeTask={minimizeWindow}
+          onMinimizeTask={toggleTaskMinimize}
           onToggleAlwaysOnTop={toggleAlwaysOnTop}
           onUnpinTask={togglePinTaskbar}
           onOpenApp={openApp}
+          onSearchClick={triggerGlobalSearch}
+          searchOpen={globalSearchUiOpen}
           startOpen={startOpen}
           currentTime={time}
+          startButtonRef={startButtonRef}
+        />
+
+        <DesktopIdleOverlay
+          active={idleModeActive}
+          currentTime={time}
+          idleSince={idleSince}
+          profileType={profileType}
+          user={user}
+          onResume={resumeFromIdle}
         />
       </div>
 
+      {/* @ts-ignore - shadcn wrappers typing in JS */}
       <ContextMenuContent className="w-56 bg-white/5 backdrop-blur-2xl border-white/10 text-white rounded-xl shadow-2xl overflow-hidden p-1 shadow-black/50">
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={() => setStartOpen(true)} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <Plus className="w-4 h-4 mr-2 text-indigo-400" />
           Novo Atalho
+          {/* @ts-ignore - shadcn wrappers typing in JS */}
           <ContextMenuShortcut>Start</ContextMenuShortcut>
         </ContextMenuItem>
         
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuSeparator className="bg-white/10 mx-1" />
 
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={handleRefreshData} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <RefreshCw className="w-4 h-4 mr-2 text-emerald-400" />
           Atualizar Área de Trabalho
+          {/* @ts-ignore - shadcn wrappers typing in JS */}
           <ContextMenuShortcut>F5</ContextMenuShortcut>
         </ContextMenuItem>
         
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={handleRearrangeIcons} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <LayoutGrid className="w-4 h-4 mr-2 text-blue-400" />
           Organizar Ícones
         </ContextMenuItem>
 
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuSeparator className="bg-white/10 mx-1" />
         
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem onClick={() => setSystemInfoOpen(true)} className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all">
           <Info className="w-4 h-4 mr-2 text-slate-400" />
           Sobre o Sistema
@@ -493,14 +683,18 @@ export default function Desktop() {
       </ContextMenuContent>
 
       <Dialog open={systemInfoOpen} onOpenChange={setSystemInfoOpen}>
+        {/* @ts-ignore - shadcn wrappers typing in JS */}
         <DialogContent className="bg-slate-900/90 backdrop-blur-3xl border-slate-700 text-white sm:max-w-[425px] rounded-3xl overflow-hidden shadow-2xl shadow-black">
+          {/* @ts-ignore - shadcn wrappers typing in JS */}
           <DialogHeader>
             <div className="mx-auto w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center mb-4 shadow-xl shadow-indigo-500/20 rotate-3">
               <School className="w-8 h-8 text-white" />
             </div>
+            {/* @ts-ignore - shadcn wrappers typing in JS */}
             <DialogTitle className="text-center text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
               Project WG
             </DialogTitle>
+            {/* @ts-ignore - shadcn wrappers typing in JS */}
             <DialogDescription className="text-center text-slate-400">
               Sistema Integrado de Gestão Escolar
             </DialogDescription>

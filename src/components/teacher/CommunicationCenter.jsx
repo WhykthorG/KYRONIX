@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,39 +8,53 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Send, MessageSquare, Users, Mail, Clock } from 'lucide-react';
+import { Clock, Loader2, Mail, MessageSquare, Send, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { MessageApi, StudentApi } from '@/api/supabaseApi';
+import {
+  buildMessagePayload,
+  getMessageRecipientLabel,
+  MESSAGE_CHANNELS,
+  MESSAGE_PRIORITIES,
+  MESSAGE_RECIPIENT_TYPES,
+  TEACHER_CENTER_RECIPIENT_OPTIONS,
+} from '@/lib/contracts/messages';
+import { createManagedMessage } from '@/lib/notificationsClient';
 
-export default function CommunicationCenter({ teacherId, classes }) {
+const EMPTY_FORM = {
+  recipient_type: MESSAGE_RECIPIENT_TYPES.CLASS,
+  recipient_ids: [],
+  class_id: '',
+  subject: '',
+  content: '',
+  priority: MESSAGE_PRIORITIES.NORMAL,
+  category: 'comunicado',
+  channels: [MESSAGE_CHANNELS.APP],
+};
+
+export default function CommunicationCenter({ classes, senderType = 'professor' }) {
   const { user: authUser } = useAuth();
   const [showMessageDialog, setShowMessageDialog] = useState(false);
   const [messages, setMessages] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [formData, setFormData] = useState({
-    recipient_type: 'individual',
-    recipient_ids: [],
-    class_id: '',
-    subject: '',
-    content: '',
-    priority: 'normal',
-    category: 'comunicado'
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
   useEffect(() => {
+    if (!authUser?.id) return;
+
     loadMessages();
     loadStudents();
-  }, []);
+  }, [authUser?.id, classes]);
 
   const loadMessages = async () => {
     try {
-      const user = authUser;
-      const messagesData = await MessageApi.filter({ 
-        sender_id: user.id 
+      const messagesData = await MessageApi.filter({
+        sender_id: authUser.id,
       }, '-sent_at', 50);
       setMessages(messagesData);
     } catch (error) {
@@ -52,87 +66,71 @@ export default function CommunicationCenter({ teacherId, classes }) {
 
   const loadStudents = async () => {
     try {
-      const classIds = classes.map(c => c.id);
-      const allStudents = [];
-      
-      for (const classId of classIds) {
-        const classStudents = await StudentApi.filter({ 
-          current_class_id: classId,
-          enrollment_status: 'ativo'
-        });
-        allStudents.push(...classStudents.map(s => ({ ...s, classId })));
-      }
-      
-      setStudents(allStudents);
+      const classIds = new Set(classes.map((item) => item.id));
+      const allStudents = await StudentApi.filter({
+        enrollment_status: 'ativo',
+      });
+
+      setStudents(allStudents.filter((student) => classIds.has(student.current_class_id)));
     } catch (error) {
       console.error('Erro ao carregar alunos:', error);
     }
   };
 
+  const availableStudents = useMemo(() => {
+    return students.filter((student) => {
+      if (!formData.class_id) return true;
+      return student.current_class_id === formData.class_id;
+    });
+  }, [formData.class_id, students]);
+
+  const toggleRecipient = (studentId) => {
+    setFormData((current) => {
+      const recipients = current.recipient_ids || [];
+      const nextRecipients = recipients.includes(studentId)
+        ? recipients.filter((id) => id !== studentId)
+        : [...recipients, studentId];
+
+      return {
+        ...current,
+        recipient_ids: nextRecipients,
+      };
+    });
+  };
+
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    
+
     try {
-      const user = authUser;
-      
-      let recipientIds = formData.recipient_ids;
-      
-      // Se for para turma inteira, buscar todos os alunos da turma
-      if (formData.recipient_type === 'turma' && formData.class_id) {
-        const classStudents = students.filter(s => s.classId === formData.class_id);
-        recipientIds = classStudents.map(s => s.id);
-      }
-      
-      await MessageApi.create({
-        sender_id: user.id,
-        sender_name: user.full_name || user.email,
-        sender_type: 'professor',
-        recipient_type: formData.recipient_type,
-        recipient_ids: recipientIds,
-        class_id: formData.class_id || null,
-        subject: formData.subject,
-        content: formData.content,
-        priority: formData.priority,
-        category: formData.category,
-        channels: ['app'],
-        status: 'enviada',
-        sent_at: new Date().toISOString()
+      const payload = buildMessagePayload({
+        formData,
+        sender: authUser,
+        senderType,
       });
-      
+
+      await createManagedMessage(payload);
+
       toast.success('Mensagem enviada com sucesso!');
       setShowMessageDialog(false);
-      setFormData({
-        recipient_type: 'individual',
-        recipient_ids: [],
-        class_id: '',
-        subject: '',
-        content: '',
-        priority: 'normal',
-        category: 'comunicado'
-      });
+      setFormData(EMPTY_FORM);
       loadMessages();
     } catch (error) {
-      toast.error('Erro ao enviar mensagem');
+      toast.error(error.message || 'Erro ao enviar mensagem');
       console.error(error);
     }
   };
 
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'urgente': return 'bg-red-100 text-red-700';
-      case 'alta': return 'bg-orange-100 text-orange-700';
-      case 'baixa': return 'bg-gray-100 text-gray-700';
-      default: return 'bg-blue-100 text-blue-700';
+      case MESSAGE_PRIORITIES.URGENT:
+        return 'bg-red-100 text-red-700';
+      case MESSAGE_PRIORITIES.HIGH:
+        return 'bg-orange-100 text-orange-700';
+      case MESSAGE_PRIORITIES.LOW:
+        return 'bg-gray-100 text-gray-700';
+      default:
+        return 'bg-blue-100 text-blue-700';
     }
-  };
-
-  const getRecipientDisplay = (message) => {
-    if (message.recipient_type === 'turma') {
-      const classData = classes.find(c => c.id === message.class_id);
-      return classData ? `Turma: ${classData.name}` : 'Turma';
-    }
-    if (message.recipient_type === 'todos') return 'Todos';
-    return `${message.recipient_ids?.length || 0} destinatário(s)`;
   };
 
   return (
@@ -158,7 +156,7 @@ export default function CommunicationCenter({ teacherId, classes }) {
                 </div>
               </div>
             </div>
-            
+
             <div className="p-4 bg-green-50 rounded-lg">
               <div className="flex items-center gap-3">
                 <Users className="w-8 h-8 text-green-600" />
@@ -168,7 +166,7 @@ export default function CommunicationCenter({ teacherId, classes }) {
                 </div>
               </div>
             </div>
-            
+
             <div className="p-4 bg-blue-50 rounded-lg">
               <div className="flex items-center gap-3">
                 <MessageSquare className="w-8 h-8 text-blue-600" />
@@ -187,7 +185,13 @@ export default function CommunicationCenter({ teacherId, classes }) {
             </TabsList>
 
             <TabsContent value="sent" className="space-y-3 mt-4">
-              {messages.map(message => (
+              {loading && (
+                <div className="flex justify-center py-8">
+                  <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+                </div>
+              )}
+
+              {!loading && messages.map((message) => (
                 <div key={message.id} className="p-4 border rounded-lg hover:bg-slate-50 transition-colors">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
@@ -198,7 +202,7 @@ export default function CommunicationCenter({ teacherId, classes }) {
                         </Badge>
                         <Badge variant="outline">{message.category}</Badge>
                       </div>
-                      <p className="text-sm text-slate-600 mb-2">{getRecipientDisplay(message)}</p>
+                      <p className="text-sm text-slate-600 mb-2">{getMessageRecipientLabel(message, classes)}</p>
                       <p className="text-sm text-slate-700 line-clamp-2">{message.content}</p>
                     </div>
                     <div className="flex items-center gap-1 text-sm text-slate-500">
@@ -208,8 +212,8 @@ export default function CommunicationCenter({ teacherId, classes }) {
                   </div>
                 </div>
               ))}
-              
-              {messages.length === 0 && (
+
+              {!loading && messages.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <MessageSquare className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                   <p>Nenhuma mensagem enviada ainda</p>
@@ -221,10 +225,11 @@ export default function CommunicationCenter({ teacherId, classes }) {
               <div className="grid md:grid-cols-2 gap-4">
                 <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => {
                   setFormData({
-                    ...formData,
+                    ...EMPTY_FORM,
                     subject: 'Lembrete de Entrega de Atividade',
                     content: 'Prezados alunos,\n\nLembro que a atividade [nome da atividade] deve ser entregue até [data].\n\nAtenciosamente,',
-                    category: 'lembrete'
+                    category: 'lembrete',
+                    recipient_type: MESSAGE_RECIPIENT_TYPES.CLASS,
                   });
                   setShowMessageDialog(true);
                 }}>
@@ -236,11 +241,11 @@ export default function CommunicationCenter({ teacherId, classes }) {
 
                 <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => {
                   setFormData({
-                    ...formData,
+                    ...EMPTY_FORM,
                     subject: 'Aviso aos Responsáveis',
                     content: 'Prezados responsáveis,\n\n[Escreva seu comunicado aqui]\n\nAtenciosamente,',
                     category: 'comunicado',
-                    recipient_type: 'turma'
+                    recipient_type: MESSAGE_RECIPIENT_TYPES.CLASS,
                   });
                   setShowMessageDialog(true);
                 }}>
@@ -252,11 +257,12 @@ export default function CommunicationCenter({ teacherId, classes }) {
 
                 <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => {
                   setFormData({
-                    ...formData,
+                    ...EMPTY_FORM,
                     subject: 'Parabenização por Desempenho',
                     content: 'Olá [nome do aluno],\n\nParabéns pelo excelente desempenho! Continue assim!\n\nAtenciosamente,',
                     category: 'elogio',
-                    priority: 'baixa'
+                    priority: MESSAGE_PRIORITIES.LOW,
+                    recipient_type: MESSAGE_RECIPIENT_TYPES.STUDENT,
                   });
                   setShowMessageDialog(true);
                 }}>
@@ -268,11 +274,12 @@ export default function CommunicationCenter({ teacherId, classes }) {
 
                 <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => {
                   setFormData({
-                    ...formData,
+                    ...EMPTY_FORM,
                     subject: 'Convocação para Reunião',
                     content: 'Prezados responsáveis,\n\nConvoco para uma reunião sobre o desempenho do(a) aluno(a).\n\nData: [data]\nHorário: [horário]\n\nAtenciosamente,',
                     category: 'academico',
-                    priority: 'alta'
+                    priority: MESSAGE_PRIORITIES.HIGH,
+                    recipient_type: MESSAGE_RECIPIENT_TYPES.STUDENT,
                   });
                   setShowMessageDialog(true);
                 }}>
@@ -295,55 +302,78 @@ export default function CommunicationCenter({ teacherId, classes }) {
           <form onSubmit={handleSendMessage} className="space-y-4">
             <div>
               <Label>Destinatários</Label>
-              <Select 
-                value={formData.recipient_type} 
-                onValueChange={(value) => setFormData({...formData, recipient_type: value, recipient_ids: [], class_id: ''})}
+              <Select
+                value={formData.recipient_type}
+                onValueChange={(value) => setFormData({ ...EMPTY_FORM, recipient_type: value })}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="individual">Alunos Específicos</SelectItem>
-                  <SelectItem value="turma">Turma Inteira</SelectItem>
+                  {TEACHER_CENTER_RECIPIENT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
 
-            {formData.recipient_type === 'turma' && (
+            {(formData.recipient_type === MESSAGE_RECIPIENT_TYPES.CLASS || formData.recipient_type === MESSAGE_RECIPIENT_TYPES.STUDENT) && (
               <div>
                 <Label>Selecione a Turma</Label>
-                <Select value={formData.class_id} onValueChange={(value) => setFormData({...formData, class_id: value})}>
+                <Select value={formData.class_id} onValueChange={(value) => setFormData({ ...formData, class_id: value })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Escolha uma turma" />
                   </SelectTrigger>
                   <SelectContent>
-                    {classes.map(c => (
-                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    {classes.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             )}
 
+            {formData.recipient_type === MESSAGE_RECIPIENT_TYPES.STUDENT && (
+              <div className="space-y-3">
+                <Label>Selecione os alunos</Label>
+                <div className="max-h-52 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-3">
+                  {availableStudents.length === 0 && (
+                    <p className="text-sm text-slate-500">
+                      Nenhum aluno encontrado para a turma selecionada.
+                    </p>
+                  )}
+                  {availableStudents.map((student) => (
+                    <label key={student.id} className="flex items-center gap-3 text-sm text-slate-700">
+                      <Checkbox
+                        checked={formData.recipient_ids.includes(student.id)}
+                        onCheckedChange={() => toggleRecipient(student.id)}
+                      />
+                      <span>{student.full_name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <Label>Prioridade</Label>
-                <Select value={formData.priority} onValueChange={(value) => setFormData({...formData, priority: value})}>
+                <Select value={formData.priority} onValueChange={(value) => setFormData({ ...formData, priority: value })}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="baixa">Baixa</SelectItem>
-                    <SelectItem value="normal">Normal</SelectItem>
-                    <SelectItem value="alta">Alta</SelectItem>
-                    <SelectItem value="urgente">Urgente</SelectItem>
+                    <SelectItem value={MESSAGE_PRIORITIES.LOW}>Baixa</SelectItem>
+                    <SelectItem value={MESSAGE_PRIORITIES.NORMAL}>Normal</SelectItem>
+                    <SelectItem value={MESSAGE_PRIORITIES.HIGH}>Alta</SelectItem>
+                    <SelectItem value={MESSAGE_PRIORITIES.URGENT}>Urgente</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div>
                 <Label>Categoria</Label>
-                <Select value={formData.category} onValueChange={(value) => setFormData({...formData, category: value})}>
+                <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -360,9 +390,9 @@ export default function CommunicationCenter({ teacherId, classes }) {
 
             <div>
               <Label>Assunto *</Label>
-              <Input 
+              <Input
                 value={formData.subject}
-                onChange={(e) => setFormData({...formData, subject: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 required
                 placeholder="Digite o assunto da mensagem"
               />
@@ -370,9 +400,9 @@ export default function CommunicationCenter({ teacherId, classes }) {
 
             <div>
               <Label>Mensagem *</Label>
-              <Textarea 
+              <Textarea
                 value={formData.content}
-                onChange={(e) => setFormData({...formData, content: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                 rows={8}
                 required
                 placeholder="Digite sua mensagem..."

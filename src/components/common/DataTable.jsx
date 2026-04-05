@@ -9,8 +9,9 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import StatePanel from '@/components/common/StatePanel';
 
 export default function DataTable({ 
   columns, 
@@ -23,30 +24,32 @@ export default function DataTable({
   totalPages = 1,
   onPageChange,
   emptyMessage = "Nenhum registro encontrado",
-  onRowClick
+  onRowClick,
+  highlightedRowId,
+  getRowClassName,
 }) {
   return (
     <div className="space-y-4">
       {onSearchChange && (
-        <div className="flex items-center gap-2 bg-slate-100 rounded-xl px-4 py-2 max-w-sm">
-          <Search className="w-4 h-4 text-slate-400" />
+        <div className="app-search-field">
+          <Search className="w-4 h-4 text-muted-foreground" />
           <Input 
             placeholder={searchPlaceholder}
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="border-0 bg-transparent focus-visible:ring-0 px-0 h-auto"
+            className="h-auto border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0"
           />
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <Table>
+      <div className="app-surface-card overflow-hidden">
+        <Table aria-busy={isLoading}>
           <TableHeader>
-            <TableRow className="bg-slate-50 hover:bg-slate-50">
+            <TableRow className="bg-accent/60 hover:bg-accent/60">
               {columns.map((column) => (
                 <TableHead 
                   key={column.key} 
-                  className={cn("font-semibold text-slate-700", column.className)}
+                  className={cn("font-semibold text-muted-foreground", column.className)}
                 >
                   {column.label}
                 </TableHead>
@@ -57,16 +60,23 @@ export default function DataTable({
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-32 text-center">
-                  <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
-                    <span className="text-slate-500">Carregando...</span>
-                  </div>
+                  <StatePanel
+                    compact
+                    variant="loading"
+                    title="Carregando registros"
+                    description="Estamos atualizando a tabela sem descartar o contexto da tela."
+                  />
                 </TableCell>
               </TableRow>
             ) : data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-32 text-center text-slate-500">
-                  {emptyMessage}
+                <TableCell colSpan={columns.length} className="h-32">
+                  <StatePanel
+                    compact
+                    variant="empty"
+                    title="Nenhum registro encontrado"
+                    description={emptyMessage}
+                  />
                 </TableCell>
               </TableRow>
             ) : (
@@ -74,8 +84,10 @@ export default function DataTable({
                 <TableRow 
                   key={row.id || index}
                   className={cn(
-                    "hover:bg-slate-50 transition-colors",
-                    onRowClick && "cursor-pointer"
+                    "transition-colors",
+                    onRowClick && "cursor-pointer",
+                    highlightedRowId && row.id === highlightedRowId && "bg-[hsl(var(--accent)/0.72)]",
+                    getRowClassName?.(row)
                   )}
                   onClick={() => onRowClick?.(row)}
                 >
@@ -93,7 +105,7 @@ export default function DataTable({
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-muted-foreground">
             Página {currentPage} de {totalPages}
           </span>
           <div className="flex items-center gap-2">
@@ -102,6 +114,7 @@ export default function DataTable({
               size="sm"
               onClick={() => onPageChange?.(currentPage - 1)}
               disabled={currentPage <= 1}
+              aria-label="Página anterior"
             >
               <ChevronLeft className="w-4 h-4" />
             </Button>
@@ -110,6 +123,7 @@ export default function DataTable({
               size="sm"
               onClick={() => onPageChange?.(currentPage + 1)}
               disabled={currentPage >= totalPages}
+              aria-label="Próxima página"
             >
               <ChevronRight className="w-4 h-4" />
             </Button>

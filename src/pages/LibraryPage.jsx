@@ -22,8 +22,9 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 import { LibraryItemApi, LibraryLoanApi, StudentApi } from '@/api/supabaseApi';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
-export default function LibraryPage() {
+export default function LibraryPage({ globalSearch }) {
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [showLoanForm, setShowLoanForm] = useState(false);
@@ -31,6 +32,7 @@ export default function LibraryPage() {
   const [formData, setFormData] = useState({});
   const [loanData, setLoanData] = useState({});
   const [activeTab, setActiveTab] = useState('acervo');
+  const [highlightedItemId, setHighlightedItemId] = useState(null);
   
   const queryClient = useQueryClient();
 
@@ -160,6 +162,20 @@ export default function LibraryPage() {
   const availableItems = items.filter(i => i.available_copies > 0).length;
   const activeLoans = loans.filter(l => l.status === 'emprestado').length;
 
+  useGlobalSearchNavigation({
+    entityKey: 'library',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      setActiveTab('acervo');
+      setShowForm(false);
+      setShowLoanForm(false);
+      setSelectedItem(null);
+      setSearch(query || '');
+      setHighlightedItemId(recordId || null);
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -249,7 +265,13 @@ export default function LibraryPage() {
             {filteredItems.map((item) => {
               const Icon = typeIcons[item.type] || Book;
               return (
-                <Card key={item.id} className="hover:shadow-lg transition-shadow">
+                <Card
+                  key={item.id}
+                  className={cn(
+                    "hover:shadow-lg transition-shadow",
+                    highlightedItemId === item.id && "ring-2 ring-indigo-300 ring-offset-2"
+                  )}
+                >
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
                       <div className="p-3 rounded-xl bg-slate-100">

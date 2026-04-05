@@ -17,11 +17,13 @@ import { Switch } from "@/components/ui/switch";
 import { Edit, Trash2, BookOpen, Clock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SubjectApi } from '@/api/supabaseApi';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
-export default function Subjects() {
+export default function Subjects({ globalSearch }) {
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState(null);
+  const [highlightedSubjectId, setHighlightedSubjectId] = useState(null);
   const [formData, setFormData] = useState({});
   
   const queryClient = useQueryClient();
@@ -81,6 +83,18 @@ export default function Subjects() {
     subject.name?.toLowerCase().includes(search.toLowerCase()) ||
     subject.code?.toLowerCase().includes(search.toLowerCase())
   );
+
+  useGlobalSearchNavigation({
+    entityKey: 'subjects',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      setShowForm(false);
+      setSelectedSubject(null);
+      setSearch(query || '');
+      setHighlightedSubjectId(recordId || null);
+    },
+  });
 
   const areaColors = {
     linguagens: 'bg-blue-100 text-blue-700 border-blue-200',
@@ -195,6 +209,7 @@ export default function Subjects() {
         searchPlaceholder="Buscar por nome ou código..."
         searchValue={search}
         onSearchChange={setSearch}
+        highlightedRowId={highlightedSubjectId}
         emptyMessage="Nenhuma disciplina encontrada"
       />
 

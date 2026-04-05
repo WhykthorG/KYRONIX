@@ -1,11 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/AuthContext';
 import { UserProfileApi } from '@/api/supabaseApi';
+import {
+  canCreateSystemUsers,
+  canManageUsers,
+  canUseDirectChat,
+  canViewReports,
+  canViewTeacherPortal,
+  hasPermission as checkPermission,
+  PERMISSIONS,
+} from '@/lib/contracts/access';
 
 export function usePermissions() {
   const { user, isAuthenticated } = useAuth();
 
-  const { data: profiles = [], isLoading: isLoadingProfile } = useQuery({
+  const {
+    data: profiles = [],
+    isLoading: isLoadingProfile,
+    isSuccess,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['user-profile-permissions', user?.email],
     queryFn: () => UserProfileApi.filter({ user_email: user.email }),
     enabled: isAuthenticated && !!user?.email,
@@ -17,15 +33,24 @@ export function usePermissions() {
   return {
     profileType,
     isLoadingProfile,
+    hasResolvedProfile: isSuccess,
+    isProfileLookupError: isError,
+    profileLookupError: error,
+    hasProfile: profiles.length > 0,
+    refetchProfile: refetch,
     isAdmin:      profileType === 'administrador',
     isCoordinator: profileType === 'coordenador',
     isTeacher:    profileType === 'professor',
     isStudent:    profileType === 'aluno',
+    isGuardian:   profileType === 'responsavel',
     isSecretary:  profileType === 'secretario',
-    canDeleteTeacher:   ['coordenador', 'administrador'].includes(profileType),
-    canViewTeacherPortal: ['professor', 'coordenador', 'administrador'].includes(profileType),
-    canManageUsers:     ['coordenador', 'administrador'].includes(profileType),
-    canViewReports:     ['coordenador', 'secretario', 'administrador'].includes(profileType),
-    canViewFinancial:   ['secretario', 'administrador'].includes(profileType),
+    hasPermission: (permission) => checkPermission(profileType, permission),
+    canDeleteTeacher: checkPermission(profileType, PERMISSIONS.TEACHERS_WRITE),
+    canViewTeacherPortal: canViewTeacherPortal(profileType),
+    canManageUsers: canManageUsers(profileType),
+    canCreateSystemUsers: canCreateSystemUsers(profileType),
+    canViewReports: canViewReports(profileType),
+    canUseDirectChat: canUseDirectChat(profileType),
+    canViewFinancial: checkPermission(profileType, PERMISSIONS.REPORTS_VIEW),
   };
 }

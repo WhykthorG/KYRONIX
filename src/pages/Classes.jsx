@@ -13,18 +13,23 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Users, Clock, MapPin, Edit, Trash2, Loader2 } from 'lucide-react';
+import { Users, Clock, MapPin, Edit, Trash2, Loader2, UserPlus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from "@/lib/utils";
-import { ClassApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
-import { useWindowStore } from '@/lib/stores/windowStore';
+import { ClassApi, StudentApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
+import { useNavigate } from 'react-router-dom';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
-export default function Classes() {
+export default function Classes({ globalSearch, openApp, closeWindow, desktopWindowId }) {
+  const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
   const [selectedClass, setSelectedClass] = useState(null);
   const [formData, setFormData] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [studentToAssignId, setStudentToAssignId] = useState('');
+  const [search, setSearch] = useState('');
+  const [highlightedClassId, setHighlightedClassId] = useState(null);
   
   const queryClient = useQueryClient();
 
@@ -36,6 +41,11 @@ export default function Classes() {
   const { data: teachers = [] } = useQuery({
     queryKey: ['teachers'],
     queryFn: () => TeacherApi.list(),
+  });
+
+  const { data: students = [] } = useQuery({
+    queryKey: ['students'],
+    queryFn: () => StudentApi.list('-created_at', 500),
   });
 
   // Fetch coordinators/admins from user_profiles so they appear in the coordinator dropdown
@@ -100,6 +110,82 @@ export default function Classes() {
     },
   });
 
+  const classStudentCounts = useMemo(() => {
+    const counts = new Map();
+
+    students.forEach((student) => {
+      if (!student.current_class_id) return;
+      counts.set(student.current_class_id, (counts.get(student.current_class_id) || 0) + 1);
+    });
+
+    return counts;
+  }, [students]);
+
+  const studentsInSelectedClass = useMemo(() => {
+    if (!selectedClass?.id) return [];
+
+    return students
+      .filter((student) => student.current_class_id === selectedClass.id)
+      .sort((left, right) => left.full_name.localeCompare(right.full_name, 'pt-BR'));
+  }, [selectedClass, students]);
+
+  const assignableStudents = useMemo(() => {
+    if (!selectedClass?.id) return [];
+
+    return students
+      .filter((student) => {
+        if (student.current_class_id === selectedClass.id) return false;
+        if (['formado', 'transferido', 'evadido'].includes(student.enrollment_status)) return false;
+        return true;
+      })
+      .sort((left, right) => left.full_name.localeCompare(right.full_name, 'pt-BR'));
+  }, [selectedClass, students]);
+
+  const assignStudentMutation = useMutation({
+    mutationFn: async ({ classRecord, studentRecord }) => {
+      const previousClassId = studentRecord.current_class_id;
+      const currentTargetCount = classStudentCounts.get(classRecord.id) ?? classRecord.current_students ?? 0;
+      const updates = [
+        StudentApi.update(studentRecord.id, {
+          current_class_id: classRecord.id,
+          current_grade: classRecord.grade_level || studentRecord.current_grade,
+          shift: classRecord.shift || studentRecord.shift,
+        }),
+        ClassApi.update(classRecord.id, {
+          current_students: currentTargetCount + 1,
+        }),
+      ];
+
+      if (previousClassId && previousClassId !== classRecord.id) {
+        const previousClass = classes.find((item) => item.id === previousClassId);
+        if (previousClass) {
+          const previousCount = classStudentCounts.get(previousClassId) ?? previousClass.current_students ?? 0;
+          updates.push(ClassApi.update(previousClassId, {
+            current_students: Math.max(previousCount - 1, 0),
+          }));
+        }
+      }
+
+      await Promise.all(updates);
+      return { previousClassId };
+    },
+    retry: false,
+    onSuccess: ({ previousClassId }) => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['classes'] });
+      setStudentToAssignId('');
+      const movedFromAnotherClass = Boolean(previousClassId && previousClassId !== selectedClass?.id);
+      toast.success(
+        movedFromAnotherClass
+          ? 'Aluno remanejado para a turma com sucesso!'
+          : 'Aluno adicionado à turma com sucesso!'
+      );
+    },
+    onError: (err) => {
+      toast.error(err.message ?? 'Erro ao vincular aluno à turma.');
+    },
+  });
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const payload = { ...formData };
@@ -113,6 +199,9 @@ export default function Classes() {
     // Ensure defaults for NOT NULL columns that have display-only defaults
     if (!payload.year) payload.year = new Date().getFullYear();
     if (!payload.max_students) payload.max_students = 40;
+    payload.current_students = selectedClass
+      ? (classStudentCounts.get(selectedClass.id) ?? payload.current_students ?? 0)
+      : 0;
 
     if (selectedClass) {
       updateMutation.mutate({ id: selectedClass.id, data: payload });
@@ -126,7 +215,35 @@ export default function Classes() {
   const handleEdit = (cls) => {
     setSelectedClass(cls);
     setFormData(cls);
+    setStudentToAssignId('');
     setShowForm(true);
+  };
+
+  const handleAssignStudent = () => {
+    if (!selectedClass?.id) return;
+
+    if (!studentToAssignId) {
+      toast.error('Selecione um aluno para adicionar à turma.');
+      return;
+    }
+
+    const classCapacity = selectedClass.max_students || 40;
+    const currentCount = classStudentCounts.get(selectedClass.id) ?? selectedClass.current_students ?? 0;
+    if (currentCount >= classCapacity) {
+      toast.error('A turma já atingiu o limite máximo de alunos.');
+      return;
+    }
+
+    const studentRecord = assignableStudents.find((student) => student.id === studentToAssignId);
+    if (!studentRecord) {
+      toast.error('Aluno selecionado não está disponível para esta turma.');
+      return;
+    }
+
+    assignStudentMutation.mutate({
+      classRecord: selectedClass,
+      studentRecord,
+    });
   };
 
   const shiftColors = {
@@ -148,6 +265,33 @@ export default function Classes() {
     return person?.full_name || 'Não definido';
   };
 
+  const filteredClasses = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+    if (!normalizedSearch) return classes;
+
+    return classes.filter((cls) => (
+      cls.name?.toLowerCase().includes(normalizedSearch)
+      || cls.grade_level?.toLowerCase().includes(normalizedSearch)
+      || String(cls.year || '').includes(normalizedSearch)
+      || cls.classroom?.toLowerCase().includes(normalizedSearch)
+      || cls.shift?.toLowerCase().includes(normalizedSearch)
+      || cls.status?.toLowerCase().includes(normalizedSearch)
+      || getCoordinatorName(cls.coordinator_id)?.toLowerCase().includes(normalizedSearch)
+    ));
+  }, [classes, getCoordinatorName, search]);
+
+  useGlobalSearchNavigation({
+    entityKey: 'classes',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      setShowForm(false);
+      setSelectedClass(null);
+      setSearch(query || '');
+      setHighlightedClassId(recordId || null);
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -160,9 +304,12 @@ export default function Classes() {
     <div className="space-y-6">
       <PageHeader
           backAction={() => {
-            const store = useWindowStore.getState();
-            store.closeWindow('classes');
-            store.openWindow({ id: 'dashboard', title: 'Dashboard', key: 'dashboard', page: 'Dashboard' });
+            if (typeof closeWindow === 'function' && desktopWindowId) {
+              openApp?.('dashboard');
+              closeWindow(desktopWindowId);
+            } else {
+              navigate('/Desktop', { replace: true });
+            }
           }}
           backLabel="Dashboard"
         title="Turmas"
@@ -171,9 +318,25 @@ export default function Classes() {
         actionLabel="Nova Turma"
       />
 
+      <div className="app-search-field max-w-lg">
+        <Search className="w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar por turma, série, sala, ano ou coordenador..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="h-auto border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0"
+        />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {classes.map((cls) => (
-          <Card key={cls.id} className="hover:shadow-lg transition-shadow">
+        {filteredClasses.map((cls) => (
+          <Card
+            key={cls.id}
+            className={cn(
+              "hover:shadow-lg transition-shadow",
+              highlightedClassId === cls.id && "ring-2 ring-indigo-300 ring-offset-2 ring-offset-white/40"
+            )}
+          >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div>
@@ -189,7 +352,7 @@ export default function Classes() {
               <div className="flex items-center gap-6 text-sm">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-slate-400" />
-                  <span>{cls.current_students || 0}/{cls.max_students || 40}</span>
+                  <span>{classStudentCounts.get(cls.id) || 0}/{cls.max_students || 40}</span>
                 </div>
                 {cls.classroom && (
                   <div className="flex items-center gap-2">
@@ -226,9 +389,9 @@ export default function Classes() {
           </Card>
         ))}
 
-        {classes.length === 0 && (
+        {filteredClasses.length === 0 && (
           <div className="col-span-full flex items-center justify-center h-48 text-slate-500">
-            Nenhuma turma cadastrada
+            Nenhuma turma encontrada para os filtros atuais
           </div>
         )}
       </div>
@@ -361,6 +524,72 @@ export default function Classes() {
                     <SelectItem value="suspensa">Suspensa</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+            )}
+
+            {selectedClass && (
+              <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900">Adicionar aluno à turma</h3>
+                    <p className="text-xs text-slate-500">
+                      Vincula um aluno existente a esta turma e atualiza a ocupação automaticamente.
+                    </p>
+                  </div>
+                  <Badge variant="outline" className="bg-white">
+                    {studentsInSelectedClass.length}/{selectedClass.max_students || 40}
+                  </Badge>
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                  <div>
+                    <Label>Aluno disponível</Label>
+                    <Select value={studentToAssignId} onValueChange={setStudentToAssignId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione um aluno para esta turma" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {assignableStudents.length === 0 && (
+                          <SelectItem value="__none__" disabled>Nenhum aluno disponível</SelectItem>
+                        )}
+                        {assignableStudents.map((student) => (
+                          <SelectItem key={student.id} value={student.id}>
+                            {student.full_name}
+                            {student.current_class_id ? ' • já em outra turma' : ''}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleAssignStudent}
+                    disabled={!studentToAssignId || assignStudentMutation.isPending}
+                  >
+                    {assignStudentMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <UserPlus className="w-4 h-4 mr-2" />
+                    )}
+                    Adicionar Aluno
+                  </Button>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs uppercase tracking-wide text-slate-500">Alunos já vinculados</Label>
+                  {studentsInSelectedClass.length === 0 ? (
+                    <p className="text-sm text-slate-500">Nenhum aluno vinculado a esta turma ainda.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {studentsInSelectedClass.map((student) => (
+                        <Badge key={student.id} variant="secondary" className="bg-white text-slate-700">
+                          {student.full_name}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

@@ -1,4 +1,3 @@
-import { supabase } from '@/lib/supabase';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from "@/components/ui/button";
@@ -11,14 +10,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import PageHeader from "@/components/common/PageHeader";
-import { BookOpen, Plus, Calendar, Upload, FileText, CheckSquare, Clock, Download, Edit, Trash2 } from 'lucide-react';
+import { BookOpen, Plus, Calendar, FileText, CheckSquare, Clock, Download, Edit } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { AttendanceApi, ClassApi, DiaryApi, LessonPlanApi, StudentApi, SubjectApi } from '@/api/supabaseApi';
+import {
+  createStorageFileReference,
+  deleteStorageFile,
+  deleteStorageFiles,
+  diffRemovedStorageFileReferences,
+  getStoredFileName,
+  getStorageFileKey,
+  normalizeStorageFileReferences,
+  resolveStorageFileUrl,
+  uploadStorageFile,
+} from '@/lib/storageFiles';
 
 export default function Diary() {
-  const { user: authUser } = useAuth();
   const [activeTab, setActiveTab] = useState('diary');
   const [diaryEntries, setDiaryEntries] = useState([]);
   const [lessonPlans, setLessonPlans] = useState([]);
@@ -30,7 +39,6 @@ export default function Diary() {
   const [showAttendanceDialog, setShowAttendanceDialog] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
-  const [students, setStudents] = useState([]);
   const [attendanceList, setAttendanceList] = useState([]);
   const [filters, setFilters] = useState({
     classId: '',
@@ -50,8 +58,14 @@ export default function Diary() {
         ClassApi.filter({ status: 'ativa' }),
         SubjectApi.list()
       ]);
-      setDiaryEntries(entriesData);
-      setLessonPlans(plansData);
+      setDiaryEntries(entriesData.map((entry) => ({
+        ...entry,
+        attachment_urls: normalizeStorageFileReferences(entry.attachment_urls),
+      })));
+      setLessonPlans(plansData.map((plan) => ({
+        ...plan,
+        attachment_urls: normalizeStorageFileReferences(plan.attachment_urls),
+      })));
       setClasses(classesData);
       setSubjects(subjectsData);
     } catch (error) {
@@ -61,9 +75,12 @@ export default function Diary() {
     }
   };
 
-  const handleSaveDiary = async (formData) => {
+  const handleSaveDiary = async (formData, { removedPersistedAttachments = [] } = {}) => {
     try {
-      const payload = { ...formData };
+      const payload = {
+        ...formData,
+        attachment_urls: normalizeStorageFileReferences(formData.attachment_urls),
+      };
       if (!payload.class_id) payload.class_id = null;
       if (!payload.subject_id) payload.subject_id = null;
 
@@ -74,17 +91,30 @@ export default function Diary() {
         await DiaryApi.create(payload);
         toast.success('Aula registrada com sucesso');
       }
+
+      if (removedPersistedAttachments.length > 0) {
+        try {
+          await deleteStorageFiles(removedPersistedAttachments);
+        } catch (error) {
+          toast.error(`O registro foi salvo, mas houve falha ao limpar anexos antigos: ${error.message}`);
+        }
+      }
+
       setShowDiaryDialog(false);
       setSelectedEntry(null);
       loadData();
     } catch (error) {
       toast.error('Erro ao salvar registro');
+      throw error;
     }
   };
 
-  const handleSavePlan = async (formData) => {
+  const handleSavePlan = async (formData, { removedPersistedAttachments = [] } = {}) => {
     try {
-      const payload = { ...formData };
+      const payload = {
+        ...formData,
+        attachment_urls: normalizeStorageFileReferences(formData.attachment_urls),
+      };
       if (!payload.subject_id) payload.subject_id = null;
 
       if (selectedPlan) {
@@ -94,11 +124,21 @@ export default function Diary() {
         await LessonPlanApi.create(payload);
         toast.success('Plano de aula criado');
       }
+
+      if (removedPersistedAttachments.length > 0) {
+        try {
+          await deleteStorageFiles(removedPersistedAttachments);
+        } catch (error) {
+          toast.error(`O plano foi salvo, mas houve falha ao limpar anexos antigos: ${error.message}`);
+        }
+      }
+
       setShowPlanDialog(false);
       setSelectedPlan(null);
       loadData();
     } catch (error) {
       toast.error('Erro ao salvar plano de aula');
+      throw error;
     }
   };
 
@@ -108,7 +148,6 @@ export default function Diary() {
         current_class_id: entry.class_id,
         enrollment_status: 'ativo'
       });
-      setStudents(studentsData);
       
       const existingAttendance = await AttendanceApi.filter({
         class_id: entry.class_id,
@@ -171,18 +210,23 @@ export default function Diary() {
     if (!file) return;
     
     try {
-      const ext = file.name.split('.').pop();
-      const uploadPath = `diary/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
       const BUCKET = import.meta.env.VITE_STORAGE_BUCKET ?? 'project-wg-files';
-      const { error: upErr } = await supabase.storage.from(BUCKET).upload(uploadPath, file, { cacheControl: '3600' });
-      if (upErr) throw upErr;
-      const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(uploadPath);
-      const file_url = urlData.publicUrl;
-      callback(file_url);
+      const path = await uploadStorageFile({ file, folder: 'diary', bucket: BUCKET });
+      callback(createStorageFileReference({ path, fileName: file.name, bucket: BUCKET }));
       toast.success('Arquivo enviado com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar arquivo');
     }
+  };
+
+  const openAttachment = async (fileRef) => {
+    const url = await resolveStorageFileUrl(fileRef);
+    if (!url) {
+      toast.error('Não foi possível gerar um link temporário para este arquivo.');
+      return;
+    }
+
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const filteredEntries = diaryEntries.filter(entry => {
@@ -327,9 +371,25 @@ export default function Diary() {
                         )}
                         
                         {entry.attachment_urls && entry.attachment_urls.length > 0 && (
-                          <div className="flex items-center gap-2 text-sm text-slate-600">
-                            <Download className="w-4 h-4" />
-                            {entry.attachment_urls.length} material(is) anexado(s)
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2 text-sm text-slate-600">
+                              <Download className="w-4 h-4" />
+                              {entry.attachment_urls.length} material(is) anexado(s)
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {entry.attachment_urls.map((fileRef) => (
+                                <Button
+                                  key={getStorageFileKey(fileRef)}
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void openAttachment(fileRef)}
+                                >
+                                  <Download className="w-4 h-4 mr-1" />
+                                  {getStoredFileName(fileRef)}
+                                </Button>
+                              ))}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -480,6 +540,7 @@ export default function Diary() {
         classes={classes}
         subjects={subjects}
         onFileUpload={handleFileUpload}
+        onOpenAttachment={openAttachment}
       />
 
       <PlanDialog
@@ -492,6 +553,7 @@ export default function Diary() {
         plan={selectedPlan}
         subjects={subjects}
         onFileUpload={handleFileUpload}
+        onOpenAttachment={openAttachment}
       />
 
       <AttendanceDialog
@@ -505,7 +567,7 @@ export default function Diary() {
   );
 }
 
-function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUpload }) {
+function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUpload, onOpenAttachment }) {
   const [formData, setFormData] = useState({
     class_id: '',
     subject_id: '',
@@ -520,10 +582,14 @@ function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUp
     status: 'realizada',
     attachment_urls: []
   });
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (entry) {
-      setFormData(entry);
+      setFormData({
+        ...entry,
+        attachment_urls: normalizeStorageFileReferences(entry.attachment_urls),
+      });
     } else {
       setFormData({
         class_id: '',
@@ -543,14 +609,73 @@ function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUp
   }, [entry, open]);
 
   const { user: authUser } = useAuth();
+  const initialAttachmentRefs = normalizeStorageFileReferences(entry?.attachment_urls);
+
+  const removeAttachment = async (fileRefToRemove) => {
+    const fileKey = getStorageFileKey(fileRefToRemove);
+    const isPersistedFile = initialAttachmentRefs.some((item) => getStorageFileKey(item) === fileKey);
+
+    if (!isPersistedFile) {
+      try {
+        await deleteStorageFile(fileRefToRemove);
+      } catch (error) {
+        toast.error(`Erro ao remover ${getStoredFileName(fileRefToRemove)}: ${error.message}`);
+        return;
+      }
+    }
+
+    setFormData((current) => ({
+      ...current,
+      attachment_urls: (current.attachment_urls || []).filter(
+        (item) => getStorageFileKey(item) !== fileKey
+      ),
+    }));
+  };
+
+  const handleDialogClose = async () => {
+    const transientFiles = diffRemovedStorageFileReferences(
+      formData.attachment_urls || [],
+      initialAttachmentRefs
+    );
+
+    if (transientFiles.length > 0) {
+      try {
+        await deleteStorageFiles(transientFiles);
+      } catch (error) {
+        toast.error(`Falha ao descartar anexos temporários: ${error.message}`);
+        return;
+      }
+    }
+
+    onClose();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave({ ...formData, teacher_id: authUser?.id });
+    setSaving(true);
+    try {
+      const normalizedAttachments = normalizeStorageFileReferences(formData.attachment_urls);
+      await onSave({
+        ...formData,
+        teacher_id: authUser?.id,
+        attachment_urls: normalizedAttachments,
+      }, {
+        removedPersistedAttachments: diffRemovedStorageFileReferences(
+          initialAttachmentRefs,
+          normalizedAttachments
+        ),
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (!nextOpen && !saving) {
+        void handleDialogClose();
+      }
+    }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{entry ? 'Editar Aula' : 'Registrar Nova Aula'}</DialogTitle>
@@ -654,16 +779,38 @@ function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUp
             <Label>Materiais de Apoio</Label>
             <Input 
               type="file" 
-              onChange={(e) => onFileUpload(e, (url) => {
+              onChange={(e) => onFileUpload(e, (fileRef) => {
                 setFormData({
                   ...formData, 
-                  attachment_urls: [...(formData.attachment_urls || []), url]
+                  attachment_urls: [...(formData.attachment_urls || []), fileRef]
                 });
               })}
             />
             {formData.attachment_urls && formData.attachment_urls.length > 0 && (
-              <div className="mt-2 text-sm text-slate-600">
-                {formData.attachment_urls.length} arquivo(s) anexado(s)
+              <div className="mt-3 space-y-2">
+                {formData.attachment_urls.map((fileRef) => {
+                  const fileKey = getStorageFileKey(fileRef);
+
+                  return (
+                    <div key={fileKey} className="flex items-center justify-between rounded-lg border p-2 text-sm">
+                      <button
+                        type="button"
+                        className="truncate text-left text-indigo-600 hover:underline"
+                        onClick={() => void onOpenAttachment(fileRef)}
+                      >
+                        {getStoredFileName(fileRef)}
+                      </button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void removeAttachment(fileRef)}
+                      >
+                        Remover
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -684,10 +831,10 @@ function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUp
           </div>
 
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={() => void handleDialogClose()} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={saving}>
               Salvar
             </Button>
           </div>
@@ -697,7 +844,7 @@ function DiaryDialog({ open, onClose, onSave, entry, classes, subjects, onFileUp
   );
 }
 
-function PlanDialog({ open, onClose, onSave, plan, subjects, onFileUpload }) {
+function PlanDialog({ open, onClose, onSave, plan, subjects, onFileUpload, onOpenAttachment }) {
   const [formData, setFormData] = useState({
     title: '',
     subject_id: '',
@@ -716,10 +863,14 @@ function PlanDialog({ open, onClose, onSave, plan, subjects, onFileUpload }) {
     attachment_urls: [],
     tags: []
   });
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (plan) {
-      setFormData(plan);
+      setFormData({
+        ...plan,
+        attachment_urls: normalizeStorageFileReferences(plan.attachment_urls),
+      });
     } else {
       setFormData({
         title: '',
@@ -743,14 +894,73 @@ function PlanDialog({ open, onClose, onSave, plan, subjects, onFileUpload }) {
   }, [plan, open]);
 
   const { user: authUser } = useAuth();
+  const initialAttachmentRefs = normalizeStorageFileReferences(plan?.attachment_urls);
+
+  const removeAttachment = async (fileRefToRemove) => {
+    const fileKey = getStorageFileKey(fileRefToRemove);
+    const isPersistedFile = initialAttachmentRefs.some((item) => getStorageFileKey(item) === fileKey);
+
+    if (!isPersistedFile) {
+      try {
+        await deleteStorageFile(fileRefToRemove);
+      } catch (error) {
+        toast.error(`Erro ao remover ${getStoredFileName(fileRefToRemove)}: ${error.message}`);
+        return;
+      }
+    }
+
+    setFormData((current) => ({
+      ...current,
+      attachment_urls: (current.attachment_urls || []).filter(
+        (item) => getStorageFileKey(item) !== fileKey
+      ),
+    }));
+  };
+
+  const handleDialogClose = async () => {
+    const transientFiles = diffRemovedStorageFileReferences(
+      formData.attachment_urls || [],
+      initialAttachmentRefs
+    );
+
+    if (transientFiles.length > 0) {
+      try {
+        await deleteStorageFiles(transientFiles);
+      } catch (error) {
+        toast.error(`Falha ao descartar anexos temporários: ${error.message}`);
+        return;
+      }
+    }
+
+    onClose();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave({ ...formData, teacher_id: authUser?.id });
+    setSaving(true);
+    try {
+      const normalizedAttachments = normalizeStorageFileReferences(formData.attachment_urls);
+      await onSave({
+        ...formData,
+        teacher_id: authUser?.id,
+        attachment_urls: normalizedAttachments,
+      }, {
+        removedPersistedAttachments: diffRemovedStorageFileReferences(
+          initialAttachmentRefs,
+          normalizedAttachments
+        ),
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (!nextOpen && !saving) {
+        void handleDialogClose();
+      }
+    }}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{plan ? 'Editar Plano de Aula' : 'Novo Plano de Aula'}</DialogTitle>
@@ -861,20 +1071,47 @@ function PlanDialog({ open, onClose, onSave, plan, subjects, onFileUpload }) {
             <Label>Materiais de Apoio</Label>
             <Input 
               type="file" 
-              onChange={(e) => onFileUpload(e, (url) => {
+              onChange={(e) => onFileUpload(e, (fileRef) => {
                 setFormData({
                   ...formData, 
-                  attachment_urls: [...(formData.attachment_urls || []), url]
+                  attachment_urls: [...(formData.attachment_urls || []), fileRef]
                 });
               })}
             />
+            {formData.attachment_urls && formData.attachment_urls.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {formData.attachment_urls.map((fileRef) => {
+                  const fileKey = getStorageFileKey(fileRef);
+
+                  return (
+                    <div key={fileKey} className="flex items-center justify-between rounded-lg border p-2 text-sm">
+                      <button
+                        type="button"
+                        className="truncate text-left text-indigo-600 hover:underline"
+                        onClick={() => void onOpenAttachment(fileRef)}
+                      >
+                        {getStoredFileName(fileRef)}
+                      </button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void removeAttachment(fileRef)}
+                      >
+                        Remover
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={() => void handleDialogClose()} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={saving}>
               Salvar
             </Button>
           </div>

@@ -13,6 +13,14 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  buildFrontendRoute,
+  OBSERVABILITY_EVENT_TYPES,
+} from '@/lib/contracts/observability';
+import {
+  markObservabilityReported,
+  reportFrontendError,
+} from '@/lib/observabilityClient';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -22,6 +30,7 @@ export class ErrorBoundary extends React.Component {
       error: null,
       errorInfo: null,
       errorCount: 0,
+      traceId: null,
     };
   }
 
@@ -34,16 +43,27 @@ export class ErrorBoundary extends React.Component {
     console.error('[ErrorBoundary] Erro capturado:', error);
     console.error('[ErrorBoundary] Info:', errorInfo);
 
+    const traceId = markObservabilityReported(error);
+
     this.setState(prev => ({
       error,
       errorInfo,
       errorCount: prev.errorCount + 1,
+      traceId,
     }));
 
-    // Enviar para serviço de logging (Sentry, LogRocket, etc)
-    // if (window.Sentry) {
-    //   window.Sentry.captureException(error, { contexts: { react: errorInfo } });
-    // }
+    reportFrontendError({
+      eventType: OBSERVABILITY_EVENT_TYPES.FRONTEND_RENDER_ERROR,
+      source: 'ErrorBoundary.componentDidCatch',
+      error,
+      traceId,
+      route: buildFrontendRoute(window.location.pathname, window.location.search),
+      metadata: {
+        component_stack: errorInfo?.componentStack || null,
+      },
+    }).catch((reportError) => {
+      console.warn('[observability] Falha ao registrar erro de renderizacao.', reportError);
+    });
   }
 
   handleReset = () => {
@@ -51,6 +71,8 @@ export class ErrorBoundary extends React.Component {
       hasError: false,
       error: null,
       errorInfo: null,
+      errorCount: 0,
+      traceId: null,
     });
   };
 
@@ -65,7 +87,7 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       const isDev = import.meta.env.DEV;
-      const { error, errorInfo, errorCount } = this.state;
+      const { error, errorInfo, errorCount, traceId } = this.state;
 
       return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
@@ -145,6 +167,11 @@ export class ErrorBoundary extends React.Component {
             <p className="text-xs text-center text-slate-400">
               Se o problema persistir, contate o administrador do sistema.
             </p>
+            {traceId && (
+              <p className="text-xs text-center text-slate-400">
+                Referencia: {traceId}
+              </p>
+            )}
           </div>
         </div>
       );

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 export default function ContactList({ currentUser, onSelectContact, onClose, unreadCounts }) {
   const [profiles, setProfiles] = useState([]);
   const [search, setSearch] = useState('');
+  const allowedRoles = new Set(['administrador', 'coordenador', 'secretario', 'professor']);
 
   useEffect(() => {
     UserProfileApi.filter({ status: 'ativo' }, 'full_name', 100).then(setProfiles);
@@ -13,6 +14,7 @@ export default function ContactList({ currentUser, onSelectContact, onClose, unr
 
   const contacts = profiles
     .filter(p => p.user_email !== currentUser.email)
+    .filter(p => allowedRoles.has(p.profile_type))
     .filter(p => !search || p.full_name?.toLowerCase().includes(search.toLowerCase()))
     .map(p => ({ email: p.user_email, name: p.full_name, role: p.profile_type }));
 

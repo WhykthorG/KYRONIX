@@ -20,9 +20,10 @@ import { toast } from 'sonner';
 import BulkImportDialog from '@/components/common/BulkImportDialog';
 import { usePermissions } from '@/components/hooks/usePermissions';
 import { SubjectApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
-import { formatCPF, formatPhone, formatName, formatCEP } from '@/lib/validators';
 import { CPFInput, PhoneInput, EmailInput, NameInput, DateInput, CEPInput } from '@/components/common/ValidatedInput';
 import { useLocation } from 'react-router-dom';
+import { canAccessDashboard, canWriteTeachers } from '@/lib/contracts/access';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
 const TEACHER_SCHEMA = {
   type: 'object',
@@ -296,7 +297,7 @@ function TeacherForm({ initialData, isEdit, subjects, onBack, onSave, isSaving }
   );
 }
 
-export default function Teachers() {
+export default function Teachers({ globalSearch }) {
   const { canDeleteTeacher, profileType } = usePermissions();
   const location = useLocation();
   const [view, setView] = useState('list');
@@ -304,6 +305,7 @@ export default function Teachers() {
   const [showDetails, setShowDetails] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [highlightedTeacherId, setHighlightedTeacherId] = useState(null);
   const [savedData, setSavedData] = useState(null);
   const queryClient = useQueryClient();
 
@@ -338,11 +340,12 @@ export default function Teachers() {
   };
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
-  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const canSeeDashboard = canAccessDashboard(profileType);
+  const canWriteTeacherRecords = canWriteTeachers(profileType);
   const cameFromDashboard = Boolean(
     location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
   );
-  const showDashboardBack = canAccessDashboard && cameFromDashboard;
+  const showDashboardBack = canSeeDashboard && cameFromDashboard;
 
   const getSubjectNames = (ids) => {
     if (!ids || ids.length === 0) return [];
@@ -353,6 +356,20 @@ export default function Teachers() {
     t.full_name?.toLowerCase().includes(search.toLowerCase()) ||
     t.email?.toLowerCase().includes(search.toLowerCase())
   );
+
+  useGlobalSearchNavigation({
+    entityKey: 'teachers',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      const matchedTeacher = teachers.find((teacher) => teacher.id === recordId) || null;
+      setView('list');
+      setSearch(query || '');
+      setHighlightedTeacherId(recordId || null);
+      setSelectedTeacher(matchedTeacher);
+      setShowDetails(Boolean(matchedTeacher));
+    },
+  });
 
   const columns = [
     { key: 'full_name', label: 'Professor', render: (row) => (
@@ -378,8 +395,8 @@ export default function Teachers() {
     { key: 'actions', label: 'Ações', render: (row) => (
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedTeacher(row); setShowDetails(true); }}><Eye className="w-4 h-4 text-slate-500" /></Button>
-        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedTeacher(row); setView('edit'); }}><Edit className="w-4 h-4 text-slate-500" /></Button>
-        {canDeleteTeacher && <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); if (confirm('Excluir este professor?')) deleteMutation.mutate(row.id); }}><Trash2 className="w-4 h-4 text-rose-500" /></Button>}
+        {canWriteTeacherRecords && <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedTeacher(row); setView('edit'); }}><Edit className="w-4 h-4 text-slate-500" /></Button>}
+        {canDeleteTeacher && canWriteTeacherRecords && <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); if (confirm('Excluir este professor?')) deleteMutation.mutate(row.id); }}><Trash2 className="w-4 h-4 text-rose-500" /></Button>}
       </div>
     )},
   ];
@@ -400,7 +417,7 @@ export default function Teachers() {
     );
   }
 
-  if (view === 'new' || view === 'edit') {
+  if ((view === 'new' || view === 'edit') && canWriteTeacherRecords) {
     return <TeacherForm initialData={view === 'edit' ? selectedTeacher : null} isEdit={view === 'edit'} subjects={subjects} onBack={() => { setView('list'); setSelectedTeacher(null); }} onSave={handleSave} isSaving={isSaving} />;
   }
 
@@ -415,14 +432,29 @@ export default function Teachers() {
           <p className="text-slate-500">{teachers.length} professores cadastrados</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowImport(true)}><Upload className="w-4 h-4 mr-2" /> Importar CSV/Excel</Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setSelectedTeacher(null); setView('new'); }}>+ Novo Professor</Button>
+          {canWriteTeacherRecords && (
+            <Button variant="outline" onClick={() => setShowImport(true)}><Upload className="w-4 h-4 mr-2" /> Importar CSV/Excel</Button>
+          )}
+          {canWriteTeacherRecords && (
+            <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setSelectedTeacher(null); setView('new'); }}>+ Novo Professor</Button>
+          )}
         </div>
       </div>
 
-      <DataTable columns={columns} data={filtered} isLoading={isLoading} searchPlaceholder="Buscar por nome ou e-mail..." searchValue={search} onSearchChange={setSearch} emptyMessage="Nenhum professor encontrado" />
+      <DataTable
+        columns={columns}
+        data={filtered}
+        isLoading={isLoading}
+        searchPlaceholder="Buscar por nome ou e-mail..."
+        searchValue={search}
+        onSearchChange={setSearch}
+        highlightedRowId={highlightedTeacherId}
+        emptyMessage="Nenhum professor encontrado"
+      />
 
-      <BulkImportDialog open={showImport} onOpenChange={setShowImport} entityName="Professores" schema={TEACHER_SCHEMA} previewColumns={TEACHER_PREVIEW_COLS} onImport={(rows) => bulkImportMutation.mutate(rows)} isLoading={bulkImportMutation.isPending} />
+      {canWriteTeacherRecords && (
+        <BulkImportDialog open={showImport} onOpenChange={setShowImport} entityName="Professores" schema={TEACHER_SCHEMA} previewColumns={TEACHER_PREVIEW_COLS} onImport={(rows) => bulkImportMutation.mutate(rows)} isLoading={bulkImportMutation.isPending} />
+      )}
 
       <Dialog open={showDetails} onOpenChange={setShowDetails}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">

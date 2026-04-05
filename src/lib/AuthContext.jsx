@@ -1,5 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { logAuditEvent } from '@/lib/auditClient';
+import { AUDIT_EVENT_TYPES } from '@/lib/auditLog';
 
 const AuthContext = createContext();
 
@@ -51,6 +53,18 @@ export const AuthProvider = ({ children }) => {
     }
 
     handleSession(data.session);
+
+    logAuditEvent({
+      eventType: AUDIT_EVENT_TYPES.AUTH_LOGIN,
+      accessToken: data.session.access_token,
+      metadata: {
+        provider: 'password',
+        source: 'AuthContext.signIn',
+      },
+    }).catch((auditError) => {
+      console.warn('[audit] Falha ao registrar login bem-sucedido.', auditError);
+    });
+
     return data;
   };
 

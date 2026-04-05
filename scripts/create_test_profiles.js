@@ -1,4 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
+import bcrypt from 'bcryptjs';
+import prisma from '../server/prismaClient.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -17,78 +18,64 @@ envContent.split('\n').forEach(line => {
   }
 });
 
-const url = env.VITE_SUPABASE_URL;
-const key = env.VITE_SUPABASE_SERVICE_ROLE_KEY;
-
-if (!url || !key) {
-  console.error("Missing SUPABASE URL or SERVICE_ROLE_KEY in .env.local");
-  process.exit(1);
-}
-
-const supabase = createClient(url, key, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false
-  }
-});
-
 const profiles = [
   { email: 'admin@teste.com', type: 'administrador', name: 'Admin Teste' },
   { email: 'coordenador@teste.com', type: 'coordenador', name: 'Coordenador Teste' },
   { email: 'professor@teste.com', type: 'professor', name: 'Professor Teste' },
   { email: 'aluno@teste.com', type: 'aluno', name: 'Aluno Teste' },
-  { email: 'secretario@teste.com', type: 'secretario', name: 'Secretário Teste' }
+  { email: 'secretario@teste.com', type: 'secretario', name: 'Secretário Teste' },
 ];
 
 async function createTestProfiles() {
-  console.log("Iniciando a criação de perfis de teste...\n");
+  console.log('Iniciando a criação de perfis de teste...\n');
 
   for (const p of profiles) {
-    // 1. Create user in auth.users
-    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-      email: p.email,
-      password: '123456',
-      email_confirm: true,
-      user_metadata: {
-        full_name: p.name,
-        profile_type: p.type
-      }
+    const existing = await prisma.user.findUnique({ where: { email: p.email } });
+    if (existing) {
+      console.log(`[AVISO] Usuário ${p.email} já existe.`);
+      continue;
+    }
+
+    const passwordHash = await bcrypt.hash('123456', 10);
+
+    const user = await prisma.user.create({
+      data: {
+        email: p.email,
+        passwordHash,
+        fullName: p.name,
+        profileType: p.type,
+        status: 'ativo',
+        emailConfirmed: true,
+      },
     });
 
-    if (authError) {
-      if (authError.message.includes("already registered") || authError.message.includes("already exists")) {
-         console.log(`[AVISO] Usuário ${p.email} já existe no auth.`);
-      } else {
-         console.error(`[ERRO] Ao criar auth user para ${p.email}:`, authError.message);
-         continue;
-      }
-    } else {
-      console.log(`[OK] Usuário Auth criado: ${p.email}`);
-    }
+    await prisma.userProfile.upsert({
+      where: { userId: user.id },
+      update: {
+        fullName: p.name,
+        profileType: p.type,
+        status: 'ativo',
+      },
+      create: {
+        userId: user.id,
+        userEmail: p.email,
+        fullName: p.name,
+        profileType: p.type,
+        status: 'ativo',
+      },
+    });
 
-    // 2. Insert into user_profiles
-    const { error: profileError } = await supabase
-      .from('user_profiles')
-      .upsert({
-        user_email: p.email,
-        full_name: p.name,
-        profile_type: p.type,
-        status: 'ativo'
-      }, { onConflict: 'user_email' });
-
-    if (profileError) {
-      console.error(`[ERRO] Ao inserir no user_profiles para ${p.email}:`, profileError.message);
-    } else {
-      console.log(`[OK] Perfil adicionado/atualizado em user_profiles: ${p.email}`);
-    }
-    
+    console.log(`[OK] Usuário e perfil criados: ${p.email}`);
     console.log('---');
   }
 
-  console.log("\nProcesso concluído! Os usuários podem acessar usando as seguintes credenciais:");
+  console.log('\nProcesso concluído! Os usuários podem acessar usando as seguintes credenciais:');
   profiles.forEach(p => {
     console.log(`- ${p.type.padEnd(13, ' ')} -> Email: ${p.email} / Senha: 123456`);
   });
 }
 
-createTestProfiles();
+createTestProfiles().catch((error) => {
+  console.error('Erro ao criar perfis de teste:', error);
+  process.exit(1);
+});

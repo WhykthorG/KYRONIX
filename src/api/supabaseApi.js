@@ -1,24 +1,5 @@
-/**
- * supabaseApi.js
- *
- * Generic CRUD helpers that replicate the base44.entities.X pattern.
- * Usage:
- *   import { createEntityApi } from '@/api/supabaseApi';
- *   const StudentApi = createEntityApi('students');
- *   StudentApi.list()                    → select * order by created_at desc
- *   StudentApi.list('-created_at', 50)   → select * order by created_at desc limit 50
- *   StudentApi.get(id)                   → select * where id = id
- *   StudentApi.create(data)              → insert
- *   StudentApi.update(id, data)          → update where id = id
- *   StudentApi.delete(id)                → delete where id = id
- *   StudentApi.filter({ field: value })  → select * where field = value
- */
 import { supabase } from '@/lib/supabase';
 
-/**
- * Parse a base44-style sort string like '-created_at' into
- * Supabase's { column, ascending } format.
- */
 function parseSort(sort) {
   if (!sort) return { column: 'created_at', ascending: false };
   if (sort.startsWith('-')) return { column: sort.slice(1), ascending: false };
@@ -27,11 +8,6 @@ function parseSort(sort) {
 
 export function createEntityApi(tableName) {
   return {
-    /**
-     * List rows with server-side pagination.
-     * Backward-compatible: list() still works, but now defaults to 100.
-     * For paginated UI, use listPaginated().
-     */
     async list(sort = '-created_at', limit = 100) {
       const { column, ascending } = parseSort(sort);
       const { data, error } = await supabase
@@ -43,14 +19,6 @@ export function createEntityApi(tableName) {
       return data ?? [];
     },
 
-    /**
-     * Paginated list with total count.
-     * @param {Object} options
-     * @param {string}  options.sort    - Column sort, prefix '-' for DESC
-     * @param {number}  options.page    - Page number (1-based, default 1)
-     * @param {number}  options.perPage - Items per page (default 50)
-     * @returns {{ data: any[], count: number, page: number, totalPages: number }}
-     */
     async listPaginated({ sort = '-created_at', page = 1, perPage = 50 } = {}) {
       const { column, ascending } = parseSort(sort);
       const from = (page - 1) * perPage;
@@ -71,7 +39,6 @@ export function createEntityApi(tableName) {
       };
     },
 
-    /** Fetch a single row by primary key */
     async get(id) {
       const { data, error } = await supabase
         .from(tableName)
@@ -82,7 +49,6 @@ export function createEntityApi(tableName) {
       return data;
     },
 
-    /** Insert a new row */
     async create(payload) {
       const { data, error } = await supabase
         .from(tableName)
@@ -93,7 +59,6 @@ export function createEntityApi(tableName) {
       return data;
     },
 
-    /** Update an existing row by id */
     async update(id, payload) {
       const { data, error } = await supabase
         .from(tableName)
@@ -105,7 +70,15 @@ export function createEntityApi(tableName) {
       return data;
     },
 
-    /** Delete a row by id */
+    async upsert(payload, { onConflict = 'id' } = {}) {
+      const { data, error } = await supabase
+        .from(tableName)
+        .upsert(payload, { onConflict })
+        .select();
+      if (error) throw error;
+      return Array.isArray(data) ? data[0] ?? null : data;
+    },
+
     async delete(id) {
       const { error } = await supabase
         .from(tableName)
@@ -115,14 +88,11 @@ export function createEntityApi(tableName) {
       return { success: true };
     },
 
-    /**
-     * Filter rows by field:value pairs.
-     * Supports pagination via options.page / options.perPage.
-     */
     async filter(filters = {}, sortOrOptions = '-created_at', limit = 100) {
-      // Backward-compatible: filter(filters, sort, limit)
-      // New signature:       filter(filters, { sort, page, perPage })
-      let sort, page, perPage;
+      let sort;
+      let page;
+      let perPage;
+
       if (typeof sortOrOptions === 'object' && sortOrOptions !== null) {
         ({ sort = '-created_at', page, perPage } = sortOrOptions);
       } else {
@@ -132,7 +102,6 @@ export function createEntityApi(tableName) {
       const { column, ascending } = parseSort(sort);
 
       if (page && perPage) {
-        // Paginated mode
         const from = (page - 1) * perPage;
         const to = from + perPage - 1;
 
@@ -158,7 +127,6 @@ export function createEntityApi(tableName) {
         };
       }
 
-      // Legacy mode (returns array directly)
       let query = supabase
         .from(tableName)
         .select('*')
@@ -176,10 +144,6 @@ export function createEntityApi(tableName) {
       return data ?? [];
     },
 
-    /**
-     * Bulk insert an array of rows.
-     * Returns the inserted rows.
-     */
     async bulkCreate(rows) {
       if (!rows?.length) return [];
       const { data, error } = await supabase
@@ -192,63 +156,59 @@ export function createEntityApi(tableName) {
   };
 }
 
-
-/* ── Pre-built entity APIs ───────────────────────────────────────── */
-export const StudentApi        = createEntityApi('students');
-export const TeacherApi        = createEntityApi('teachers');
-export const ClassApi          = createEntityApi('classes');
-export const SubjectApi        = createEntityApi('subjects');
-export const AttendanceApi     = createEntityApi('attendance');
-export const GradeApi          = createEntityApi('grades');
-export const AssignmentApi     = createEntityApi('assignments');
-export const SubmissionApi     = createEntityApi('submissions');
-export const MessageApi        = createEntityApi('messages');
-export const EventApi          = createEntityApi('events');
-export const ScheduleApi       = createEntityApi('schedules');
-export const DiaryApi          = createEntityApi('class_diary');
-export const LessonPlanApi     = createEntityApi('lesson_plans');
-export const LibraryItemApi    = createEntityApi('library_items');
-export const LibraryLoanApi    = createEntityApi('library_loans');
-export const GoalApi           = createEntityApi('goals');
-export const GoalTaskApi       = createEntityApi('goal_tasks');
-export const OccurrenceApi     = createEntityApi('occurrences');
-export const UserProfileApi    = createEntityApi('user_profiles');
+export const StudentApi = createEntityApi('students');
+export const TeacherApi = createEntityApi('teachers');
+export const ClassApi = createEntityApi('classes');
+export const SubjectApi = createEntityApi('subjects');
+export const AttendanceApi = createEntityApi('attendance');
+export const GradeApi = createEntityApi('grades');
+export const AssignmentApi = createEntityApi('assignments');
+export const SubmissionApi = createEntityApi('submissions');
+export const MessageApi = createEntityApi('messages');
+export const EventApi = createEntityApi('events');
+export const ScheduleApi = createEntityApi('schedules');
+export const DiaryApi = createEntityApi('class_diary');
+export const LessonPlanApi = createEntityApi('lesson_plans');
+export const LibraryItemApi = createEntityApi('library_items');
+export const LibraryLoanApi = createEntityApi('library_loans');
+export const GoalApi = createEntityApi('goals');
+export const GoalTaskApi = createEntityApi('goal_tasks');
+export const OccurrenceApi = createEntityApi('occurrences');
+export const UserProfileApi = createEntityApi('user_profiles');
+export const GuardianStudentLinkApi = createEntityApi('guardian_student_links');
 export const TeacherCalendarApi = createEntityApi('teacher_calendar_events');
-
-/**
- * Drop-in replacement for the old base44 object referenced throughout the
- * codebase as:  base44.entities.Student.list() / .create() / etc.
- *              base44.auth.me()
- */
-export const HomeworkApi           = createEntityApi('homework');
+export const AppSettingsApi = createEntityApi('app_settings');
+export const HomeworkApi = createEntityApi('homework');
 export const HomeworkCompletionApi = createEntityApi('homework_completions');
-export const DirectMessageApi      = createEntityApi('direct_messages');
+export const DirectMessageApi = createEntityApi('direct_messages');
 
 export const base44 = {
   entities: {
-    Student:             StudentApi,
-    Teacher:             TeacherApi,
-    Class:               ClassApi,
-    Subject:             SubjectApi,
-    Attendance:          AttendanceApi,
-    Grade:               GradeApi,
-    Assignment:          AssignmentApi,
-    Submission:          SubmissionApi,
-    Message:             MessageApi,
-    Event:               EventApi,
-    Schedule:            ScheduleApi,
-    ClassDiary:          DiaryApi,
-    LessonPlan:          LessonPlanApi,
-    LibraryItem:         LibraryItemApi,
-    LibraryLoan:         LibraryLoanApi,
-    Goal:                GoalApi,
-    GoalTask:            GoalTaskApi,
-    Occurrence:          OccurrenceApi,
-    UserProfile:         UserProfileApi,
+    Student: StudentApi,
+    Teacher: TeacherApi,
+    Class: ClassApi,
+    Subject: SubjectApi,
+    Attendance: AttendanceApi,
+    Grade: GradeApi,
+    Assignment: AssignmentApi,
+    Submission: SubmissionApi,
+    Message: MessageApi,
+    Event: EventApi,
+    Schedule: ScheduleApi,
+    ClassDiary: DiaryApi,
+    LessonPlan: LessonPlanApi,
+    LibraryItem: LibraryItemApi,
+    LibraryLoan: LibraryLoanApi,
+    Goal: GoalApi,
+    GoalTask: GoalTaskApi,
+    Occurrence: OccurrenceApi,
+    UserProfile: UserProfileApi,
+    GuardianStudentLink: GuardianStudentLinkApi,
     TeacherCalendarEvent: TeacherCalendarApi,
-    Homework:            HomeworkApi,
-    HomeworkCompletion:  HomeworkCompletionApi,
-    DirectMessage:       DirectMessageApi,
+    AppSettings: AppSettingsApi,
+    Homework: HomeworkApi,
+    HomeworkCompletion: HomeworkCompletionApi,
+    DirectMessage: DirectMessageApi,
   },
   auth: {
     async me() {

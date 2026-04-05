@@ -1,95 +1,95 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageApi, AssignmentApi } from '@/api/supabaseApi';
-import { Bell, X, MessageSquare, FileText, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
-import { formatDistanceToNow, isAfter, isBefore, addDays } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { Bell, X, ChevronLeft, ChevronRight, CheckCheck } from 'lucide-react';
+import { toast } from 'sonner';
 
-export default function NotificationBar() {
-  const [notifications, setNotifications] = useState([]);
+import { useAuth } from '@/lib/AuthContext';
+import { getNotificationPresentation } from '@/lib/contracts/notifications';
+import {
+  dismissNotificationById,
+  listInboxNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from '@/lib/notificationsClient';
+
+export default function NotificationBar({ onOpenApp }) {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [current, setCurrent] = useState(0);
-  const [dismissed, setDismissed] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('dismissed_notifications') || '[]'); } catch { return []; }
+  const notificationQueryKey = ['notifications', 'inbox', user?.email || null];
+
+  const invalidateNotifications = () => (
+    queryClient.invalidateQueries({ queryKey: notificationQueryKey })
+  );
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: [...notificationQueryKey, 'banner'],
+    queryFn: () => listInboxNotifications({ limit: 20 }),
+    enabled: Boolean(user?.email),
+    refetchInterval: 60000,
   });
-  const [visible, setVisible] = useState(true);
+
+  const dismissMutation = useMutation({
+    mutationFn: dismissNotificationById,
+    onSuccess: invalidateNotifications,
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: markNotificationRead,
+    onSuccess: invalidateNotifications,
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: markAllNotificationsRead,
+    onSuccess: invalidateNotifications,
+  });
+
+  const unreadNotifications = notifications.filter(
+    (notification) => !notification.dismissed_at && !notification.read_at
+  );
 
   useEffect(() => {
-    loadNotifications();
-    const interval = setInterval(loadNotifications, 60000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const loadNotifications = async () => {
-    try {
-      const now = new Date();
-      const soon = addDays(now, 3);
-
-      const [messages, assignments] = await Promise.all([
-        MessageApi.list('-created_at', 20),
-        AssignmentApi.filter({ status: 'publicado' }, '-due_date', 30),
-      ]);
-
-      const items = [];
-
-      messages.forEach(msg => {
-        const created = new Date(msg.created_at);
-        const hoursAgo = (now - created) / 1000 / 3600;
-        if (hoursAgo <= 48 && msg.subject) {
-          items.push({
-            id: `msg-${msg.id}`,
-            type: 'message',
-            icon: MessageSquare,
-            color: '#22d3ee',
-            text: `Comunicado: ${msg.subject}`,
-            time: formatDistanceToNow(created, { addSuffix: true, locale: ptBR }),
-          });
-        }
-      });
-
-      assignments.forEach(a => {
-        if (!a.due_date) return;
-        const due = new Date(a.due_date);
-        if (isAfter(due, now) && isBefore(due, soon)) {
-          items.push({
-            id: `assign-${a.id}`,
-            type: 'assignment',
-            icon: FileText,
-            color: '#f97316',
-            text: `Prazo próximo: ${a.title}`,
-            time: formatDistanceToNow(due, { addSuffix: true, locale: ptBR }),
-          });
-        }
-      });
-
-      const savedDismissed = JSON.parse(localStorage.getItem('dismissed_notifications') || '[]');
-      const active = items.filter(n => !savedDismissed.includes(n.id));
-      setNotifications(active);
+    if (current >= unreadNotifications.length) {
       setCurrent(0);
-    } catch {
-      // silently fail
+    }
+  }, [current, unreadNotifications.length]);
+
+  const handleDismiss = async (notificationId) => {
+    try {
+      await dismissMutation.mutateAsync(notificationId);
+    } catch (error) {
+      toast.error(error?.message || 'Nao foi possivel dispensar a notificacao.');
     }
   };
 
-  const dismiss = (id) => {
-    const next = [...dismissed, id];
-    setDismissed(next);
-    localStorage.setItem('dismissed_notifications', JSON.stringify(next));
-    setNotifications(prev => prev.filter(n => n.id !== id));
+  const handleOpenNotification = async (notification) => {
+    if (!notification.read_at) {
+      try {
+        await markReadMutation.mutateAsync(notification.id);
+      } catch (error) {
+        toast.error(error?.message || 'Nao foi possivel marcar a notificacao como lida.');
+      }
+    }
+
+    if (notification.action_app && typeof onOpenApp === 'function') {
+      onOpenApp(notification.action_app);
+    }
   };
 
-  const dismissAll = () => {
-    const ids = notifications.map(n => n.id);
-    const next = [...dismissed, ...ids];
-    setDismissed(next);
-    localStorage.setItem('dismissed_notifications', JSON.stringify(next));
-    setNotifications([]);
-    setVisible(false);
+  const handleMarkAllRead = async () => {
+    try {
+      await markAllReadMutation.mutateAsync();
+    } catch (error) {
+      toast.error(error?.message || 'Nao foi possivel marcar as notificacoes como lidas.');
+    }
   };
 
-  if (!visible || notifications.length === 0) return null;
+  if (unreadNotifications.length === 0) return null;
 
-  const notif = notifications[current];
-  const Icon = notif.icon;
+  const notification = unreadNotifications[current];
+  const presentation = getNotificationPresentation(notification.event_type);
+  const actionLabel = notification.action_label || presentation.actionLabel;
 
   return (
     <AnimatePresence>
@@ -103,33 +103,63 @@ export default function NotificationBar() {
       >
         <div className="flex items-center gap-1.5 flex-shrink-0">
           <Bell className="w-4 h-4 text-yellow-400" />
-          <span className="text-yellow-400 text-xs font-semibold">{notifications.length}</span>
+          <span className="text-yellow-400 text-xs font-semibold">{unreadNotifications.length}</span>
         </div>
         <div className="w-px h-5 bg-white/20 flex-shrink-0" />
-        <Icon className="w-4 h-4 flex-shrink-0" style={{ color: notif.color }} />
-        <span className="text-white text-xs flex-1 truncate">
-          {notif.text}
-          <span className="text-white/40 ml-2">{notif.time}</span>
-        </span>
-        {notifications.length > 1 && (
+        <span className="text-sm flex-shrink-0" aria-hidden="true">{presentation.icon}</span>
+        <button
+          type="button"
+          onClick={() => void handleOpenNotification(notification)}
+          className="text-left text-white text-xs flex-1 truncate hover:text-white/90 transition-colors"
+        >
+          {notification.title}
+          <span className="text-white/45 ml-2">{notification.body}</span>
+        </button>
+        {actionLabel && notification.action_app && (
+          <button
+            type="button"
+            onClick={() => void handleOpenNotification(notification)}
+            className="text-[11px] text-indigo-300 hover:text-indigo-200 transition-colors flex-shrink-0"
+          >
+            {actionLabel}
+          </button>
+        )}
+        {unreadNotifications.length > 1 && (
           <div className="flex items-center gap-1 flex-shrink-0">
-            <button onClick={() => setCurrent(c => (c - 1 + notifications.length) % notifications.length)} className="text-white/50 hover:text-white transition-colors p-0.5">
+            <button
+              type="button"
+              onClick={() => setCurrent((value) => (value - 1 + unreadNotifications.length) % unreadNotifications.length)}
+              className="text-white/50 hover:text-white transition-colors p-0.5"
+            >
               <ChevronLeft className="w-3 h-3" />
             </button>
-            <span className="text-white/40 text-xs">{current + 1}/{notifications.length}</span>
-            <button onClick={() => setCurrent(c => (c + 1) % notifications.length)} className="text-white/50 hover:text-white transition-colors p-0.5">
+            <span className="text-white/40 text-xs">{current + 1}/{unreadNotifications.length}</span>
+            <button
+              type="button"
+              onClick={() => setCurrent((value) => (value + 1) % unreadNotifications.length)}
+              className="text-white/50 hover:text-white transition-colors p-0.5"
+            >
               <ChevronRight className="w-3 h-3" />
             </button>
           </div>
         )}
-        <button onClick={() => dismiss(notif.id)} className="text-white/40 hover:text-white transition-colors flex-shrink-0 p-0.5">
-          <X className="w-3.5 h-3.5" />
-        </button>
-        {notifications.length > 1 && (
-          <button onClick={dismissAll} className="text-white/30 hover:text-white/70 transition-colors text-xs flex-shrink-0">
-            Limpar tudo
+        {unreadNotifications.length > 1 && (
+          <button
+            type="button"
+            onClick={() => void handleMarkAllRead()}
+            className="flex items-center gap-1 text-[11px] text-indigo-300 hover:text-indigo-200 transition-colors flex-shrink-0"
+          >
+            <CheckCheck className="w-3.5 h-3.5" />
+            Marcar todas
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => void handleDismiss(notification.id)}
+          className="text-white/40 hover:text-white transition-colors flex-shrink-0 p-0.5"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
       </motion.div>
     </AnimatePresence>
   );

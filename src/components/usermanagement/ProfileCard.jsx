@@ -3,9 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Mail, Phone, Calendar, MapPin, Building, CreditCard, Clock, UserCheck, UserX } from 'lucide-react';
+import { Phone, Calendar, MapPin, Building, CreditCard, Clock, UserCheck, UserX } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { toISODate } from '@/components/enrollment/enrollmentUtils';
 
 export default function ProfileCard({ profile, profileConfig, statusConfig, onClose, onApprove, onSuspend }) {
   if (!profile) return null;
@@ -110,7 +109,7 @@ export default function ProfileCard({ profile, profileConfig, statusConfig, onCl
                 <UserX className="w-4 h-4 mr-2" /> Suspender
               </Button>
             )}
-            {profile.status === 'suspenso' && (
+            {profile.status === 'inativo' && (
               <Button variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50" onClick={() => onApprove(profile)}>
                 <UserCheck className="w-4 h-4 mr-2" /> Reativar
               </Button>

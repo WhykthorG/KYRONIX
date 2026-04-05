@@ -1,16 +1,15 @@
-import { supabase } from '@/lib/supabase';
-import React, { useState } from 'react';
-import { useAuth } from '@/lib/AuthContext';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   GraduationCap, Users, Briefcase, School, ChevronRight, ChevronLeft,
   CheckCircle, ArrowRight, UserPlus, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { usePermissions } from '@/components/hooks/usePermissions';
+import PageHeader from '@/components/common/PageHeader';
 
 
 // Import enrollment sections
@@ -24,11 +23,19 @@ import {
   validateDate, toISODate, generateRA
 } from '@/components/enrollment/enrollmentUtils';
 import { formatName, formatPhone, normalizeEmail } from '@/lib/validators';
-import { createAuthUser, generateTempPassword } from '@/lib/supabaseAdmin';
+import {
+  createEnrollmentWithAccess,
+  createManagedProfile,
+  formatAdminRequestErrorMessage,
+  generateTempPassword,
+} from '@/lib/supabaseAdmin';
 import { toast } from 'sonner';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ClassApi, StudentApi, UserProfileApi } from '@/api/supabaseApi';
+import { ClassApi } from '@/api/supabaseApi';
+import { buildEnrollmentMutationInput } from '@/lib/contracts/enrollment';
+import { canCreateSystemUsers } from '@/lib/contracts/access';
+import { deleteStorageFiles } from '@/lib/storageFiles';
 
 // ── ENTRY POINT CARDS ─────────────────────────────────────────────────────────
 const ENTRY_CARDS = [
@@ -45,7 +52,7 @@ const ENTRY_CARDS = [
   {
     id: 'usuario',
     label: 'Cadastro de Usuário do Sistema',
-    description: 'Registre professores, coordenadores, secretários ou administradores.',
+    description: 'Registre professores, responsáveis, coordenadores, secretários ou administradores.',
     icon: Users,
     color: 'from-emerald-500 to-teal-600',
     bg: 'bg-emerald-50',
@@ -66,6 +73,17 @@ const ROLE_CARDS = [
     border: 'border-emerald-200',
     text: 'text-emerald-700',
     permissions: ['Lançar notas e frequência', 'Gerenciar atividades', 'Acessar diário de classe'],
+  },
+  {
+    id: 'responsavel',
+    label: 'Responsável',
+    description: 'Acompanhe somente o aluno vinculado pelo portal familiar.',
+    icon: Users,
+    color: 'from-cyan-500 to-sky-600',
+    bg: 'bg-cyan-50',
+    border: 'border-cyan-200',
+    text: 'text-cyan-700',
+    permissions: ['Consultar notas e frequência', 'Ler comunicados', 'Abrir documentos permitidos'],
   },
   {
     id: 'gestao',
@@ -107,19 +125,30 @@ const EMPTY_ENROLLMENT = {
 };
 
 export default function Registration({ initialModeProp }) {
-  const { user: authUser } = useAuth();
+  const { profileType } = usePermissions();
   // Read ?mode= from URL to allow external pages to deep-link into a specific flow
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode');
   const cameFromExternal = ['matricula', 'usuario'].includes(initialMode);
+  const canCreateSystemUsersPermission = canCreateSystemUsers(profileType);
+  const availableEntryCards = ENTRY_CARDS.filter((card) => card.id !== 'usuario' || canCreateSystemUsersPermission);
   // top-level: null | 'matricula' | 'usuario'
-  const [mode, setMode] = useState(cameFromExternal ? initialMode : (initialModeProp || null));
+  const normalizedInitialMode = (() => {
+    const requestedMode = cameFromExternal ? initialMode : initialModeProp;
+    if (requestedMode === 'usuario' && !canCreateSystemUsersPermission) return null;
+    return requestedMode || null;
+  })();
+  const [mode, setMode] = useState(normalizedInitialMode);
 
   React.useEffect(() => {
     if (initialModeProp && ['matricula', 'usuario'].includes(initialModeProp)) {
+      if (initialModeProp === 'usuario' && !canCreateSystemUsersPermission) {
+        setMode(null);
+        return;
+      }
       setMode(initialModeProp);
     }
-  }, [initialModeProp]);
+  }, [initialModeProp, canCreateSystemUsersPermission]);
 
   const [saved, setSaved] = useState(false);
   const [savedData, setSavedData] = useState(null);
@@ -149,20 +178,20 @@ export default function Registration({ initialModeProp }) {
   // ── Landing
   return (
     <div className="max-w-2xl mx-auto space-y-8 py-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Cadastros</h1>
-        <p className="text-slate-500 mt-1">Selecione o tipo de cadastro que deseja realizar.</p>
-      </div>
+      <PageHeader
+        title="Cadastros"
+        subtitle="Selecione o fluxo de cadastro que deseja realizar para continuar."
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {ENTRY_CARDS.map((card) => {
+        {availableEntryCards.map((card) => {
           const Icon = card.icon;
           return (
             <button
               key={card.id}
               onClick={() => setMode(card.id)}
               className={cn(
-                "text-left p-6 rounded-2xl border-2 transition-all duration-200 hover:shadow-lg group",
+                "group text-left p-6 rounded-[var(--radius-lg)] border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)]",
                 `${card.border} ${card.bg}`
               )}
             >
@@ -185,8 +214,8 @@ export default function Registration({ initialModeProp }) {
 // ── SUCCESS SCREEN ─────────────────────────────────────────────────────────────
 function SuccessScreen({ data, onReset }) {
   return (
-    <div className="max-w-lg mx-auto mt-16 text-center space-y-6">
-      <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto">
+    <div className="max-w-lg mx-auto mt-16 text-center space-y-6 app-surface-card p-8">
+      <div className="w-20 h-20 rounded-full bg-[hsl(var(--feedback-success-bg))] flex items-center justify-center mx-auto">
         <CheckCircle className="w-10 h-10 text-emerald-600" />
       </div>
       <div>
@@ -206,6 +235,20 @@ function EnrollmentFlow({ onSuccess, onBack }) {
   const [errors, setErrors] = useState({});
   const [activeSection, setActiveSection] = useState('personal');
   const queryClient = useQueryClient();
+  const transientAttachmentsRef = useRef([]);
+  const committedAttachmentsRef = useRef(false);
+
+  useEffect(() => {
+    transientAttachmentsRef.current = data.attachments || [];
+  }, [data.attachments]);
+
+  useEffect(() => () => {
+    if (committedAttachmentsRef.current || transientAttachmentsRef.current.length === 0) return;
+
+    void deleteStorageFiles(transientAttachmentsRef.current).catch((error) => {
+      console.warn('[Registration] Falha ao limpar anexos temporarios da matricula.', error);
+    });
+  }, []);
 
   const { data: classes = [] } = useQuery({
     queryKey: ['classes'],
@@ -214,90 +257,144 @@ function EnrollmentFlow({ onSuccess, onBack }) {
 
   const saveMutation = useMutation({
     mutationFn: async (payload) => {
-      const student = await StudentApi.create(payload);
-      if (payload._create_access && payload._access_email) {
-        // Send invite via Supabase Auth (user receives a magic-link email to set their password)
-        await supabase.auth.signUp({
-          email: payload._access_email,
-          password: Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2),
-          options: { emailRedirectTo: window.location.origin },
-        });
-        await UserProfileApi.create({
-          full_name: payload.full_name,
-          user_email: payload._access_email,
-          profile_type: 'aluno',
-          status: 'ativo',
-          registration_number: payload.registration_number,
-        });
-      }
-      return student;
+      const {
+        _create_access,
+        _access_email,
+        ...studentPayload
+      } = payload;
+
+      const enrollmentRequest = buildEnrollmentMutationInput({
+        student: studentPayload,
+        access: {
+          create_access: _create_access,
+          email: _access_email,
+        },
+        passwordFactory: generateTempPassword,
+      });
+
+      const result = await createEnrollmentWithAccess({
+        student: enrollmentRequest.student,
+        access: enrollmentRequest.access,
+      });
+
+      return {
+        student: result.student,
+        tempPassword: enrollmentRequest.tempPassword,
+      };
     },
     onError: (err) => {
-      import('react-hot-toast').then(({ toast }) => toast.error('Erro ao salvar matrícula: ' + err.message));
+      if (err?.details?.attachmentsInvalidated) {
+        transientAttachmentsRef.current = [];
+        setData((currentData) => ({
+          ...currentData,
+          attachments: [],
+        }));
+      }
+
+      const baseMessage = formatAdminRequestErrorMessage(
+        err,
+        'Nao foi possivel salvar a matricula.'
+      );
+
+      toast.error(
+        err?.details?.attachmentsInvalidated
+          ? `${baseMessage} Os anexos foram revertidos e precisam ser reenviados.`
+          : baseMessage
+      );
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['students']);
+    onSuccess: (result) => {
+      committedAttachmentsRef.current = true;
+      transientAttachmentsRef.current = [];
+      queryClient.invalidateQueries({ queryKey: ['students'] });
       onSuccess({
         successTitle: 'Matrícula Salva!',
-        successMsg: `RA: ${data.registration_number} — ${data.full_name}${data.create_access ? ` | Convite enviado para ${data.access_email}` : ''}`,
+        successMsg: `RA: ${data.registration_number} — ${data.full_name}${data.create_access ? ` | Acesso criado para ${data.access_email}${result?.tempPassword ? ` | Senha temporária: ${result.tempPassword}` : ''}` : ''}`,
       });
     },
   });
 
+  const discardPendingAttachments = async () => {
+    if (committedAttachmentsRef.current || transientAttachmentsRef.current.length === 0) {
+      return true;
+    }
+
+    try {
+      await deleteStorageFiles(transientAttachmentsRef.current);
+      transientAttachmentsRef.current = [];
+      setData((currentData) => ({
+        ...currentData,
+        attachments: [],
+      }));
+      return true;
+    } catch (error) {
+      toast.error(`Falha ao descartar anexos temporários: ${error.message}`);
+      return false;
+    }
+  };
+
+  const handleBackClick = async () => {
+    if (saveMutation.isPending) return;
+
+    const cleanedUp = await discardPendingAttachments();
+    if (cleanedUp) {
+      onBack();
+    }
+  };
+
   const validate = () => {
-    const e = {};
-    if (!data.full_name?.trim()) e.full_name = 'Nome obrigatório';
-    if (!data.cpf) e.cpf = 'CPF obrigatório';
-    else if (!validateCPF(data.cpf)) e.cpf = 'CPF inválido';
-    if (!data.email) e.email = 'E-mail obrigatório';
-    else if (!validateGmail(data.email)) e.email = 'Deve ser um e-mail @gmail.com';
-    if (!data.birth_date_display) e.birth_date = 'Data obrigatória';
-    else if (!validateDate(data.birth_date_display)) e.birth_date = 'Data inválida (DD/MM/AAAA)';
-    if (!data.gender) e.gender = 'Gênero obrigatório';
-    if (!data.nationality?.trim()) e.nationality = 'Nacionalidade obrigatória';
-    if (!data.place_of_birth?.trim()) e.place_of_birth = 'Naturalidade obrigatória';
-    if (!data.marital_status) e.marital_status = 'Estado civil obrigatório';
-    if (!data.phone) e.phone = 'Telefone obrigatório';
-    else if (!validatePhone(data.phone)) e.phone = 'Formato inválido: (XX) XXXX-XXXX';
-    if (data.mobile_phone && !validatePhone(data.mobile_phone)) e.mobile_phone = 'Formato inválido';
+    const nextErrors = {};
+    if (!data.full_name?.trim()) nextErrors.full_name = 'Nome obrigatório';
+    if (!data.cpf) nextErrors.cpf = 'CPF obrigatório';
+    else if (!validateCPF(data.cpf)) nextErrors.cpf = 'CPF inválido';
+    if (!data.email) nextErrors.email = 'E-mail obrigatório';
+    else if (!validateGmail(data.email)) nextErrors.email = 'Deve ser um e-mail @gmail.com';
+    if (!data.birth_date_display) nextErrors.birth_date = 'Data obrigatória';
+    else if (!validateDate(data.birth_date_display)) nextErrors.birth_date = 'Data inválida (DD/MM/AAAA)';
+    if (!data.gender) nextErrors.gender = 'Gênero obrigatório';
+    if (!data.nationality?.trim()) nextErrors.nationality = 'Nacionalidade obrigatória';
+    if (!data.place_of_birth?.trim()) nextErrors.place_of_birth = 'Naturalidade obrigatória';
+    if (!data.marital_status) nextErrors.marital_status = 'Estado civil obrigatório';
+    if (!data.phone) nextErrors.phone = 'Telefone obrigatório';
+    else if (!validatePhone(data.phone)) nextErrors.phone = 'Formato inválido: (XX) XXXX-XXXX';
+    if (data.mobile_phone && !validatePhone(data.mobile_phone)) nextErrors.mobile_phone = 'Formato inválido';
 
     const addr = data.address || {};
-    if (!addr.street?.trim()) e['address.street'] = 'Logradouro obrigatório';
-    if (!addr.number?.trim()) e['address.number'] = 'Número obrigatório';
-    if (!addr.neighborhood?.trim()) e['address.neighborhood'] = 'Bairro obrigatório';
-    if (!addr.city?.trim()) e['address.city'] = 'Cidade obrigatória';
-    if (!addr.state) e['address.state'] = 'Estado obrigatório';
-    if (!addr.zip_code) e['address.zip_code'] = 'CEP obrigatório';
-    else if (!validateCEP(addr.zip_code)) e['address.zip_code'] = 'CEP inválido (XXXXX-XXX)';
+    if (!addr.street?.trim()) nextErrors['address.street'] = 'Logradouro obrigatório';
+    if (!addr.number?.trim()) nextErrors['address.number'] = 'Número obrigatório';
+    if (!addr.neighborhood?.trim()) nextErrors['address.neighborhood'] = 'Bairro obrigatório';
+    if (!addr.city?.trim()) nextErrors['address.city'] = 'Cidade obrigatória';
+    if (!addr.state) nextErrors['address.state'] = 'Estado obrigatório';
+    if (!addr.zip_code) nextErrors['address.zip_code'] = 'CEP obrigatório';
+    else if (!validateCEP(addr.zip_code)) nextErrors['address.zip_code'] = 'CEP inválido (XXXXX-XXX)';
 
-    if (!data.course) e.course = 'Curso obrigatório';
-    if (!data.entry_period) e.entry_period = 'Período obrigatório';
-    if (!data.entry_method) e.entry_method = 'Forma de ingresso obrigatória';
+    if (!data.course) nextErrors.course = 'Curso obrigatório';
+    if (!data.entry_period) nextErrors.entry_period = 'Período obrigatório';
+    if (!data.entry_method) nextErrors.entry_method = 'Forma de ingresso obrigatória';
 
     if (data.has_guardian !== false) {
-      if (!data.guardian_name?.trim()) e.guardian_name = 'Nome obrigatório';
-      if (!data.guardian_cpf) e.guardian_cpf = 'CPF obrigatório';
-      else if (!validateCPF(data.guardian_cpf)) e.guardian_cpf = 'CPF inválido';
-      if (!data.guardian_relationship) e.guardian_relationship = 'Parentesco obrigatório';
-      if (!data.guardian_phone) e.guardian_phone = 'Telefone obrigatório';
-      else if (!validatePhone(data.guardian_phone)) e.guardian_phone = 'Formato inválido';
-      if (data.guardian_mobile && !validatePhone(data.guardian_mobile)) e.guardian_mobile = 'Formato inválido';
+      if (!data.guardian_name?.trim()) nextErrors.guardian_name = 'Nome obrigatório';
+      if (!data.guardian_cpf) nextErrors.guardian_cpf = 'CPF obrigatório';
+      else if (!validateCPF(data.guardian_cpf)) nextErrors.guardian_cpf = 'CPF inválido';
+      if (!data.guardian_relationship) nextErrors.guardian_relationship = 'Parentesco obrigatório';
+      if (!data.guardian_phone) nextErrors.guardian_phone = 'Telefone obrigatório';
+      else if (!validatePhone(data.guardian_phone)) nextErrors.guardian_phone = 'Formato inválido';
+      if (data.guardian_mobile && !validatePhone(data.guardian_mobile)) nextErrors.guardian_mobile = 'Formato inválido';
     }
 
     if (data.create_access) {
-      if (!data.access_email) e.access_email = 'E-mail obrigatório para criar acesso';
-      else if (!validateGmail(data.access_email)) e.access_email = 'Deve ser um e-mail @gmail.com';
+      if (!data.access_email) nextErrors.access_email = 'E-mail obrigatório para criar acesso';
+      else if (!validateGmail(data.access_email)) nextErrors.access_email = 'Deve ser um e-mail @gmail.com';
     }
 
     (data.attachments || []).forEach((att, i) => {
-      if (!att.description?.trim()) e[`attachment_${i}`] = 'Descrição obrigatória';
+      if (!att.description?.trim()) nextErrors[`attachment_${i}`] = 'Descrição obrigatória';
     });
 
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    setErrors(nextErrors);
+    return nextErrors;
   };
 
-  const sectionHasErrors = (sectionId) => {
+  const sectionHasErrors = (sectionId, validationErrors = errors) => {
     const map = {
       personal: ['full_name','cpf','email','birth_date','gender','nationality','place_of_birth','marital_status','phone','mobile_phone'],
       address:  ['address.street','address.number','address.neighborhood','address.city','address.state','address.zip_code'],
@@ -306,14 +403,16 @@ function EnrollmentFlow({ onSuccess, onBack }) {
       attachments: (data.attachments || []).map((_, i) => `attachment_${i}`),
       access: ['access_email'],
     };
-    return (map[sectionId] || []).some(k => errors[k]);
+    return (map[sectionId] || []).some(k => validationErrors[k]);
   };
 
   const handleSave = () => {
-    if (!validate()) {
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
       const order = ['personal','address','academic','guardian','attachments','access'];
       for (const sec of order) {
-        if (sectionHasErrors(sec)) { setActiveSection(sec); break; }
+        if (sectionHasErrors(sec, validationErrors)) { setActiveSection(sec); break; }
       }
       return;
     }
@@ -336,7 +435,7 @@ function EnrollmentFlow({ onSuccess, onBack }) {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div className="flex items-center gap-3">
-        <button onClick={onBack} className="text-slate-400 hover:text-slate-600 transition-colors">
+        <button onClick={() => void handleBackClick()} className="text-slate-400 hover:text-slate-600 transition-colors">
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
@@ -464,7 +563,9 @@ function UserProfileFlow({ onSuccess, onBack }) {
   const [form, setForm] = useState({ 
     full_name: '', email: '', phone: '', birth_date: '', 
     document_id: '', address: '', department: '', notes: '' 
-  });  const { data: classes = [] } = useQuery({
+  });
+
+  const { data: classes = [] } = useQuery({
     queryKey: ['classes'],
     queryFn: () => ClassApi.list(),
   });
@@ -484,13 +585,12 @@ function UserProfileFlow({ onSuccess, onBack }) {
     
     setLoading(true);
     try {
-      const tempPassword = generateTempPassword();
-      await createAuthUser(form.email, tempPassword);
-      
       const selectedClass = classes.find((c) => c.id === form.department);
-      await UserProfileApi.create({
+      const tempPassword = generateTempPassword();
+      await createManagedProfile({
+        email: form.email,
+        password: tempPassword,
         full_name: form.full_name,
-        user_email: form.email,
         phone: form.phone || null,
         birth_date: form.birth_date || null,
         document_id: form.document_id || null,
@@ -498,8 +598,6 @@ function UserProfileFlow({ onSuccess, onBack }) {
         department: selectedClass ? `${selectedClass.name}${selectedClass.year ? ` (${selectedClass.year})` : ''}` : form.department || null,
         notes: form.notes ? form.notes + ' [primeiro_acesso]' : '[primeiro_acesso]',
         profile_type: getFinalRole(),
-        status: 'ativo',
-        approved_at: new Date().toISOString(),
       });
       
       onSuccess({

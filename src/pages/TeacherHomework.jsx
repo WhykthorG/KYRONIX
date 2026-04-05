@@ -21,11 +21,11 @@ import { cn } from "@/lib/utils";
 function DueBadge({ dueDate, status }) {
   if (status !== 'ativa') return null;
   const due = new Date(dueDate + 'T23:59:59');
-  if (isPast(due)) return <Badge className="bg-rose-100 text-rose-700 border border-rose-200">Vencida</Badge>;
-  if (isToday(due)) return <Badge className="bg-amber-100 text-amber-700 border border-amber-200">Hoje</Badge>;
+  if (isPast(due)) return <Badge className="bg-rose-100 text-rose-700 border border-rose-200" variant={undefined}>Vencida</Badge>;
+  if (isToday(due)) return <Badge className="bg-amber-100 text-amber-700 border border-amber-200" variant={undefined}>Hoje</Badge>;
   const days = differenceInDays(due, new Date());
-  if (days <= 2) return <Badge className="bg-orange-100 text-orange-700 border border-orange-200">Em {days}d</Badge>;
-  return <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200">{format(due, 'dd/MM', { locale: ptBR })}</Badge>;
+  if (days <= 2) return <Badge className="bg-orange-100 text-orange-700 border border-orange-200" variant={undefined}>Em {days}d</Badge>;
+  return <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200" variant={undefined}>{format(due, 'dd/MM', { locale: ptBR })}</Badge>;
 }
 
 export default function TeacherHomework() {
@@ -79,7 +79,7 @@ export default function TeacherHomework() {
   const handleSubmit = (e) => {
     e.preventDefault();
     const payload = { ...formData, teacher_id: authUser?.email || '', teacher_name: authUser?.user_metadata?.full_name || authUser?.email || '', status: 'ativa' };
-    if (selectedHW) { updateMutation.mutate({ id: selectedHW.id, data: payload }); }
+    if (selectedHW) { updateMutation.mutate({ id: selectedHW.id, data: { ...payload, status: selectedHW.status } }); }
     else { createMutation.mutate(payload); }
   };
 
@@ -102,9 +102,9 @@ export default function TeacherHomework() {
   return (
     <div className="space-y-6">
       <PageHeader
-          backTo="/TeacherPortal"
-          backLabel="Portal do Professor" title="Tarefas de Casa" subtitle="Registre e acompanhe as tarefas dos alunos"
-        action={() => { setSelectedHW(null); setFormData({}); setShowForm(true); }} actionLabel="Nova Tarefa" />
+        backTo="/TeacherPortal"
+        backLabel="Portal do Professor" title="Tarefas de Casa" subtitle="Registre e acompanhe as tarefas dos alunos"
+        action={() => { setSelectedHW(null); setFormData({}); setShowForm(true); } } actionLabel="Nova Tarefa" backAction={undefined} children={undefined} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
@@ -175,7 +175,7 @@ export default function TeacherHomework() {
 
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{selectedHW ? 'Editar Tarefa' : 'Nova Tarefa de Casa'}</DialogTitle></DialogHeader>
+          <DialogHeader className={undefined}><DialogTitle>{selectedHW ? 'Editar Tarefa' : 'Nova Tarefa de Casa'}</DialogTitle></DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div><Label>Título *</Label><Input value={formData.title || ''} onChange={e => setFormData({ ...formData, title: e.target.value })} placeholder="Ex: Exercícios pág. 45-48" required /></div>
             <div><Label>Descrição / Instruções</Label><Textarea value={formData.description || ''} onChange={e => setFormData({ ...formData, description: e.target.value })} rows={3} placeholder="Descreva o que o aluno deve fazer..." /></div>
@@ -197,7 +197,7 @@ export default function TeacherHomework() {
               <div><Label>Data de Entrega *</Label><Input type="date" value={formData.due_date || ''} onChange={e => setFormData({ ...formData, due_date: e.target.value })} required /></div>
               <div><Label>Tempo estimado (min)</Label><Input type="number" min="5" step="5" value={formData.estimated_minutes || ''} onChange={e => setFormData({ ...formData, estimated_minutes: Number(e.target.value) })} placeholder="Ex: 30" /></div>
             </div>
-            <DialogFooter>
+            <DialogFooter className={undefined}>
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button>
               <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={isSaving}>
                 {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" /> Salvando...</> : (selectedHW ? 'Salvar Alterações' : 'Criar Tarefa')}

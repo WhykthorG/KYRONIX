@@ -1,9 +1,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { GraduationCap, ClipboardList } from 'lucide-react';
+import StatePanel from '@/components/common/StatePanel';
 
 export default function RecentActivity({ students = [], grades = [] }) {
   // Build activity list from real data
@@ -44,8 +44,8 @@ export default function RecentActivity({ students = [], grades = [] }) {
   const display = activities.slice(0, 5);
 
   const colorMap = {
-    matricula: 'bg-emerald-100 text-emerald-700',
-    nota: 'bg-blue-100 text-blue-700',
+    matricula: 'bg-[hsl(var(--feedback-success-bg))] text-[hsl(var(--feedback-success-fg))]',
+    nota: 'bg-[hsl(var(--feedback-info-bg))] text-[hsl(var(--feedback-info-fg))]',
   };
 
   const IconMap = {
@@ -60,20 +60,25 @@ export default function RecentActivity({ students = [], grades = [] }) {
       </CardHeader>
       <CardContent className="space-y-4">
         {display.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-6">Nenhuma atividade recente</p>
+          <StatePanel
+            compact
+            variant="empty"
+            title="Nenhuma atividade recente"
+            description="Quando alunos, notas e outros eventos forem atualizados, eles aparecerão aqui."
+          />
         ) : (
           display.map((activity) => {
             const Icon = IconMap[activity.type] || GraduationCap;
             return (
-              <div key={activity.id} className="flex items-start gap-4">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${colorMap[activity.type] || 'bg-slate-100 text-slate-700'}`}>
+              <div key={activity.id} className="app-list-item">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${colorMap[activity.type] || 'bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]'}`}>
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-900">{activity.title}</p>
-                  <p className="text-sm text-slate-500 truncate">{activity.description}</p>
+                  <p className="text-sm font-medium text-foreground">{activity.title}</p>
+                  <p className="text-sm text-muted-foreground truncate">{activity.description}</p>
                 </div>
-                <span className="text-xs text-slate-400 whitespace-nowrap">
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
                   {format(new Date(activity.time), "dd/MM", { locale: ptBR })}
                 </span>
               </div>

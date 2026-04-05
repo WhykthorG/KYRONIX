@@ -1,33 +1,52 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { GradeApi, AttendanceApi, SubjectApi } from '@/api/supabaseApi';
+import { AttendanceApi, GradeApi, SubjectApi } from '@/api/supabaseApi';
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, TrendingUp, TrendingDown, BookOpen, Calendar } from 'lucide-react';
+import { TrendingUp, TrendingDown, BookOpen, Calendar } from 'lucide-react';
+import {
+  buildStudentReportCardRows,
+  filterGradesVisibleToStudent,
+  GRADE_STATUSES,
+  getGradeSituationBadgeClassName,
+  getGradeSituationLabel,
+} from '@/lib/contracts/grades';
 
 function GradeBadge({ score }) {
-  if (score === null || score === undefined || score === '') return <span className="text-slate-400 text-sm">—</span>;
-  const s = parseFloat(score);
-  if (s >= 7) return <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 border">{s.toFixed(1)}</Badge>;
-  if (s >= 5) return <Badge className="bg-amber-100 text-amber-700 border-amber-200 border">{s.toFixed(1)}</Badge>;
-  return <Badge className="bg-rose-100 text-rose-700 border-rose-200 border">{s.toFixed(1)}</Badge>;
+  if (score === null || score === undefined || score === '') {
+    return <span className="text-sm text-slate-400">—</span>;
+  }
+
+  const value = parseFloat(score);
+  const className = value >= 7
+    ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+    : value >= 5
+      ? 'bg-amber-100 text-amber-700 border-amber-200'
+      : 'bg-rose-100 text-rose-700 border-rose-200';
+
+  return (
+    <Badge className={`${className} border`}>
+      {value.toFixed(1)}
+    </Badge>
+  );
 }
 
-function SituationBadge({ avg }) {
-  if (avg === null || avg === undefined) return <span className="text-slate-400 text-sm">—</span>;
-  if (avg >= 7) return <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 border">Aprovado</Badge>;
-  if (avg >= 5) return <Badge className="bg-amber-100 text-amber-700 border-amber-200 border">Recuperação</Badge>;
-  return <Badge className="bg-rose-100 text-rose-700 border-rose-200 border">Reprovado</Badge>;
+function SituationBadge({ situation }) {
+  return (
+    <Badge variant="outline" className={getGradeSituationBadgeClassName(situation)}>
+      {getGradeSituationLabel(situation)}
+    </Badge>
+  );
 }
 
 export default function StudentReportCard({ studentId }) {
   const { data: grades = [], isLoading: loadingGrades } = useQuery({
     queryKey: ['grades-student', studentId],
-    queryFn: () => GradeApi.filter({ student_id: studentId }),
+    queryFn: () => GradeApi.filter({ student_id: studentId, status: GRADE_STATUSES.PUBLISHED }, '-evaluation_date', 400),
     enabled: !!studentId,
   });
 
@@ -43,28 +62,25 @@ export default function StudentReportCard({ studentId }) {
   });
 
   const isLoading = loadingGrades || loadingAtt;
+  const visibleGrades = React.useMemo(
+    () => filterGradesVisibleToStudent(grades, studentId),
+    [grades, studentId]
+  );
 
-  const gradesBySubject = React.useMemo(() => {
-    const map = {};
-    grades.forEach(g => {
-      if (!map[g.subject_id]) map[g.subject_id] = { b1: null, b2: null, b3: null, b4: null };
-      if (g.bimester >= 1 && g.bimester <= 4) map[g.subject_id][`b${g.bimester}`] = g.score;
-    });
-    return map;
-  }, [grades]);
-
-  const subjectIds = Object.keys(gradesBySubject);
-  const getSubjectName = (id) => subjects.find(s => s.id === id)?.name || 'Disciplina';
-  const calcAvg = (d) => {
-    const vals = [d.b1, d.b2, d.b3, d.b4].filter(v => v !== null && v !== undefined);
-    return vals.length === 0 ? null : vals.reduce((a, b) => a + b, 0) / vals.length;
-  };
+  const reportRows = React.useMemo(
+    () => buildStudentReportCardRows({
+      grades: visibleGrades,
+      studentId,
+      subjects,
+    }),
+    [studentId, subjects, visibleGrades]
+  );
 
   const attStats = React.useMemo(() => {
     const total = attendance.length;
-    const present = attendance.filter(a => ['presente', 'atrasado'].includes(a.status)).length;
-    const absent = attendance.filter(a => a.status === 'ausente').length;
-    const justified = attendance.filter(a => a.status === 'justificado').length;
+    const present = attendance.filter((item) => ['presente', 'atrasado'].includes(item.status)).length;
+    const absent = attendance.filter((item) => item.status === 'ausente').length;
+    const justified = attendance.filter((item) => item.status === 'justificado').length;
     const rate = total > 0 ? Math.round((present / total) * 100) : null;
     return { total, present, absent, justified, rate };
   }, [attendance]);
@@ -90,10 +106,10 @@ export default function StudentReportCard({ studentId }) {
         </TabsList>
 
         <TabsContent value="grades" className="mt-4">
-          {subjectIds.length === 0 ? (
+          {reportRows.length === 0 ? (
             <div className="text-center py-10 text-slate-500">
               <BookOpen className="w-10 h-10 mx-auto mb-3 text-slate-300" />
-              <p>Nenhuma nota registrada ainda.</p>
+              <p>Nenhuma nota publicada ainda.</p>
             </div>
           ) : (
             <div className="rounded-xl border overflow-hidden">
@@ -105,26 +121,22 @@ export default function StudentReportCard({ studentId }) {
                     <TableHead className="text-center">2º Bim</TableHead>
                     <TableHead className="text-center">3º Bim</TableHead>
                     <TableHead className="text-center">4º Bim</TableHead>
-                    <TableHead className="text-center font-semibold">Média</TableHead>
+                    <TableHead className="text-center font-semibold">Média anual</TableHead>
                     <TableHead className="text-center">Situação</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {subjectIds.map(subId => {
-                    const d = gradesBySubject[subId];
-                    const avg = calcAvg(d);
-                    return (
-                      <TableRow key={subId}>
-                        <TableCell className="font-medium">{getSubjectName(subId)}</TableCell>
-                        <TableCell className="text-center"><GradeBadge score={d.b1} /></TableCell>
-                        <TableCell className="text-center"><GradeBadge score={d.b2} /></TableCell>
-                        <TableCell className="text-center"><GradeBadge score={d.b3} /></TableCell>
-                        <TableCell className="text-center"><GradeBadge score={d.b4} /></TableCell>
-                        <TableCell className="text-center"><GradeBadge score={avg} /></TableCell>
-                        <TableCell className="text-center"><SituationBadge avg={avg} /></TableCell>
-                      </TableRow>
-                    );
-                  })}
+                  {reportRows.map((row) => (
+                    <TableRow key={row.subjectId}>
+                      <TableCell className="font-medium">{row.subjectName}</TableCell>
+                      <TableCell className="text-center"><GradeBadge score={row.b1} /></TableCell>
+                      <TableCell className="text-center"><GradeBadge score={row.b2} /></TableCell>
+                      <TableCell className="text-center"><GradeBadge score={row.b3} /></TableCell>
+                      <TableCell className="text-center"><GradeBadge score={row.b4} /></TableCell>
+                      <TableCell className="text-center"><GradeBadge score={row.annualAverage} /></TableCell>
+                      <TableCell className="text-center"><SituationBadge situation={row.situation} /></TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>

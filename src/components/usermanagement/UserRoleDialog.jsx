@@ -4,10 +4,10 @@ const UserRoleDialog = ({ isOpen, onClose, onSaveRole, currentRole }) => {
   const [selectedRole, setSelectedRole] = React.useState(currentRole || '');
 
   const roles = [
-    { value: 'admin', label: 'Administrador' },
-    { value: 'teacher', label: 'Professor' },
-    { value: 'student', label: 'Aluno' },
-    { value: 'parent', label: 'Responsável' }
+    { value: 'administrador', label: 'Administrador' },
+    { value: 'professor', label: 'Professor' },
+    { value: 'aluno', label: 'Aluno' },
+    { value: 'responsavel', label: 'Responsável' }
   ];
 
   const handleSave = () => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
@@ -6,70 +6,49 @@ import {
 import { PasswordInput } from '@/components/common/ValidatedInput';
 import { validatePassword } from '@/lib/validators';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { KeyRound, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { CheckCircle, KeyRound } from 'lucide-react';
+import { FIRST_ACCESS_STEPS, completeFirstAccess } from '@/lib/contracts/auth';
 
-/**
- * Shown automatically on first login.
- * Uses localStorage to track first-access state (avoids RLS permission issues).
- *
- * Usage:
- *   const isFirst = isFirstAccess(userEmail);
- *   markAccessDone(userEmail);
- */
-export function isFirstAccess(email) {
-  if (!email) return false;
-  try {
-    const done = JSON.parse(localStorage.getItem('project_wg_first_access_done') || '[]');
-    return !done.includes(email);
-  } catch { return false; }
-}
-
-export function markAccessDone(email) {
-  if (!email) return;
-  try {
-    const done = JSON.parse(localStorage.getItem('project_wg_first_access_done') || '[]');
-    if (!done.includes(email)) {
-      done.push(email);
-      localStorage.setItem('project_wg_first_access_done', JSON.stringify(done));
-    }
-  } catch {}
-}
-
-export default function ChangePasswordModal({ open, onClose, userEmail }) {
-  const [step, setStep]               = useState('prompt');
+export default function ChangePasswordModal({ open, onClose, onPasswordChanged }) {
+  const [step, setStep]               = useState(FIRST_ACCESS_STEPS.PROMPT);
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm]         = useState('');
-  const [showPwd, setShowPwd]         = useState(false);
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState('');
+  const [passwordApplied, setPasswordApplied] = useState(false);
 
-  const handleSkip = () => {
-    markAccessDone(userEmail);
-    onClose();
-  };
+  useEffect(() => {
+    if (!open) {
+      setStep(FIRST_ACCESS_STEPS.PROMPT);
+      setNewPassword('');
+      setConfirm('');
+      setLoading(false);
+      setError('');
+      setPasswordApplied(false);
+    }
+  }, [open]);
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setError('');
 
-    const { valid: pwValid, errors: pwErrors } = validatePassword(newPassword);
-    if (!pwValid) {
-      setError(pwErrors[0] || 'Senha não atende aos requisitos mínimos.');
-      return;
-    }
-    if (newPassword !== confirm) {
-      setError('As senhas não coincidem.');
-      return;
-    }
-
     setLoading(true);
     try {
-      const { error: authErr } = await supabase.auth.updateUser({ password: newPassword });
-      if (authErr) throw authErr;
-      markAccessDone(userEmail);
-      setStep('done');
+      await completeFirstAccess({
+        newPassword,
+        confirmPassword: confirm,
+        validatePassword,
+        passwordAlreadyUpdated: passwordApplied,
+        updatePassword: async (password) => {
+          const { error: authErr } = await supabase.auth.updateUser({ password });
+          if (authErr) throw authErr;
+          setPasswordApplied(true);
+        },
+        clearFirstLoginFlag: async () => {
+          await onPasswordChanged?.();
+        },
+      });
+      setStep(FIRST_ACCESS_STEPS.DONE);
     } catch (err) {
       setError(err.message ?? 'Erro ao trocar a senha.');
     } finally {
@@ -85,13 +64,13 @@ export default function ChangePasswordModal({ open, onClose, userEmail }) {
       <DialogContent
         className="max-w-md"
         onInteractOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => { if (step !== 'done') e.preventDefault(); }}
+        onEscapeKeyDown={(e) => { if (step !== FIRST_ACCESS_STEPS.DONE) e.preventDefault(); }}
       >
         <DialogDescription className="sr-only">
           Primeiro acesso — configuração de senha
         </DialogDescription>
 
-        {step === 'prompt' && (
+        {step === FIRST_ACCESS_STEPS.PROMPT && (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
@@ -101,24 +80,21 @@ export default function ChangePasswordModal({ open, onClose, userEmail }) {
             </DialogHeader>
             <div className="space-y-4 py-2">
               <p className="text-sm text-slate-600">
-                Este é seu primeiro acesso. Deseja criar uma senha personalizada agora?
+                Este é seu primeiro acesso. Para continuar, defina uma senha pessoal antes de usar o sistema.
               </p>
               <p className="text-xs text-slate-400">
-                Você pode pular e continuar com a senha atual. Recomendamos criar uma senha própria para maior segurança.
+                A senha temporária deixa de ser aceita somente depois que a troca for concluída com sucesso.
               </p>
             </div>
-            <div className="flex gap-3 justify-end">
-              <Button variant="outline" onClick={handleSkip}>
-                Usar senha atual
-              </Button>
-              <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setStep('form')}>
-                Criar nova senha
+            <div className="flex justify-end">
+              <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setStep(FIRST_ACCESS_STEPS.FORM)}>
+                Definir nova senha
               </Button>
             </div>
           </>
         )}
 
-        {step === 'form' && (
+        {step === FIRST_ACCESS_STEPS.FORM && (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
@@ -145,7 +121,7 @@ export default function ChangePasswordModal({ open, onClose, userEmail }) {
               />
               {error && <p className="text-sm text-red-500">{error}</p>}
               <div className="flex gap-3 justify-end pt-2">
-                <Button type="button" variant="outline" onClick={() => setStep('prompt')}>
+                <Button type="button" variant="outline" onClick={() => setStep(FIRST_ACCESS_STEPS.PROMPT)}>
                   Voltar
                 </Button>
                 <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" disabled={loading}>
@@ -156,7 +132,7 @@ export default function ChangePasswordModal({ open, onClose, userEmail }) {
           </>
         )}
 
-        {step === 'done' && (
+        {step === FIRST_ACCESS_STEPS.DONE && (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">

@@ -2,16 +2,19 @@ import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/AuthContext';
 import { usePermissions } from '@/components/hooks/usePermissions';
-import { StudentApi, SubjectApi, HomeworkApi, HomeworkCompletionApi, UserProfileApi } from '@/api/supabaseApi';
+import { StudentApi, SubjectApi, HomeworkApi, HomeworkCompletionApi } from '@/api/supabaseApi';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookMarked, Calendar, Clock, CheckCircle2, Circle, Loader2, PartyPopper, ArrowLeft } from 'lucide-react';
+import { BookMarked, Calendar, Clock, CheckCircle2, Circle, PartyPopper } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { format, isPast, isToday, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from "@/lib/utils";
+import PageHeader from '@/components/common/PageHeader';
+import StatePanel from '@/components/common/StatePanel';
+import { canAccessDashboard } from '@/lib/contracts/access';
 
 function UrgencyBadge({ dueDate }) {
   const due = new Date(dueDate + 'T23:59:59');
@@ -28,11 +31,11 @@ export default function StudentHomework() {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('pendentes');
   const queryClient = useQueryClient();
-  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const canSeeDashboard = canAccessDashboard(profileType);
   const cameFromDashboard = Boolean(
     location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
   );
-  const showDashboardBack = canAccessDashboard && cameFromDashboard;
+  const showDashboardBack = canSeeDashboard && cameFromDashboard;
 
   const { data: myStudentRecord } = useQuery({
     queryKey: ['my-student', authUser?.email],
@@ -95,40 +98,38 @@ export default function StudentHomework() {
 
   if (!myStudentRecord) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-500">
-        {isLoading ? <Loader2 className="w-8 h-8 animate-spin text-indigo-600" /> : (
-          <div className="text-center">
-            <BookMarked className="w-12 h-12 mx-auto mb-4 text-slate-300" />
-            <p className="font-medium">Perfil de aluno não encontrado.</p>
-            <p className="text-sm text-slate-400 mt-1">Verifique seu cadastro com a secretaria.</p>
-          </div>
-        )}
-      </div>
+      isLoading ? (
+        <StatePanel
+          variant="loading"
+          title="Carregando tarefas"
+          description="Estamos buscando o seu vínculo de aluno e as tarefas disponíveis."
+        />
+      ) : (
+        <StatePanel
+          variant="empty"
+          icon={BookMarked}
+          title="Perfil de aluno não encontrado"
+          description="Não localizamos um cadastro de aluno vinculado ao seu acesso. Verifique seu cadastro com a secretaria."
+        />
+      )
     );
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        {showDashboardBack && (
-          <button
-            onClick={() => window.history.back()}
-            className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-2 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Dashboard
-          </button>
-        )}
-        <h1 className="text-2xl font-bold text-slate-900">Minhas Tarefas de Casa</h1>
-        <p className="text-slate-500 mt-1">
-          {pending.length === 0 ? 'Nenhuma tarefa pendente 🎉' : `${pending.length} tarefa${pending.length > 1 ? 's' : ''} pendente${pending.length > 1 ? 's' : ''}`}
-        </p>
-      </div>
+      <PageHeader
+        title="Minhas Tarefas de Casa"
+        subtitle={pending.length === 0
+          ? 'Nenhuma tarefa pendente no momento.'
+          : `${pending.length} tarefa${pending.length > 1 ? 's' : ''} pendente${pending.length > 1 ? 's' : ''} aguardando conclusão.`
+        }
+        backTo={showDashboardBack ? '/Dashboard' : undefined}
+      />
 
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="p-4 border-slate-200"><p className="text-xs text-slate-500 mb-1">Total</p><p className="text-2xl font-bold text-slate-800">{homework.length}</p></Card>
-        <Card className="p-4 border-amber-200 bg-amber-50"><p className="text-xs text-amber-600 mb-1">Pendentes</p><p className="text-2xl font-bold text-amber-700">{pending.length}</p></Card>
-        <Card className="p-4 border-emerald-200 bg-emerald-50"><p className="text-xs text-emerald-600 mb-1">Concluídas</p><p className="text-2xl font-bold text-emerald-700">{done.length}</p></Card>
+      <div className="app-metric-grid">
+        <Card className="p-4"><p className="mb-1 text-xs text-muted-foreground">Total</p><p className="text-2xl font-bold text-foreground">{homework.length}</p></Card>
+        <Card className="p-4 border-[hsl(var(--feedback-warning-fg)/0.14)] bg-[hsl(var(--feedback-warning-bg))]"><p className="mb-1 text-xs text-[hsl(var(--feedback-warning-fg))]">Pendentes</p><p className="text-2xl font-bold text-[hsl(var(--feedback-warning-fg))]">{pending.length}</p></Card>
+        <Card className="p-4 border-[hsl(var(--feedback-success-fg)/0.14)] bg-[hsl(var(--feedback-success-bg))]"><p className="mb-1 text-xs text-[hsl(var(--feedback-success-fg))]">Concluídas</p><p className="text-2xl font-bold text-[hsl(var(--feedback-success-fg))]">{done.length}</p></Card>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -141,12 +142,16 @@ export default function StudentHomework() {
 
         <TabsContent value="pendentes" className="mt-4">
           {isLoading ? (
-            <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+            <StatePanel compact variant="loading" title="Atualizando tarefas pendentes" description="As atividades mais recentes aparecerão aqui." />
           ) : sortedPending.length === 0 ? (
             <Card><CardContent className="py-16 text-center">
-              <PartyPopper className="w-12 h-12 mx-auto mb-4 text-emerald-400" />
-              <p className="font-semibold text-slate-700 text-lg">Tudo em dia!</p>
-              <p className="text-slate-500 text-sm mt-1">Você não tem tarefas pendentes no momento.</p>
+              <StatePanel
+                compact
+                variant="success"
+                icon={PartyPopper}
+                title="Tudo em dia"
+                description="Você não tem tarefas pendentes no momento."
+              />
             </CardContent></Card>
           ) : (
             <div className="space-y-3">
@@ -161,7 +166,7 @@ export default function StudentHomework() {
 
         <TabsContent value="concluidas" className="mt-4">
           {done.length === 0 ? (
-            <Card><CardContent className="py-12 text-center text-slate-500"><p>Nenhuma tarefa concluída ainda.</p></CardContent></Card>
+            <Card><CardContent className="py-12"><StatePanel compact variant="empty" title="Nenhuma tarefa concluída" description="Quando você marcar atividades como concluídas, elas aparecerão nesta aba." /></CardContent></Card>
           ) : (
             <div className="space-y-3">
               {done.map(hw => (

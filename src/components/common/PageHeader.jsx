@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, ArrowLeft } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePermissions } from '@/components/hooks/usePermissions';
+import { canAccessDashboard as canAccessDashboardByPermission } from '@/lib/contracts/access';
 
 export default function PageHeader({ 
   title, 
@@ -20,7 +21,7 @@ export default function PageHeader({
   const location = useLocation();
   const { profileType } = usePermissions();
 
-  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const canAccessDashboard = canAccessDashboardByPermission(profileType);
   const cameFromDashboard = Boolean(
     location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
   );
@@ -39,30 +40,35 @@ export default function PageHeader({
   const showBack = !!(backTo || backAction) && canShowDashboardBack;
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-      <div className="flex items-center gap-3">
+    <div className="app-page-header">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
         {showBack && (
           <Button
             variant="ghost"
             size="sm"
             onClick={handleBack}
-            className="text-slate-500 hover:text-slate-800 hover:bg-slate-100 -ml-2 gap-1.5"
+            className="-ml-1 mt-0.5 gap-1.5 rounded-full px-3 text-muted-foreground"
           >
             <ArrowLeft className="w-4 h-4" />
             {backLabel}
           </Button>
         )}
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary/80">
+            Workspace
+          </p>
+          <h1 className="mt-2 text-2xl font-bold text-foreground md:text-3xl">{title}</h1>
           {subtitle && (
-            <p className="text-slate-500 mt-1">{subtitle}</p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {children}
         {action && (
-          <Button onClick={action} className="bg-indigo-600 hover:bg-indigo-700">
+          <Button onClick={action}>
             <ActionIcon className="w-4 h-4 mr-2" />
             {actionLabel}
           </Button>

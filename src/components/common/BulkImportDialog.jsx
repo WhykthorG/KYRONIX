@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Upload, FileSpreadsheet, AlertCircle, CheckCircle, X, Loader2 } from 'lucide-react';
+import StatePanel from '@/components/common/StatePanel';
 
 /**
  * BulkImportDialog — CSV/XLSX import using Papa Parse (client-side, no AI extraction).
@@ -91,27 +92,29 @@ export default function BulkImportDialog({
         {step === 'upload' && (
           <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
             <div
-              className="border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/50 transition-all w-full"
+              className="w-full cursor-pointer rounded-[var(--radius-lg)] border-2 border-dashed border-border bg-card/70 p-12 text-center transition-all hover:border-primary/45 hover:bg-accent/45"
               onClick={() => fileRef.current?.click()}
             >
-              <Upload className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-              <p className="text-slate-700 font-medium text-lg">Clique ou arraste o arquivo aqui</p>
-              <p className="text-slate-400 text-sm mt-1">Suporta CSV, XLSX ou XLS</p>
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-[hsl(var(--feedback-info-bg))] text-[hsl(var(--feedback-info-fg))]">
+                <Upload className="w-7 h-7" />
+              </div>
+              <p className="text-lg font-semibold text-foreground">Clique ou arraste o arquivo aqui</p>
+              <p className="mt-1 text-sm text-muted-foreground">Suporta CSV, XLSX ou XLS</p>
               <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={handleFile} />
             </div>
             {loading && (
-              <div className="flex items-center gap-3 text-indigo-600 font-medium">
+              <div className="flex items-center gap-3 font-medium text-primary">
                 <Loader2 className="w-5 h-5 animate-spin" /> Processando arquivo…
               </div>
             )}
             {errors.length > 0 && (
-              <div className="w-full bg-red-50 border border-red-200 rounded-xl p-4 flex gap-3">
-                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-                <div className="text-sm text-red-700">{errors.map((er, i) => <p key={i}>{er}</p>)}</div>
+              <div className="flex w-full gap-3 rounded-[calc(var(--radius)-4px)] border border-[hsl(var(--feedback-danger-fg)/0.14)] bg-[hsl(var(--feedback-danger-bg))] p-4">
+                <AlertCircle className="mt-0.5 w-5 h-5 flex-shrink-0 text-[hsl(var(--feedback-danger-fg))]" />
+                <div className="text-sm text-[hsl(var(--feedback-danger-fg))]">{errors.map((er, i) => <p key={i}>{er}</p>)}</div>
               </div>
             )}
-            <div className="text-xs text-slate-400 text-center">
-              <p className="font-medium text-slate-500 mb-1">Colunas esperadas:</p>
+            <div className="text-center text-xs text-muted-foreground">
+              <p className="mb-1 font-medium text-foreground">Colunas esperadas:</p>
               <p>{previewColumns.join(', ')}</p>
             </div>
           </div>
@@ -120,27 +123,27 @@ export default function BulkImportDialog({
         {step === 'preview' && (
           <>
             <div className="flex items-center justify-between mb-3">
-              <Badge className="bg-indigo-100 text-indigo-700 border-0 text-sm">{rows.length} registro(s)</Badge>
+              <Badge className="border-0 bg-primary/12 text-primary text-sm">{rows.length} registro(s)</Badge>
               <Button variant="outline" size="sm" onClick={reset}>Trocar arquivo</Button>
             </div>
-            <div className="flex-1 overflow-auto border border-slate-200 rounded-xl">
+            <div className="flex-1 overflow-auto rounded-[var(--radius)] border border-border">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 sticky top-0">
+                <thead className="sticky top-0 bg-accent/65">
                   <tr>
                     {previewColumns.map((col) => (
-                      <th key={col} className="text-left px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">{col}</th>
+                      <th key={col} className="whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{col}</th>
                     ))}
                     <th className="px-3 py-2 w-10" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border/70">
                   {rows.map((row, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50">
+                    <tr key={idx} className="hover:bg-accent/45">
                       {previewColumns.map((col) => (
-                        <td key={col} className="px-3 py-2 text-slate-700 max-w-[180px] truncate">{String(row[col] ?? '—')}</td>
+                        <td key={col} className="max-w-[180px] truncate px-3 py-2 text-foreground">{String(row[col] ?? '—')}</td>
                       ))}
                       <td className="px-3 py-2">
-                        <button onClick={() => removeRow(idx)} className="text-slate-400 hover:text-red-500"><X className="w-4 h-4" /></button>
+                        <button onClick={() => removeRow(idx)} className="text-muted-foreground hover:text-[hsl(var(--feedback-danger-fg))]"><X className="w-4 h-4" /></button>
                       </td>
                     </tr>
                   ))}
@@ -151,11 +154,11 @@ export default function BulkImportDialog({
         )}
 
         {step === 'done' && (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 py-12">
-            <CheckCircle className="w-16 h-16 text-emerald-500" />
-            <p className="text-xl font-bold text-slate-800">Importação concluída!</p>
-            <p className="text-slate-500">{rows.length} registro(s) importado(s) com sucesso.</p>
-          </div>
+          <StatePanel
+            variant="success"
+            title="Importação concluída"
+            description={`${rows.length} registro(s) importado(s) com sucesso.`}
+          />
         )}
 
         <DialogFooter className="mt-4">
@@ -163,12 +166,12 @@ export default function BulkImportDialog({
           {step === 'preview' && (
             <>
               <Button variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
-              <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={handleConfirm} disabled={isImporting || rows.length === 0}>
+              <Button onClick={handleConfirm} disabled={isImporting || rows.length === 0}>
                 {isImporting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Importando…</> : `Confirmar e Importar ${rows.length} registro(s)`}
               </Button>
             </>
           )}
-          {step === 'done' && <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => handleClose(false)}>Fechar</Button>}
+          {step === 'done' && <Button onClick={() => handleClose(false)}>Fechar</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

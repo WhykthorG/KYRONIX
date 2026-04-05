@@ -1,44 +1,36 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, 
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
-} from 'recharts';
-import { 
-  TrendingUp, TrendingDown, Users, BookOpen, Target, 
-  MessageSquare, Send, Award, AlertCircle, CheckCircle 
+import {
+  AlertCircle, Award, BookOpen, CheckCircle, TrendingDown, TrendingUp, Users,
 } from 'lucide-react';
-import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import PageHeader from "@/components/common/PageHeader";
 import TeacherAnalytics from "@/components/teacher/TeacherAnalytics";
 import StudentPerformance from "@/components/teacher/StudentPerformance";
 import CommunicationCenter from "@/components/teacher/CommunicationCenter";
 import EngagementMetrics from "@/components/teacher/EngagementMetrics";
 import { AssignmentApi, AttendanceApi, ClassApi, GradeApi, MessageApi, SubmissionApi, TeacherApi, UserProfileApi } from '@/api/supabaseApi';
+import { countPendingGradings } from '@/lib/contracts/submissions';
 
 export default function TeacherPortal() {
   const { user: authUser } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState(null);
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [authUser]);
 
   const loadData = async () => {
+    if (!authUser) return;
+
+    setLoading(true);
+
     try {
-      const _au = authUser;
-      if (!_au) return;
-      const currentUser = { email: _au.email, id: _au.id };
-      setUser(currentUser);
-      
+      const currentUser = { email: authUser.email, id: authUser.id };
+
       const [teacherResults, profiles] = await Promise.all([
         TeacherApi.filter({ email: currentUser.email }),
         UserProfileApi.filter({ user_email: currentUser.email }),
@@ -53,34 +45,30 @@ export default function TeacherPortal() {
       }
 
       const teacherId = teacherResults.length > 0 ? teacherResults[0].id : null;
-      
-      // Carregar estatísticas
+
       const [classes, grades, attendance, assignments, submissions, messages] = await Promise.all([
         teacherId ? ClassApi.filter({ teacher_ids: teacherId }) : ClassApi.list(),
         teacherId ? GradeApi.filter({ teacher_id: teacherId }) : GradeApi.list(),
         teacherId ? AttendanceApi.filter({ teacher_id: teacherId }) : AttendanceApi.list(),
         teacherId ? AssignmentApi.filter({ teacher_id: teacherId }) : AssignmentApi.list(),
         SubmissionApi.list('-submitted_at', 1000),
-        MessageApi.filter({ sender_email: currentUser.email })
+        MessageApi.filter({ sender_id: currentUser.id }),
       ]);
-      
-      // Calcular métricas
-      const totalStudents = classes.reduce((sum, c) => sum + (c.current_students || 0), 0);
-      const avgGrade = grades.length > 0 
-        ? (grades.reduce((sum, g) => sum + (g.score || 0), 0) / grades.length).toFixed(1)
+
+      const totalStudents = classes.reduce((sum, item) => sum + (item.current_students || 0), 0);
+      const avgGrade = grades.length > 0
+        ? (grades.reduce((sum, grade) => sum + (grade.score || 0), 0) / grades.length).toFixed(1)
         : 0;
-      
+
       const attendanceRate = attendance.length > 0
-        ? ((attendance.filter(a => a.status === 'presente').length / attendance.length) * 100).toFixed(1)
+        ? ((attendance.filter((item) => item.status === 'presente').length / attendance.length) * 100).toFixed(1)
         : 0;
-      
-      const pendingGrading = submissions.filter(s => 
-        s.status === 'entregue' && 
-        assignments.some(a => a.id === s.assignment_id)
-      ).length;
-      
+
+      const pendingGrading = countPendingGradings(submissions, assignments);
+
       setStats({
-        teacher: teacherResults[0] || { full_name: userProfile?.full_name || currentUser.full_name, id: null },
+        teacher: teacherResults[0] || { full_name: userProfile?.full_name || currentUser.email, id: null },
+        senderType: userProfile?.profile_type || (teacherId ? 'professor' : 'coordenador'),
         isAdminView: !teacherId,
         totalClasses: classes.length,
         totalStudents,
@@ -93,9 +81,8 @@ export default function TeacherPortal() {
         grades,
         attendance,
         assignments,
-        submissions
+        submissions,
       });
-      
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
     } finally {
@@ -244,7 +231,10 @@ export default function TeacherPortal() {
         </TabsContent>
 
         <TabsContent value="communication">
-          <CommunicationCenter teacherId={stats.teacher.id} classes={stats.classes} />
+          <CommunicationCenter
+            classes={stats.classes}
+            senderType={stats.senderType}
+          />
         </TabsContent>
       </Tabs>
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { UserPlus, User, MapPin, BookOpen, Users, Paperclip, CheckCircle, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,11 +9,18 @@ import SectionAddress from '@/components/enrollment/SectionAddress';
 import SectionAcademic from '@/components/enrollment/SectionAcademic';
 import SectionGuardian from '@/components/enrollment/SectionGuardian';
 import SectionAttachments from '@/components/enrollment/SectionAttachments';
-import { ClassApi, StudentApi } from '@/api/supabaseApi';
+import { ClassApi } from '@/api/supabaseApi';
+import {
+  createEnrollmentWithAccess,
+  formatAdminRequestErrorMessage,
+} from '@/lib/supabaseAdmin';
 import {
   validateCPF, validateGmail, validatePhone, validateCEP,
   validateDate, toISODate, generateRA
 } from '@/components/enrollment/enrollmentUtils';
+import { buildEnrollmentMutationInput } from '@/lib/contracts/enrollment';
+import { toast } from 'sonner';
+import { deleteStorageFiles } from '@/lib/storageFiles';
 
 
 const SECTIONS = [
@@ -41,6 +48,20 @@ export default function StudentEnrollment() {
   const [activeSection, setActiveSection] = useState('personal');
   const [saved, setSaved] = useState(false);
   const queryClient = useQueryClient();
+  const transientAttachmentsRef = useRef([]);
+  const committedAttachmentsRef = useRef(false);
+
+  useEffect(() => {
+    transientAttachmentsRef.current = data.attachments || [];
+  }, [data.attachments]);
+
+  useEffect(() => () => {
+    if (committedAttachmentsRef.current || transientAttachmentsRef.current.length === 0) return;
+
+    void deleteStorageFiles(transientAttachmentsRef.current).catch((error) => {
+      console.warn('[StudentEnrollment] Falha ao limpar anexos temporarios da matricula.', error);
+    });
+  }, []);
 
   const { data: classes = [] } = useQuery({
     queryKey: ['classes'],
@@ -48,76 +69,111 @@ export default function StudentEnrollment() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: (payload) => StudentApi.create(payload),
+    mutationFn: async (payload) => {
+      const enrollmentRequest = buildEnrollmentMutationInput({
+        student: payload,
+      });
+
+      const result = await createEnrollmentWithAccess({
+        student: enrollmentRequest.student,
+        access: enrollmentRequest.access,
+      });
+
+      return result.student;
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries(['students']);
+      committedAttachmentsRef.current = true;
+      transientAttachmentsRef.current = [];
+      queryClient.invalidateQueries({ queryKey: ['students'] });
       setSaved(true);
+    },
+    onError: (error) => {
+      if (error?.details?.attachmentsInvalidated) {
+        transientAttachmentsRef.current = [];
+        setData((currentData) => ({
+          ...currentData,
+          attachments: [],
+        }));
+      }
+
+      const baseMessage = formatAdminRequestErrorMessage(
+        error,
+        'Nao foi possivel salvar a matricula.'
+      );
+
+      toast.error(
+        error?.details?.attachmentsInvalidated
+          ? `${baseMessage} Os anexos foram revertidos e precisam ser reenviados.`
+          : baseMessage
+      );
     },
   });
 
   const validate = () => {
-    const e = {};
+    const nextErrors = {};
 
-    if (!data.full_name?.trim()) e.full_name = 'Nome obrigatório';
-    if (!data.cpf) e.cpf = 'CPF obrigatório';
-    else if (!validateCPF(data.cpf)) e.cpf = 'CPF inválido';
-    if (!data.email) e.email = 'E-mail obrigatório';
-    else if (!validateGmail(data.email)) e.email = 'Deve ser um e-mail @gmail.com';
-    if (!data.birth_date_display) e.birth_date = 'Data obrigatória';
-    else if (!validateDate(data.birth_date_display)) e.birth_date = 'Data inválida (DD/MM/AAAA)';
-    if (!data.gender) e.gender = 'Gênero obrigatório';
-    if (!data.nationality?.trim()) e.nationality = 'Nacionalidade obrigatória';
-    if (!data.place_of_birth?.trim()) e.place_of_birth = 'Naturalidade obrigatória';
-    if (!data.marital_status) e.marital_status = 'Estado civil obrigatório';
-    if (!data.phone) e.phone = 'Telefone obrigatório';
-    else if (!validatePhone(data.phone)) e.phone = 'Formato inválido: (XX) XXXX-XXXX';
-    if (data.mobile_phone && !validatePhone(data.mobile_phone)) e.mobile_phone = 'Formato inválido: (XX) XXXXX-XXXX';
+    if (!data.full_name?.trim()) nextErrors.full_name = 'Nome obrigatório';
+    if (!data.cpf) nextErrors.cpf = 'CPF obrigatório';
+    else if (!validateCPF(data.cpf)) nextErrors.cpf = 'CPF inválido';
+    if (!data.email) nextErrors.email = 'E-mail obrigatório';
+    else if (!validateGmail(data.email)) nextErrors.email = 'Deve ser um e-mail @gmail.com';
+    if (!data.birth_date_display) nextErrors.birth_date = 'Data obrigatória';
+    else if (!validateDate(data.birth_date_display)) nextErrors.birth_date = 'Data inválida (DD/MM/AAAA)';
+    if (!data.gender) nextErrors.gender = 'Gênero obrigatório';
+    if (!data.nationality?.trim()) nextErrors.nationality = 'Nacionalidade obrigatória';
+    if (!data.place_of_birth?.trim()) nextErrors.place_of_birth = 'Naturalidade obrigatória';
+    if (!data.marital_status) nextErrors.marital_status = 'Estado civil obrigatório';
+    if (!data.phone) nextErrors.phone = 'Telefone obrigatório';
+    else if (!validatePhone(data.phone)) nextErrors.phone = 'Formato inválido: (XX) XXXX-XXXX';
+    if (data.mobile_phone && !validatePhone(data.mobile_phone)) nextErrors.mobile_phone = 'Formato inválido: (XX) XXXXX-XXXX';
 
     // Address
     const addr = data.address || {};
-    if (!addr.street?.trim()) e['address.street'] = 'Logradouro obrigatório';
-    if (!addr.number?.trim()) e['address.number'] = 'Número obrigatório';
-    if (!addr.neighborhood?.trim()) e['address.neighborhood'] = 'Bairro obrigatório';
-    if (!addr.city?.trim()) e['address.city'] = 'Cidade obrigatória';
-    if (!addr.state) e['address.state'] = 'Estado obrigatório';
-    if (!addr.zip_code) e['address.zip_code'] = 'CEP obrigatório';
-    else if (!validateCEP(addr.zip_code)) e['address.zip_code'] = 'CEP inválido (XXXXX-XXX)';
+    if (!addr.street?.trim()) nextErrors['address.street'] = 'Logradouro obrigatório';
+    if (!addr.number?.trim()) nextErrors['address.number'] = 'Número obrigatório';
+    if (!addr.neighborhood?.trim()) nextErrors['address.neighborhood'] = 'Bairro obrigatório';
+    if (!addr.city?.trim()) nextErrors['address.city'] = 'Cidade obrigatória';
+    if (!addr.state) nextErrors['address.state'] = 'Estado obrigatório';
+    if (!addr.zip_code) nextErrors['address.zip_code'] = 'CEP obrigatório';
+    else if (!validateCEP(addr.zip_code)) nextErrors['address.zip_code'] = 'CEP inválido (XXXXX-XXX)';
 
     // Academic
-    if (!data.course) e.course = 'Curso obrigatório';
-    if (!data.entry_period) e.entry_period = 'Período obrigatório';
-    if (!data.entry_method) e.entry_method = 'Forma de ingresso obrigatória';
+    if (!data.course) nextErrors.course = 'Curso obrigatório';
+    if (!data.entry_period) nextErrors.entry_period = 'Período obrigatório';
+    if (!data.entry_method) nextErrors.entry_method = 'Forma de ingresso obrigatória';
 
     // Guardian
-    if (!data.guardian_name?.trim()) e.guardian_name = 'Nome do responsável obrigatório';
-    if (!data.guardian_cpf) e.guardian_cpf = 'CPF do responsável obrigatório';
-    else if (!validateCPF(data.guardian_cpf)) e.guardian_cpf = 'CPF do responsável inválido';
-    if (!data.guardian_relationship) e.guardian_relationship = 'Parentesco obrigatório';
-    if (!data.guardian_phone) e.guardian_phone = 'Telefone do responsável obrigatório';
-    else if (!validatePhone(data.guardian_phone)) e.guardian_phone = 'Formato inválido: (XX) XXXX-XXXX';
-    if (data.guardian_mobile && !validatePhone(data.guardian_mobile)) e.guardian_mobile = 'Formato inválido';
+    if (!data.guardian_name?.trim()) nextErrors.guardian_name = 'Nome do responsável obrigatório';
+    if (!data.guardian_cpf) nextErrors.guardian_cpf = 'CPF do responsável obrigatório';
+    else if (!validateCPF(data.guardian_cpf)) nextErrors.guardian_cpf = 'CPF do responsável inválido';
+    if (!data.guardian_relationship) nextErrors.guardian_relationship = 'Parentesco obrigatório';
+    if (!data.guardian_phone) nextErrors.guardian_phone = 'Telefone do responsável obrigatório';
+    else if (!validatePhone(data.guardian_phone)) nextErrors.guardian_phone = 'Formato inválido: (XX) XXXX-XXXX';
+    if (data.guardian_mobile && !validatePhone(data.guardian_mobile)) nextErrors.guardian_mobile = 'Formato inválido';
 
     // Attachments descriptions
     (data.attachments || []).forEach((att, i) => {
-      if (!att.description?.trim()) e[`attachment_${i}`] = 'Descrição do arquivo obrigatória';
+      if (!att.description?.trim()) nextErrors[`attachment_${i}`] = 'Descrição do arquivo obrigatória';
     });
 
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    setErrors(nextErrors);
+    return nextErrors;
   };
 
   const handleSave = () => {
-    if (!validate()) {
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
       // Jump to first section with error
       const sectionMap = {
         personal: ['full_name','cpf','email','birth_date','gender','nationality','place_of_birth','marital_status','phone','mobile_phone'],
         address:  ['address.street','address.number','address.neighborhood','address.city','address.state','address.zip_code'],
         academic: ['course','entry_period','entry_method'],
         guardian: ['guardian_name','guardian_cpf','guardian_relationship','guardian_phone'],
-        attachments: [],
+        attachments: (data.attachments || []).map((_, i) => `attachment_${i}`),
       };
       for (const [sec, keys] of Object.entries(sectionMap)) {
-        if (keys.some(k => errors[k])) { setActiveSection(sec); break; }
+        if (keys.some(k => validationErrors[k])) { setActiveSection(sec); break; }
       }
       return;
     }

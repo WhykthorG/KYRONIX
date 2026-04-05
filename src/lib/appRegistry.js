@@ -1,37 +1,22 @@
 import { lazy } from 'react';
+import { ALL_APP_ENTRIES } from '@/lib/appManifest';
 
 /**
- * appRegistry.js — Lazy-loaded page component registry.
+ * appRegistry.js — Registro de componentes lazy-loaded.
  *
- * Each entry maps a page key (used in ALL_APPS) to a React.lazy component.
- * The chunk for each page is only downloaded when the user first opens it.
+ * Derivado automaticamente de appManifest.js.
+ * Cada chave é o `page` da entrada do manifesto; o valor é um React.lazy.
  *
- * This REPLACES the old iframe-based rendering that created a full SPA
- * instance per window.
+ * NÃO edite este arquivo manualmente — adicione apps em appManifest.js.
  */
-const appRegistry = {
-  Dashboard:        lazy(() => import('@/pages/Dashboard')),
-  Students:         lazy(() => import('@/pages/Students')),
-  Teachers:         lazy(() => import('@/pages/Teachers')),
-  Classes:          lazy(() => import('@/pages/Classes')),
-  Subjects:         lazy(() => import('@/pages/Subjects')),
-  Grades:           lazy(() => import('@/pages/Grades')),
-  Attendance:       lazy(() => import('@/pages/Attendance')),
-  Assignments:      lazy(() => import('@/pages/Assignments')),
-  SchoolCalendar:   lazy(() => import('@/pages/SchoolCalendar')),
-  TeacherCalendar:  lazy(() => import('@/pages/TeacherCalendar')),
-  Messages:         lazy(() => import('@/pages/Messages')),
-  LibraryPage:      lazy(() => import('@/pages/LibraryPage')),
-  Reports:          lazy(() => import('@/pages/Reports')),
-  Diary:            lazy(() => import('@/pages/Diary')),
-  StudentGoals:     lazy(() => import('@/pages/StudentGoals')),
-  TeacherPortal:    lazy(() => import('@/pages/TeacherPortal')),
-  AcademicRecord:   lazy(() => import('@/pages/AcademicRecord')),
-  TeacherHomework:  lazy(() => import('@/pages/TeacherHomework')),
-  StudentHomework:  lazy(() => import('@/pages/StudentHomework')),
-  Registration:     lazy(() => import('@/pages/Registration')),
-  UserManagement:   lazy(() => import('@/pages/UserManagement')),
-  SettingsPage:     lazy(() => import('@/pages/SettingsPage')),
-};
+const appRegistry = Object.fromEntries(
+  ALL_APP_ENTRIES.map(app => [app.page, lazy(app.load)])
+);
+
+// Desktop é rota especial não listada no manifesto de apps
+appRegistry.Desktop = lazy(() => import('@/pages/Desktop'));
+
+// StudentEnrollment é página auxiliar de rota, não um app do desktop
+appRegistry.StudentEnrollment = lazy(() => import('@/pages/StudentEnrollment'));
 
 export default appRegistry;

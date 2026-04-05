@@ -4,34 +4,36 @@ import { cn } from "@/lib/utils";
 
 export default function StatsCard({ title, value, subtitle, icon: Icon, trend, trendUp, color = "indigo" }) {
   const colorClasses = {
-    indigo: "bg-indigo-50 text-indigo-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    rose: "bg-rose-50 text-rose-600",
-    blue: "bg-blue-50 text-blue-600",
-    purple: "bg-purple-50 text-purple-600",
+    indigo: "bg-[hsl(var(--feedback-info-bg))] text-[hsl(var(--feedback-info-fg))]",
+    emerald: "bg-[hsl(var(--feedback-success-bg))] text-[hsl(var(--feedback-success-fg))]",
+    amber: "bg-[hsl(var(--feedback-warning-bg))] text-[hsl(var(--feedback-warning-fg))]",
+    rose: "bg-[hsl(var(--feedback-danger-bg))] text-[hsl(var(--feedback-danger-fg))]",
+    blue: "bg-[hsl(var(--accent))] text-primary",
+    purple: "bg-[hsl(var(--accent))] text-[hsl(var(--chart-4))]",
   };
 
   return (
-    <Card className="p-6 hover:shadow-lg transition-shadow duration-300">
+    <Card className="app-metric-card">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">{title}</p>
-          <p className="text-3xl font-bold text-slate-900 mt-2">{value}</p>
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="mt-3 text-3xl font-bold text-foreground">{value}</p>
           {subtitle && (
-            <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           )}
           {trend && (
             <div className={cn(
-              "flex items-center gap-1 mt-2 text-sm font-medium",
-              trendUp ? "text-emerald-600" : "text-rose-600"
+              "mt-3 flex items-center gap-1 text-sm font-medium",
+              trendUp
+                ? "text-[hsl(var(--feedback-success-fg))]"
+                : "text-[hsl(var(--feedback-danger-fg))]"
             )}>
               <span>{trendUp ? "↑" : "↓"} {trend}</span>
-              <span className="text-slate-400">vs mês anterior</span>
+              <span className="text-muted-foreground">vs período anterior</span>
             </div>
           )}
         </div>
-        <div className={cn("p-3 rounded-xl", colorClasses[color])}>
+        <div className={cn("rounded-2xl p-3.5 shadow-[var(--shadow-soft)]", colorClasses[color])}>
           <Icon className="w-6 h-6" />
         </div>
       </div>

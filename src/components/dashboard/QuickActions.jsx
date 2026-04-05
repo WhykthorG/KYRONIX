@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   UserPlus, FileText, MessageSquare, Calendar,
@@ -9,37 +8,54 @@ import {
 import { cn } from "@/lib/utils";
 
 const actions = [
-  { name: 'Novo Aluno', icon: UserPlus, page: 'Registration?mode=matricula', color: 'bg-indigo-500' },
-  { name: 'Lançar Notas', icon: ClipboardList, page: 'Grades', color: 'bg-emerald-500' },
-  { name: 'Frequência', icon: Clock, page: 'Attendance', color: 'bg-blue-500' },
-  { name: 'Nova Atividade', icon: FileText, page: 'Assignments', color: 'bg-purple-500' },
-  { name: 'Comunicado', icon: MessageSquare, page: 'Messages', color: 'bg-amber-500' },
-  { name: 'Biblioteca', icon: BookOpen, page: 'LibraryPage', color: 'bg-cyan-500' },
-  { name: 'Calendário', icon: Calendar, page: 'SchoolCalendar', color: 'bg-orange-500' },
+  { name: 'Novo Aluno', icon: UserPlus, appId: 'registration', route: '/Registration', appProps: { initialModeProp: 'matricula' }, color: 'bg-[hsl(var(--feedback-info-bg))] text-[hsl(var(--feedback-info-fg))]' },
+  { name: 'Lançar Notas', icon: ClipboardList, appId: 'grades', route: '/Grades', color: 'bg-[hsl(var(--feedback-success-bg))] text-[hsl(var(--feedback-success-fg))]' },
+  { name: 'Chamada', icon: Clock, appId: 'attendance', route: '/Attendance', color: 'bg-[hsl(var(--accent))] text-primary' },
+  { name: 'Nova Atividade', icon: FileText, appId: 'assignments', route: '/Assignments', color: 'bg-[hsl(var(--chart-4)/0.16)] text-[hsl(var(--chart-4))]' },
+  { name: 'Comunicado', icon: MessageSquare, appId: 'messages', route: '/Messages', color: 'bg-[hsl(var(--feedback-warning-bg))] text-[hsl(var(--feedback-warning-fg))]' },
+  { name: 'Biblioteca', icon: BookOpen, appId: 'library', route: '/LibraryPage', color: 'bg-[hsl(var(--chart-5)/0.14)] text-[hsl(var(--chart-5))]' },
+  { name: 'Calendário', icon: Calendar, appId: 'schoolcalendar', route: '/SchoolCalendar', color: 'bg-[hsl(var(--feedback-danger-bg))] text-[hsl(var(--feedback-danger-fg))]' },
 ];
 
-export default function QuickActions() {
+export default function QuickActions({ openApp }) {
+  const navigate = useNavigate();
+
+  const handleAction = (action) => {
+    if (openApp) {
+      openApp(action.appId, action.appProps);
+      return;
+    }
+
+    navigate('/Desktop', {
+      state: {
+        desktopOpenAppId: action.appId,
+        desktopOpenAppProps: action.appProps || undefined,
+      },
+    });
+  };
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Ações Rápidas</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
           {actions.map((action) => (
-            <Link
+            <button
               key={action.name}
-              to={createPageUrl(action.page)}
-              className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 transition-colors group"
+              type="button"
+              onClick={() => handleAction(action)}
+              className="group flex min-h-[124px] flex-col items-center justify-center gap-3 rounded-[calc(var(--radius)+2px)] border border-border/75 bg-card/70 p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-accent/45"
             >
               <div className={cn(
-                "w-12 h-12 rounded-xl flex items-center justify-center text-white transition-transform group-hover:scale-110",
+                "flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105",
                 action.color
               )}>
                 <action.icon className="w-6 h-6" />
               </div>
-              <span className="text-xs font-medium text-slate-600 text-center">{action.name}</span>
-            </Link>
+              <span className="text-xs font-semibold leading-5 text-foreground">{action.name}</span>
+            </button>
           ))}
         </div>
       </CardContent>

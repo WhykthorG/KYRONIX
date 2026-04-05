@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import DataTable from '@/components/common/DataTable';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -18,11 +18,30 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import BulkImportDialog from '@/components/common/BulkImportDialog';
+import PageHeader from '@/components/common/PageHeader';
 import { ClassApi, StudentApi } from '@/api/supabaseApi';
 import { usePermissions } from '@/components/hooks/usePermissions';
 import { useLocation } from 'react-router-dom';
-import { validateCPF, formatCPF, formatPhone, validatePhone, normalizeEmail, validateEmail, formatName, validateName, formatDateInput, validateDate, formatCEP, validateCEP } from '@/lib/validators';
+import {
+  createEnrollmentWithAccess,
+  formatAdminRequestErrorMessage,
+} from '@/lib/supabaseAdmin';
+import {
+  buildEnrollmentMutationInput,
+  buildEnrollmentRegularizationPayload,
+  canManageEnrollmentRegularization,
+  canRegularizeEnrollment,
+  countStudentsBlockedForRegularization,
+  ENROLLMENT_STATUSES,
+  filterStudentsPendingRegularization,
+  getEnrollmentRegularizationIssues,
+} from '@/lib/contracts/enrollment';
+import {
+  canAccessDashboard,
+  canWriteStudents,
+} from '@/lib/contracts/access';
 import { CPFInput, PhoneInput, EmailInput, NameInput, DateInput, CEPInput } from '@/components/common/ValidatedInput';
+import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 
 const STUDENT_SCHEMA = {
   type: 'object',
@@ -35,6 +54,12 @@ const STUDENT_SCHEMA = {
   },
 };
 const STUDENT_PREVIEW_COLS = ['full_name', 'birth_date', 'cpf', 'email', 'current_grade', 'shift', 'guardian_name'];
+const STUDENT_FILTERS = {
+  ALL: 'all',
+  PENDING_REGULARIZATION: 'pending_regularization',
+  ACTIVE: 'active',
+  PENDING_OR_INACTIVE: 'pending_or_inactive',
+};
 
 const SECTIONS = [
   { id: 'personal', label: 'Dados Pessoais', icon: User },
@@ -279,24 +304,52 @@ function StudentForm({ initialData, isEdit, classes, onBack, onSave, isSaving })
   );
 }
 
-export default function Students() {
+export default function Students({ globalSearch }) {
   const { profileType } = usePermissions();
   const location = useLocation();
   const [view, setView] = useState('list');
   const [search, setSearch] = useState('');
+  const [studentFilter, setStudentFilter] = useState(STUDENT_FILTERS.ALL);
   const [showDetails, setShowDetails] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [highlightedStudentId, setHighlightedStudentId] = useState(null);
   const [savedData, setSavedData] = useState(null);
+  const [regularizingStudentId, setRegularizingStudentId] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: students = [], isLoading } = useQuery({ queryKey: ['students'], queryFn: () => StudentApi.list('-created_at') });
   const { data: classes = [] } = useQuery({ queryKey: ['classes'], queryFn: () => ClassApi.list() });
 
   const createMutation = useMutation({
-    mutationFn: (data) => StudentApi.create(data),
-    onSuccess: (_, vars) => { queryClient.invalidateQueries({ queryKey: ['students'] }); setSavedData(vars); setView('success'); },
-    onError: () => toast.error('Erro ao cadastrar aluno.'),
+    mutationFn: async (data) => {
+      const enrollmentRequest = buildEnrollmentMutationInput({
+        student: {
+          ...data,
+          medical_conditions: data.medical_conditions || data.health_conditions || null,
+          enrollment_date: data.enrollment_date || new Date().toISOString().split('T')[0],
+        },
+      });
+
+      const result = await createEnrollmentWithAccess({
+        student: enrollmentRequest.student,
+        access: enrollmentRequest.access,
+      });
+
+      return {
+        student: result.student,
+        submittedData: data,
+      };
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      setSavedData(result?.submittedData || null);
+      setView('success');
+    },
+    onError: (error) => toast.error(formatAdminRequestErrorMessage(
+      error,
+      'Erro ao cadastrar aluno.'
+    )),
   });
 
   const updateMutation = useMutation({
@@ -308,6 +361,26 @@ export default function Students() {
   const deleteMutation = useMutation({
     mutationFn: (id) => StudentApi.delete(id),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['students'] }); toast.success('Aluno removido.'); },
+  });
+
+  const regularizeEnrollmentMutation = useMutation({
+    mutationFn: ({ id, data }) => StudentApi.update(id, data),
+    onMutate: ({ id }) => {
+      setRegularizingStudentId(id);
+    },
+    onSuccess: (updatedStudent) => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      setSelectedStudent((currentStudent) => (
+        currentStudent?.id === updatedStudent.id ? updatedStudent : currentStudent
+      ));
+      toast.success('Matrícula regularizada com sucesso.');
+    },
+    onError: (error) => {
+      toast.error(error?.message || 'Não foi possível regularizar a matrícula.');
+    },
+    onSettled: () => {
+      setRegularizingStudentId(null);
+    },
   });
 
   const bulkImportMutation = useMutation({
@@ -323,18 +396,88 @@ export default function Students() {
     else { createMutation.mutate({ ...payload, enrollment_status: payload.enrollment_status || 'pendente' }); }
   };
 
+  const handleRegularizeEnrollment = (student) => {
+    const issues = getEnrollmentRegularizationIssues(student);
+
+    if (issues.length > 0) {
+      toast.error(issues[0]);
+      return;
+    }
+
+    regularizeEnrollmentMutation.mutate({
+      id: student.id,
+      data: buildEnrollmentRegularizationPayload(student, {
+        actorName: profileType || 'gestao',
+        now: new Date(),
+      }),
+    });
+  };
+
   const isSaving = createMutation.isPending || updateMutation.isPending;
-  const canAccessDashboard = ['coordenador', 'secretario', 'administrador'].includes(profileType);
+  const canSeeDashboard = canAccessDashboard(profileType);
+  const canManageRegularizations = canManageEnrollmentRegularization(profileType);
+  const canWriteStudentRecords = canWriteStudents(profileType);
   const cameFromDashboard = Boolean(
     location.state?.fromDashboard || sessionStorage.getItem('route_previous') === '/Dashboard'
   );
-  const showDashboardBack = canAccessDashboard && cameFromDashboard;
+  const showDashboardBack = canSeeDashboard && cameFromDashboard;
 
-  const filtered = students.filter(s =>
-    s.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-    s.registration_number?.toLowerCase().includes(search.toLowerCase()) ||
-    s.email?.toLowerCase().includes(search.toLowerCase())
+  const searchedStudents = useMemo(() => (
+    students.filter((student) =>
+      student.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+      student.registration_number?.toLowerCase().includes(search.toLowerCase()) ||
+      student.email?.toLowerCase().includes(search.toLowerCase())
+    )
+  ), [students, search]);
+
+  const studentsPendingRegularization = useMemo(
+    () => filterStudentsPendingRegularization(searchedStudents, profileType),
+    [searchedStudents, profileType]
   );
+
+  const blockedRegularizationCount = useMemo(
+    () => countStudentsBlockedForRegularization(searchedStudents, profileType),
+    [searchedStudents, profileType]
+  );
+
+  const readyRegularizationCount = studentsPendingRegularization.length - blockedRegularizationCount;
+
+  const filtered = useMemo(() => {
+    switch (studentFilter) {
+      case STUDENT_FILTERS.PENDING_REGULARIZATION:
+        return studentsPendingRegularization;
+      case STUDENT_FILTERS.ACTIVE:
+        return searchedStudents.filter((student) => student.enrollment_status === ENROLLMENT_STATUSES.ACTIVE);
+      case STUDENT_FILTERS.PENDING_OR_INACTIVE:
+        return searchedStudents.filter((student) => (
+          [ENROLLMENT_STATUSES.PENDING, ENROLLMENT_STATUSES.INACTIVE].includes(student.enrollment_status)
+        ));
+      default:
+        return searchedStudents;
+    }
+  }, [searchedStudents, studentFilter, studentsPendingRegularization]);
+
+  useGlobalSearchNavigation({
+    entityKey: 'students',
+    globalSearch,
+    isReady: !isLoading,
+    onNavigate: ({ query, recordId }) => {
+      const matchedStudent = students.find((student) => student.id === recordId) || null;
+      setView('list');
+      setStudentFilter(STUDENT_FILTERS.ALL);
+      setSearch(query || '');
+      setHighlightedStudentId(recordId || null);
+      setSelectedStudent(matchedStudent);
+      setShowDetails(Boolean(matchedStudent));
+    },
+  });
+
+  const emptyMessageByFilter = {
+    [STUDENT_FILTERS.ALL]: 'Nenhum aluno encontrado',
+    [STUDENT_FILTERS.PENDING_REGULARIZATION]: 'Nenhuma matrícula pendente de regularização para os filtros atuais.',
+    [STUDENT_FILTERS.ACTIVE]: 'Nenhum aluno ativo encontrado para os filtros atuais.',
+    [STUDENT_FILTERS.PENDING_OR_INACTIVE]: 'Nenhum aluno pendente ou inativo encontrado para os filtros atuais.',
+  };
 
   const columns = [
     { key: 'full_name', label: 'Aluno', render: (row) => (
@@ -346,6 +489,16 @@ export default function Students() {
         <div>
           <p className="font-medium text-slate-900">{row.full_name}</p>
           <p className="text-sm text-slate-500">{row.registration_number || 'Sem matrícula'}</p>
+          {canManageRegularizations && canRegularizeEnrollment(row, profileType) && (
+            <p className={cn(
+              'mt-1 text-xs font-medium',
+              getEnrollmentRegularizationIssues(row).length > 0 ? 'text-amber-700' : 'text-emerald-700'
+            )}>
+              {getEnrollmentRegularizationIssues(row).length > 0
+                ? 'Regularização bloqueada por dados acadêmicos pendentes'
+                : 'Pronto para regularização'}
+            </p>
+          )}
         </div>
       </div>
     )},
@@ -356,8 +509,30 @@ export default function Students() {
     { key: 'actions', label: 'Ações', render: (row) => (
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedStudent(row); setShowDetails(true); }}><Eye className="w-4 h-4 text-slate-500" /></Button>
-        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedStudent(row); setView('edit'); }}><Edit className="w-4 h-4 text-slate-500" /></Button>
-        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); if (confirm('Excluir este aluno?')) deleteMutation.mutate(row.id); }}><Trash2 className="w-4 h-4 text-rose-500" /></Button>
+        {canWriteStudentRecords && (
+          <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setSelectedStudent(row); setView('edit'); }}><Edit className="w-4 h-4 text-slate-500" /></Button>
+        )}
+        {canRegularizeEnrollment(row, profileType) && (
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Regularizar matrícula"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleRegularizeEnrollment(row);
+            }}
+            disabled={regularizeEnrollmentMutation.isPending && regularizingStudentId === row.id}
+          >
+            {regularizeEnrollmentMutation.isPending && regularizingStudentId === row.id ? (
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+            ) : (
+              <CheckCircle className="w-4 h-4 text-emerald-600" />
+            )}
+          </Button>
+        )}
+        {canWriteStudentRecords && (
+          <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); if (confirm('Excluir este aluno?')) deleteMutation.mutate(row.id); }}><Trash2 className="w-4 h-4 text-rose-500" /></Button>
+        )}
       </div>
     )},
   ];
@@ -378,29 +553,128 @@ export default function Students() {
     );
   }
 
-  if (view === 'new' || view === 'edit') {
+  if ((view === 'new' || view === 'edit') && canWriteStudentRecords) {
     return <StudentForm initialData={view === 'edit' ? selectedStudent : null} isEdit={view === 'edit'} classes={classes} onBack={() => { setView('list'); setSelectedStudent(null); }} onSave={handleSave} />;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          {showDashboardBack && (
-            <button onClick={() => window.history.back()} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-1 -ml-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"><ChevronLeft className="w-4 h-4" /> Dashboard</button>
-          )}
-          <h1 className="text-2xl font-bold text-slate-900">Alunos</h1>
-          <p className="text-slate-500">{students.length} alunos cadastrados</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowImport(true)}><Upload className="w-4 h-4 mr-2" /> Importar CSV/Excel</Button>
-          <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { window.location.href = '/Registration?mode=matricula'; }}>+ Novo Aluno</Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Alunos"
+        subtitle={`${students.length} aluno(s) cadastrado(s) e disponíveis para consulta e edição.`}
+        backTo={showDashboardBack ? '/Dashboard' : undefined}
+        action={canWriteStudentRecords ? () => { window.location.href = '/Registration?mode=matricula'; } : undefined}
+        actionLabel={canWriteStudentRecords ? 'Novo Aluno' : undefined}
+      >
+        {canWriteStudentRecords && (
+          <Button variant="outline" onClick={() => setShowImport(true)}>
+            <Upload className="w-4 h-4 mr-2" /> Importar CSV/Excel
+          </Button>
+        )}
+      </PageHeader>
 
-      <DataTable columns={columns} data={filtered} isLoading={isLoading} searchPlaceholder="Buscar por nome, matrícula ou e-mail..." searchValue={search} onSearchChange={setSearch} emptyMessage="Nenhum aluno encontrado" />
+      {canManageRegularizations && (
+        <>
+          <div className="app-metric-grid">
+            <button
+              type="button"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.PENDING_REGULARIZATION)}
+              className={cn(
+                'app-surface-card p-5 text-left transition-all hover:-translate-y-0.5',
+                studentFilter === STUDENT_FILTERS.PENDING_REGULARIZATION && 'ring-2 ring-primary/25'
+              )}
+            >
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[hsl(var(--feedback-warning-fg))]">
+                Pendentes de regularização
+              </p>
+              <p className="text-3xl font-bold text-foreground">{studentsPendingRegularization.length}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Matrículas que ainda exigem ação da gestão.
+              </p>
+            </button>
 
-      <BulkImportDialog open={showImport} onOpenChange={setShowImport} entityName="Alunos" schema={STUDENT_SCHEMA} previewColumns={STUDENT_PREVIEW_COLS} onImport={(rows) => bulkImportMutation.mutate(rows)} isLoading={bulkImportMutation.isPending} />
+            <button
+              type="button"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.PENDING_REGULARIZATION)}
+              className={cn(
+                'app-surface-card border-[hsl(var(--feedback-success-fg)/0.14)] bg-[hsl(var(--feedback-success-bg))] p-5 text-left transition-all hover:-translate-y-0.5',
+                studentFilter === STUDENT_FILTERS.PENDING_REGULARIZATION && 'ring-2 ring-[hsl(var(--feedback-success-fg)/0.2)]'
+              )}
+            >
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[hsl(var(--feedback-success-fg))]">
+                Prontas para ativar
+              </p>
+              <p className="text-3xl font-bold text-[hsl(var(--feedback-success-fg))]">{readyRegularizationCount}</p>
+              <p className="mt-2 text-sm text-[hsl(var(--feedback-success-fg))]">
+                Já têm turma e série informadas.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.PENDING_REGULARIZATION)}
+              className={cn(
+                'app-surface-card border-[hsl(var(--feedback-warning-fg)/0.14)] bg-[hsl(var(--feedback-warning-bg))] p-5 text-left transition-all hover:-translate-y-0.5',
+                studentFilter === STUDENT_FILTERS.PENDING_REGULARIZATION && 'ring-2 ring-[hsl(var(--feedback-warning-fg)/0.2)]'
+              )}
+            >
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[hsl(var(--feedback-warning-fg))]">
+                Bloqueadas por cadastro
+              </p>
+              <p className="text-3xl font-bold text-[hsl(var(--feedback-warning-fg))]">{blockedRegularizationCount}</p>
+              <p className="mt-2 text-sm text-[hsl(var(--feedback-warning-fg))]">
+                Precisam de turma ou série antes da regularização.
+              </p>
+            </button>
+          </div>
+
+          <div className="app-surface-card flex flex-wrap items-center gap-2 p-4">
+            <Button
+              variant={studentFilter === STUDENT_FILTERS.ALL ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.ALL)}
+            >
+              Todos ({searchedStudents.length})
+            </Button>
+            <Button
+              variant={studentFilter === STUDENT_FILTERS.PENDING_REGULARIZATION ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.PENDING_REGULARIZATION)}
+            >
+              Regularização pendente ({studentsPendingRegularization.length})
+            </Button>
+            <Button
+              variant={studentFilter === STUDENT_FILTERS.ACTIVE ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.ACTIVE)}
+            >
+              Ativos ({searchedStudents.filter((student) => student.enrollment_status === ENROLLMENT_STATUSES.ACTIVE).length})
+            </Button>
+            <Button
+              variant={studentFilter === STUDENT_FILTERS.PENDING_OR_INACTIVE ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setStudentFilter(STUDENT_FILTERS.PENDING_OR_INACTIVE)}
+            >
+              Pendentes/Inativos ({searchedStudents.filter((student) => [ENROLLMENT_STATUSES.PENDING, ENROLLMENT_STATUSES.INACTIVE].includes(student.enrollment_status)).length})
+            </Button>
+          </div>
+        </>
+      )}
+
+      <DataTable
+        columns={columns}
+        data={filtered}
+        isLoading={isLoading}
+        searchPlaceholder="Buscar por nome, matrícula ou e-mail..."
+        searchValue={search}
+        onSearchChange={setSearch}
+        highlightedRowId={highlightedStudentId}
+        emptyMessage={emptyMessageByFilter[studentFilter]}
+      />
+
+      {canWriteStudentRecords && (
+        <BulkImportDialog open={showImport} onOpenChange={setShowImport} entityName="Alunos" schema={STUDENT_SCHEMA} previewColumns={STUDENT_PREVIEW_COLS} onImport={(rows) => bulkImportMutation.mutate(rows)} isLoading={bulkImportMutation.isPending} />
+      )}
 
       <Dialog open={showDetails} onOpenChange={setShowDetails}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
@@ -427,10 +701,34 @@ export default function Students() {
                   ['Tel. Responsável', selectedStudent.guardian_phone || '-'],
                 ].map(([k, v]) => <div key={k}><p className="text-slate-500 text-xs">{k}</p><p className="font-medium text-slate-800">{v}</p></div>)}
               </div>
+              {canRegularizeEnrollment(selectedStudent, profileType) && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+                  <p className="font-semibold">Matrícula aguardando regularização</p>
+                  <p className="mt-1">
+                    Esta ação ativa o vínculo do aluno e libera o uso normal dos módulos acadêmicos que dependem de matrícula ativa.
+                  </p>
+                </div>
+              )}
               <div className="flex gap-2 pt-2 border-t">
-                <Button className="flex-1 bg-indigo-600 hover:bg-indigo-700" onClick={() => { setShowDetails(false); setView('edit'); }}>
-                  <Edit className="w-4 h-4 mr-2" /> Editar
-                </Button>
+                {canRegularizeEnrollment(selectedStudent, profileType) && (
+                  <Button
+                    variant="outline"
+                    className="flex-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                    onClick={() => handleRegularizeEnrollment(selectedStudent)}
+                    disabled={regularizeEnrollmentMutation.isPending}
+                  >
+                    {regularizeEnrollmentMutation.isPending && regularizingStudentId === selectedStudent.id ? (
+                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Regularizando...</>
+                    ) : (
+                      <><CheckCircle className="w-4 h-4 mr-2" /> Regularizar Matrícula</>
+                    )}
+                  </Button>
+                )}
+                {canWriteStudentRecords && (
+                  <Button className="flex-1 bg-indigo-600 hover:bg-indigo-700" onClick={() => { setShowDetails(false); setView('edit'); }}>
+                    <Edit className="w-4 h-4 mr-2" /> Editar
+                  </Button>
+                )}
               </div>
             </div>
           )}
