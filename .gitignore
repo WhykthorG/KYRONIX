@@ -73,3 +73,20 @@ api/observability/
 
 # Arquivo de configuração local de ambiente (segredo)
 .env.local
+
+# Arquivos locais e binários adicionais
+codex*
+codex.cmd
+codex.ps1
+TCC*.rar
+patch.txt
+**/*.rar
+**/*.tmp
+**/*.bak
+
+# Diretórios de documentação, testes e planejamento (não essenciais para funcionamento)
+docs/
+tests/
+output/
+plano/
+plano2/

@@ -1,0 +1,32 @@
+export const ASSIGNMENT_STATUSES = Object.freeze({
+  DRAFT: 'rascunho',
+  PUBLISHED: 'publicado',
+  CLOSED: 'encerrado',
+  ARCHIVED: 'arquivado',
+});
+
+const VALID_ASSIGNMENT_STATUSES = new Set(Object.values(ASSIGNMENT_STATUSES));
+const LEGACY_ASSIGNMENT_ALIASES = Object.freeze({
+  publicada: ASSIGNMENT_STATUSES.PUBLISHED,
+});
+
+export function normalizeAssignmentStatus(value) {
+  const normalized = LEGACY_ASSIGNMENT_ALIASES[value] ?? value;
+  return VALID_ASSIGNMENT_STATUSES.has(normalized) ? normalized : null;
+}
+
+export function buildPublishedAssignmentUpdate(assignment, now = new Date().toISOString()) {
+  if (!assignment?.id) {
+    throw new Error('Atividade inválida para publicação.');
+  }
+
+  return {
+    ...assignment,
+    status: ASSIGNMENT_STATUSES.PUBLISHED,
+    published_at: now,
+  };
+}
+
+export function isAssignmentPublished(assignment) {
+  return normalizeAssignmentStatus(assignment?.status) === ASSIGNMENT_STATUSES.PUBLISHED;
+}

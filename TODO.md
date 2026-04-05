@@ -1,14 +1,9 @@
-# TODO: Fix grades.assignment_id FK Error
+# TODO: Update .gitignore for non-essential files
 
-## Plan Status
-- [x] Analyze error and files (search_files, read_file)
-- [x] Create detailed fix plan
-- [x] User confirmed plan
-- [ ] Create TODO.md ✅
-- [x] Edit supabase/a_junção - Move assignments table before grades ✅
-- [x] Edit supabase/a_junção - Reposition submissions table ✅
-- [ ] Verify indexes and triggers remain correct
-- [ ] Test corrected migration
-- [ ] attempt_completion
+- [x] Create TODO.md with steps
+- [x] Edit .gitignore to add ignores for docs/, tests/, output/, plano/, plano2/, codex*, TCC*.rar, patch.txt, **/*.rar
+- [x] Verify with `git status`
+- [x] Update TODO.md with completion
+- [x] Complete task
 
-**Next step:** Reorder table creation blocks in supabase/a_junção
+All non-essential files are now ignored in .gitignore. Verified with git status - no docs/, tests/, etc. appear.

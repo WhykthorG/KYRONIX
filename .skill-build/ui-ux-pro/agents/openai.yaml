@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI-UX-PRO"
+  short_description: "Searchable UI/UX design playbook"
+  default_prompt: "Use $ui-ux-pro to propose a design system and review this interface."
