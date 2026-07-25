@@ -1,0 +1,5202 @@
+{
+  "communities": {
+    "0": [
+      "ai_enrollment_risk",
+      "ai_message_summary",
+      "concept_desktop_shell",
+      "configuracoes",
+      "contract_system_events",
+      "doc_implementation_plan",
+      "doc_plano_performance",
+      "doc_premium_foundation",
+      "event_access_reset",
+      "event_enrollment_created",
+      "event_enrollment_doc_pending",
+      "event_message_posted",
+      "file_app_registry",
+      "file_appregistry_js",
+      "file_desktop_jsx",
+      "file_eslint_config",
+      "file_i18n_index_js",
+      "file_mobile_shell",
+      "file_mobileshell_jsx",
+      "file_notifications_js",
+      "file_notifications_server",
+      "file_render_profiler",
+      "file_settings_js",
+      "file_settings_page_jsx",
+      "file_start_menu",
+      "file_startmenu_jsx",
+      "file_taskbar_jsx",
+      "file_use_array_state",
+      "file_use_now",
+      "file_virtualized_table",
+      "file_window_jsx",
+      "hook_use_desktop_shortcuts_layout",
+      "hook_use_guardian_link_editor",
+      "hook_use_mobile_shell_env",
+      "hook_use_mobile_shell_notifications",
+      "hook_use_teacher_calendar_data",
+      "hook_use_user_management_data",
+      "hook_use_workspace_persistence",
+      "i18next",
+      "idiomas",
+      "job_notification_dispatch"
+    ],
+    "1": [
+      "biblioteca",
+      "calendario_escolar",
+      "calendario_provas",
+      "cypress",
+      "doc_auditoria_funcionamento",
+      "doc_auditoria_producao",
+      "doc_auditoria_resumo",
+      "doc_conclua",
+      "docker",
+      "docker_nginx",
+      "guia_instalacao",
+      "kyronix_seno",
+      "market_educk",
+      "market_multiescola",
+      "market_nortear",
+      "market_sig",
+      "mod_calendario",
+      "mod_matricula",
+      "mod_ocorrencias",
+      "mod_portal_responsavel",
+      "nodejs",
+      "plano_documentacao",
+      "radix_ui",
+      "react_18",
+      "react_router_6",
+      "readme_doc",
+      "role_responsavel",
+      "tailwind_css",
+      "tanstack_query_5",
+      "tbl_app_settings",
+      "tbl_chat_conversations",
+      "tbl_events",
+      "tbl_homework",
+      "tbl_homework_completions",
+      "tbl_notifications",
+      "tbl_occurrences",
+      "tbl_schedules",
+      "vercel",
+      "vite",
+      "vite_6",
+      "whykthor_gsv"
+    ],
+    "2": [
+      "app_jsx",
+      "assignments_module",
+      "attendance_module",
+      "centro_paula_souza",
+      "classes_module",
+      "dashboard_module",
+      "desktop_jsx",
+      "desktop_module",
+      "diary_module",
+      "grades_module",
+      "library_page_module",
+      "memoria_memoria_memoria_manuais_aluno_role",
+      "memoria_memoria_memoria_manuais_coordenador_role",
+      "memoria_memoria_memoria_manuais_professor_role",
+      "memoria_memoria_memoria_manuais_secretario_role",
+      "messages_module",
+      "postgresql_technology",
+      "react_query_technology",
+      "react_router_technology",
+      "react_technology",
+      "registration_module",
+      "reports_module",
+      "rls_security",
+      "school_calendar_module",
+      "student_enrollment_module",
+      "student_goals_module",
+      "student_homework_module",
+      "students_module",
+      "subjects_module",
+      "supabase_technology",
+      "tcc_project",
+      "teacher_calendar_module",
+      "teacher_homework_module",
+      "teacher_portal_module",
+      "teachers_module",
+      "user_management_module",
+      "vite_technology"
+    ],
+    "3": [
+      "claude-code-100-commands",
+      "claude-code-104-hooks",
+      "claude-code-130-components",
+      "claude-code-40-tools",
+      "claude-code-564-utils",
+      "claude-code-agents-permissions",
+      "claude-code-analytics-telemetry",
+      "claude-code-arch",
+      "claude-code-bridge",
+      "claude-code-bridge-transports",
+      "claude-code-buddy-system",
+      "claude-code-constants-types",
+      "claude-code-cost-tracker",
+      "claude-code-entry-points",
+      "claude-code-ink-react-reconciler",
+      "claude-code-ink-terminal",
+      "claude-code-mcp-client",
+      "claude-code-memory-system",
+      "claude-code-multi-agent",
+      "claude-code-permission-4-modes",
+      "claude-code-plugins-marketplace",
+      "claude-code-query-engine",
+      "claude-code-rust-33-tools",
+      "claude-code-rust-crates",
+      "claude-code-rust-rewrite",
+      "claude-code-sandbox-system",
+      "claude-code-services-state",
+      "claude-code-settings-4-layers",
+      "claude-code-skills-system",
+      "claude-code-spec-index",
+      "claude-code-special-systems",
+      "claude-code-specs",
+      "claude-code-tool-framework",
+      "claude-code-voice-system",
+      "claude-code-yoga-layout",
+      "spec-documentation-990kb",
+      "ts-1902-files-800k-loc"
+    ],
+    "4": [
+      "concept_rls",
+      "file_attendance",
+      "file_chat_hub",
+      "file_create_test_profiles",
+      "file_fix_coordinator_fk",
+      "file_grades",
+      "file_messages",
+      "file_migration_improvements",
+      "file_migration_permissions_hardening",
+      "file_pages_classes",
+      "file_sample_data",
+      "file_schema_sql",
+      "page_messages",
+      "table_assignments",
+      "table_attendance",
+      "table_class_enrollments",
+      "table_class_offerings",
+      "table_classes",
+      "table_direct_messages",
+      "table_goal_tasks",
+      "table_goals",
+      "table_grades",
+      "table_messages",
+      "table_notifications",
+      "table_sch_curriculum_matrix",
+      "table_sch_teacher_availability_forms",
+      "table_sch_teacher_availability_slots",
+      "table_sch_teacher_preferences",
+      "table_students",
+      "table_subjects",
+      "table_submissions",
+      "table_teacher_calendar_events",
+      "table_teachers",
+      "table_user_profiles"
+    ],
+    "5": [
+      "api_admin_enrollments",
+      "api_admin_profiles",
+      "api_admin_users",
+      "api_guardian_documents",
+      "api_guardian_students",
+      "audit_funcionamento_2026_04_11",
+      "audit_producao_2026_04_03",
+      "auth_context",
+      "db_completo_sql",
+      "db_schema_sql",
+      "file_supabaseadminserver_js",
+      "sec_error_leak",
+      "sec_export_system",
+      "sec_first_login_bypass",
+      "sec_guardian_service_role",
+      "sec_notification_prefs",
+      "sec_responsavel_whitelist",
+      "sec_schema_drift",
+      "sec_select_star",
+      "sec_temp_passwords",
+      "sec_tenant_drift",
+      "server_notifications",
+      "server_system_export",
+      "src_access_js",
+      "src_app",
+      "src_app_registry",
+      "src_desktop",
+      "src_mobile_shell",
+      "src_notifications_js",
+      "src_settings_js",
+      "src_start_menu",
+      "src_taskbar",
+      "src_window"
+    ],
+    "6": [
+      "assignments_table",
+      "attendance_table",
+      "class_subject_links_table",
+      "class_teacher_links_table",
+      "classes_table",
+      "engine_js",
+      "events_table",
+      "goal_tasks_table",
+      "goals_table",
+      "grades_table",
+      "library_items_table",
+      "library_loans_table",
+      "memoria_memoria_memoria_schedule_planner_module",
+      "messages_table",
+      "migration_combined_sql",
+      "notifications_server",
+      "schedule_conflicts_table",
+      "schedule_entries_table",
+      "schedule_generations_table",
+      "schedule_suggestions_table",
+      "security_events_table",
+      "security_ip_blocks_table",
+      "security_proxy",
+      "security_request_windows_table",
+      "students_table",
+      "subjects_table",
+      "system_events_js",
+      "teacher_availability_forms_table",
+      "teacher_subject_links_table",
+      "teachers_table",
+      "user_profiles_table"
+    ],
+    "7": [
+      "db_user_profiles",
+      "doc_manual_coordenador",
+      "doc_manual_professor",
+      "doc_manual_secretario",
+      "doc_prioridades_futuras",
+      "manual_aluno",
+      "page_academic_record",
+      "page_attendance",
+      "page_classes",
+      "page_dashboard",
+      "page_diary",
+      "page_grades",
+      "page_registration",
+      "page_student_enrollment",
+      "page_students",
+      "page_subjects",
+      "page_teacher_calendar",
+      "page_teacher_portal",
+      "page_teachers",
+      "page_user_management",
+      "profile_aluno",
+      "role_administrador",
+      "role_coordenador",
+      "role_professor",
+      "role_secretario",
+      "route_admin_profiles",
+      "route_admin_users",
+      "route_users_batch",
+      "route_users_profile_update",
+      "src_validators"
+    ],
+    "8": [
+      "n021",
+      "n073",
+      "n074",
+      "n077",
+      "n078",
+      "n079",
+      "n080",
+      "n106",
+      "n107",
+      "n108",
+      "n109",
+      "n110",
+      "n111",
+      "n112",
+      "n113",
+      "n114",
+      "n115",
+      "n116",
+      "n117",
+      "n148",
+      "n150",
+      "n151",
+      "n152",
+      "n153",
+      "n161",
+      "n162",
+      "n167",
+      "n168",
+      "n169",
+      "n170"
+    ],
+    "9": [
+      "file_routes_admin_internship_companies",
+      "kyronix_system",
+      "module_alunos",
+      "module_atividades",
+      "module_biblioteca",
+      "module_calendario",
+      "module_calendarios",
+      "module_certificados",
+      "module_comunicados",
+      "module_dashboard",
+      "module_diario",
+      "module_disciplinas",
+      "module_empresas",
+      "module_estagio",
+      "module_frequencia",
+      "module_horarios",
+      "module_metas",
+      "module_notas",
+      "module_professores",
+      "module_supervisores",
+      "module_tcc",
+      "module_turmas",
+      "module_usuarios",
+      "page_desktop",
+      "plan_start",
+      "profile_coordenador",
+      "profile_professor",
+      "profile_secretario",
+      "rbac"
+    ],
+    "10": [
+      "n001",
+      "n004",
+      "n005",
+      "n006",
+      "n016",
+      "n018",
+      "n023",
+      "n026",
+      "n028",
+      "n033",
+      "n036",
+      "n037",
+      "n062",
+      "n066",
+      "n067",
+      "n083",
+      "n084",
+      "n088",
+      "n089",
+      "n090",
+      "n091",
+      "n093",
+      "n097",
+      "n098",
+      "n132",
+      "n135",
+      "n140",
+      "n155"
+    ],
+    "11": [
+      "api_admin_system_export",
+      "db_normalized_5nf",
+      "doc_database_normalization",
+      "memoria_turmas_module",
+      "migration_rbac_permissions",
+      "mod_usuarios",
+      "rls",
+      "schema_sql",
+      "src_use_permissions",
+      "tbl_attendance",
+      "tbl_class_enrollments",
+      "tbl_class_offerings",
+      "tbl_classes",
+      "tbl_evaluations",
+      "tbl_grades",
+      "tbl_guardian_student_links",
+      "tbl_guardians",
+      "tbl_student_evaluation_results",
+      "tbl_student_guardians",
+      "tbl_students",
+      "tbl_subjects",
+      "tbl_teacher_calendar_events",
+      "tbl_teacher_subjects",
+      "tbl_teachers",
+      "tbl_user_profiles"
+    ],
+    "12": [
+      "component::AuthContext",
+      "component::supabaseApi",
+      "doc::arquitetura-e-modelagem",
+      "doc::seguranca-validacao",
+      "doc::visao-academica",
+      "entity::VITE_SUPABASE_ANON_KEY",
+      "entity::VITE_SUPABASE_URL",
+      "file::tcc-README.md",
+      "route::LibraryPage",
+      "table::app_settings",
+      "table::audit_logs",
+      "table::events",
+      "table::library_items",
+      "table::library_loans",
+      "table::observability_logs",
+      "tech::postgresql",
+      "tech::react",
+      "tech::react-query",
+      "tech::react-router",
+      "tech::rls",
+      "tech::supabase",
+      "tech::supabase-auth",
+      "tech::supabase-storage",
+      "tech::vite"
+    ],
+    "13": [
+      "n010",
+      "n013",
+      "n014",
+      "n019",
+      "n024",
+      "n027",
+      "n029",
+      "n030",
+      "n034",
+      "n038",
+      "n045",
+      "n046",
+      "n047",
+      "n048",
+      "n049",
+      "n054",
+      "n068",
+      "n085",
+      "n086",
+      "n124",
+      "n125",
+      "n127",
+      "n137",
+      "n138"
+    ],
+    "14": [
+      "35-modules",
+      "6-user-profiles",
+      "archive_legacy_files_todo_react_key_fix",
+      "cypress-13",
+      "desktop-metaphor",
+      "docker-nginx",
+      "gpv3-license",
+      "i18n-pt-en-es",
+      "kyronix-seno",
+      "netlify",
+      "nodejs-serverless",
+      "project-structure",
+      "rbac-72",
+      "react-18",
+      "react-router-v6",
+      "shadcn-ui",
+      "supabase-migrations",
+      "tailwind-css-3",
+      "tanstack-query-v5",
+      "vite-6",
+      "webrtc-turn",
+      "whyktor-gsv",
+      "zustand"
+    ],
+    "15": [
+      "db_classes",
+      "db_events",
+      "db_grades",
+      "db_subjects",
+      "db_teacher_calendar_events",
+      "db_teachers",
+      "mod_avaliacoes",
+      "mod_calendario_escolar",
+      "mod_calendario_provas",
+      "mod_conselho_classe",
+      "mod_disciplinas",
+      "mod_notas",
+      "mod_professores",
+      "mod_turmas",
+      "page_AssessmentsImprovements",
+      "page_ExamCalendar",
+      "page_Grades",
+      "page_GuardianPortal",
+      "page_SchoolCalendar",
+      "role_manual_secretario",
+      "route_councils",
+      "route_second_chances"
+    ],
+    "16": [
+      "n007",
+      "n008",
+      "n017",
+      "n025",
+      "n032",
+      "n039",
+      "n040",
+      "n056",
+      "n057",
+      "n058",
+      "n059",
+      "n060",
+      "n061",
+      "n094",
+      "n104",
+      "n118",
+      "n119",
+      "n129",
+      "n130",
+      "n131",
+      "n136",
+      "n156"
+    ],
+    "17": [
+      "component::App.jsx",
+      "component::RouteHistoryTracker",
+      "feature::portal-responsavel",
+      "feature::relatorios-academicos",
+      "file::rota.md",
+      "route::Dashboard",
+      "route::Desktop",
+      "route::Grades",
+      "route::Messages",
+      "route::Registration",
+      "route::Reports",
+      "route::SchoolCalendar",
+      "route::SettingsPage",
+      "route::StudentEnrollment",
+      "route::StudentHomework",
+      "route::TeacherCalendar",
+      "route::TeacherHomework",
+      "route::TeacherPortal",
+      "route::UserManagement",
+      "table::messages",
+      "table::user_profiles"
+    ],
+    "18": [
+      "component::requestSecurity.js",
+      "component::supabaseProxy",
+      "entity::Dockerfile",
+      "entity::SUPABASE_SERVICE_ROLE_KEY",
+      "entity::create_test_profiles.js",
+      "entity::docker-compose.yml",
+      "entity::fix_coordinator_fk.sql",
+      "entity::migration_improvements.sql",
+      "entity::migration_permissions_hardening.sql",
+      "entity::netlify.toml",
+      "entity::nginx.conf",
+      "entity::schema.sql",
+      "entity::security_events",
+      "entity::security_ip_blocks",
+      "entity::security_request_windows",
+      "entity::supabaseAdminServer.js",
+      "entity::vercel.json",
+      "file::security-http-map.md",
+      "file::setup-operacao.md",
+      "tech::docker"
+    ],
+    "19": [
+      "component::SchedulePlanner.jsx",
+      "component::engine.js",
+      "component::generate.js",
+      "component::questionnaires.js",
+      "component::schedulePlanner.js",
+      "component::schedulePlannerServer.js",
+      "entity::migration_schedule_planner_module.sql",
+      "file::schedule-planner-enterprise.md",
+      "file::schedule-planner-module.md",
+      "table::optimization_settings",
+      "table::schedule_conflicts",
+      "table::schedule_entries",
+      "table::schedule_generations",
+      "table::schedule_suggestions",
+      "table::school_environments",
+      "table::school_schedule_settings",
+      "table::school_shifts",
+      "table::teacher_availability_forms",
+      "table::teacher_availability_slots"
+    ],
+    "20": [
+      "alunos_ref",
+      "db_class_enrollments",
+      "db_guardian_student_links",
+      "db_student_guardians",
+      "db_students",
+      "file_enrollment_academic",
+      "file_enrollment_address",
+      "file_enrollment_attachments",
+      "file_enrollment_guardian",
+      "file_enrollment_personal",
+      "file_enrollments_api",
+      "file_registration_jsx",
+      "file_student_enrollment_jsx",
+      "file_users_api",
+      "matricula",
+      "responsavel"
+    ],
+    "21": [
+      "atividades",
+      "db_class_diary",
+      "db_lesson_plans",
+      "db_teacher_subjects",
+      "diario",
+      "file_communication_center_jsx",
+      "file_diary_jsx",
+      "file_engagement_metrics_jsx",
+      "file_student_performance_jsx",
+      "file_teacher_analytics_jsx",
+      "file_teacher_calendar_jsx",
+      "file_teacher_portal_jsx",
+      "file_teachers_jsx",
+      "portal_professor",
+      "professores",
+      "tcc_projeto"
+    ],
+    "22": [
+      "entity::access.reset",
+      "entity::ai.enrollment-risk-review",
+      "entity::ai.export-anomaly-scan",
+      "entity::ai.message-summary",
+      "entity::enrollment.created",
+      "entity::enrollment.document_pending",
+      "entity::message.posted",
+      "entity::notification.dispatch",
+      "entity::notificationsServer.js",
+      "entity::system.export.completed",
+      "entity::system.export.generation",
+      "entity::system.export.requested",
+      "entity::systemEvents.js",
+      "entity::systemExportServer.js",
+      "file::premium-foundation.md",
+      "table::notifications"
+    ],
+    "23": [
+      "file_base44client_js",
+      "file_supabaseApi_js",
+      "file_systemexportserver_js",
+      "jwt",
+      "postgresql",
+      "postgresql-rls",
+      "proxy_serverless",
+      "src_auth_context",
+      "src_base44_client",
+      "src_db_identifiers",
+      "src_supabase_api",
+      "src_supabase_js",
+      "supabase",
+      "supabase-auth",
+      "supabase-storage",
+      "vercel_serverless"
+    ],
+    "24": [
+      "db_app_settings",
+      "file_api_reference",
+      "file_changelog",
+      "file_doc_completa",
+      "file_indice",
+      "mod_configuracoes",
+      "mod_horarios",
+      "mod_idiomas",
+      "mod_relatorios",
+      "mod_seguranca",
+      "page_SettingsPage",
+      "page_StudentSchedule",
+      "route_schedule_planner",
+      "route_system_export",
+      "system_kyronix"
+    ],
+    "25": [
+      "db_certificates",
+      "file_20260713",
+      "mod_certificados",
+      "mod_laboratorios",
+      "page_Certificates",
+      "page_Laboratories",
+      "perm_CERTIFICATES_READ",
+      "perm_CERTIFICATES_WRITE",
+      "perm_INTERNSHIPS_READ",
+      "perm_INTERNSHIPS_WRITE",
+      "perm_LABORATORIES_READ",
+      "perm_LABORATORIES_WRITE",
+      "route_certificates",
+      "route_lab_reservations",
+      "route_laboratories"
+    ],
+    "26": [
+      "api_admin",
+      "api_admin_schedule_planner",
+      "contract_schedule_planner",
+      "doc_schedule_planner_enterprise",
+      "doc_schedule_planner_module",
+      "engine_scheduling",
+      "migration_schedule_planner",
+      "page_schedule_planner",
+      "table_sch_conflicts",
+      "table_sch_entries",
+      "table_sch_environments",
+      "table_sch_generations",
+      "table_sch_shifts",
+      "table_sch_suggestions"
+    ],
+    "27": [
+      "db_internship_companies",
+      "db_internship_diary",
+      "db_internship_evaluations",
+      "db_internship_supervisors",
+      "db_internships",
+      "empresas_conveniadas",
+      "estagio_supervisionado",
+      "file_internship_companies_api",
+      "file_internship_companies_jsx",
+      "file_internship_diary_api",
+      "file_internships_api",
+      "file_internships_jsx",
+      "file_student_internship_jsx",
+      "supervisores_estagio"
+    ],
+    "28": [
+      "entity::migration_combined_corrected.sql",
+      "file::sql-review-migration_combined.md",
+      "route::Classes",
+      "route::Diary",
+      "route::Subjects",
+      "route::Teachers",
+      "table::class_subject_links",
+      "table::class_teacher_links",
+      "table::classes",
+      "table::curriculum_matrix",
+      "table::subjects",
+      "table::teacher_preferences",
+      "table::teacher_subject_links",
+      "table::teachers"
+    ],
+    "29": [
+      "avaliacoes",
+      "conselho_classe",
+      "db_class_councils",
+      "db_council_decisions",
+      "db_evaluations",
+      "db_second_chances",
+      "db_student_evaluation_results",
+      "file_councils_api",
+      "file_grades_jsx",
+      "file_second_chances_api",
+      "file_student_grades_view_jsx",
+      "file_student_report_card_jsx",
+      "notas"
+    ],
+    "30": [
+      "db_assignments",
+      "db_homework",
+      "db_submission_files",
+      "db_submission_group_members",
+      "db_submissions",
+      "mod_atividades",
+      "mod_diario",
+      "page_Assignments",
+      "role_manual_professor",
+      "tbl_assignments",
+      "tbl_class_diary",
+      "tbl_lesson_plans",
+      "tbl_submissions"
+    ],
+    "31": [
+      "db_direct_messages",
+      "db_message_channels",
+      "db_message_reads",
+      "db_message_targets",
+      "db_messages",
+      "db_notifications",
+      "file_memoria_projeto",
+      "mod_comunicados",
+      "page_ChatHub",
+      "page_ChatWindow",
+      "page_Messages",
+      "route_messages",
+      "route_notifications"
+    ],
+    "32": [
+      "n015",
+      "n022",
+      "n031",
+      "n055",
+      "n069",
+      "n087",
+      "n092",
+      "n128",
+      "n134",
+      "n139",
+      "n163",
+      "n164",
+      "n165"
+    ],
+    "33": [
+      "certificados",
+      "comunicados",
+      "file_guardian_documents_api",
+      "file_guardian_portal_jsx",
+      "file_monthly_report_api",
+      "file_student_goals_jsx",
+      "file_student_homework_jsx",
+      "file_student_internship_portal_jsx",
+      "file_student_schedule_jsx",
+      "file_student_tcc_jsx",
+      "portal_aluno",
+      "portal_responsavel"
+    ],
+    "34": [
+      "cursos_ref",
+      "dashboard",
+      "disciplinas",
+      "file_attendance_jsx",
+      "file_attendance_server",
+      "file_lesson_api",
+      "file_reports_jsx",
+      "file_student_attendance_jsx",
+      "file_subjects_jsx",
+      "frequencia",
+      "relatorios",
+      "turmas_ref"
+    ],
+    "35": [
+      "db_attendance",
+      "mod_alunos",
+      "mod_dashboard",
+      "mod_frequencia",
+      "page_Dashboard",
+      "page_QuickActions",
+      "page_StatsCard",
+      "page_StudentAttendance",
+      "page_StudentEnrollment",
+      "page_Students",
+      "page_UpcomingEvents",
+      "route_enrollments"
+    ],
+    "36": [
+      "doc_manual_aluno",
+      "page_assignments",
+      "page_library",
+      "page_school_calendar",
+      "page_student_goals",
+      "page_student_homework",
+      "page_teacher_homework",
+      "role_aluno",
+      "table_homework",
+      "table_homework_completions",
+      "table_library_items",
+      "table_library_loans"
+    ],
+    "37": [
+      "doc_setup_operacao",
+      "infra_docker",
+      "infra_docker_compose",
+      "infra_nginx",
+      "infra_vercel_json",
+      "migration_improvements",
+      "migration_permissions_hardening",
+      "mod_mensagens",
+      "tbl_direct_messages",
+      "tbl_messages",
+      "tbl_mv_student_report_card"
+    ],
+    "38": [
+      "entity::migration_combined.sql",
+      "issue::dependency-order",
+      "issue::email-case-sensitivity",
+      "issue::fk-before-table",
+      "issue::idempotency-inconsistent",
+      "issue::missing-check-constraints",
+      "issue::policy-naming-drift",
+      "issue::polymorphic-borrower",
+      "issue::tenant-isolation-permissive",
+      "issue::uuid-array-relations",
+      "issue::uuid-ossp-missing"
+    ],
+    "39": [
+      "concept_react",
+      "file_app_jsx",
+      "file_authcontext_jsx",
+      "file_main_jsx",
+      "file_pages_config",
+      "file_usepermissions_jsx",
+      "html_index",
+      "tech_react",
+      "tech_react_router",
+      "tech_vite"
+    ],
+    "40": [
+      "feature::controle-chamada",
+      "route::AcademicRecord",
+      "route::Assignments",
+      "route::Attendance",
+      "route::Students",
+      "table::assignments",
+      "table::attendance",
+      "table::grades",
+      "table::students",
+      "table::submissions"
+    ],
+    "41": [
+      "file_conflicts_api",
+      "file_generate_api",
+      "file_schedule_comparison_jsx",
+      "file_schedule_export_js",
+      "file_schedule_grid_jsx",
+      "file_schedule_planner_jsx",
+      "file_structures_api",
+      "file_suggestions_api",
+      "horarios",
+      "simulated_annealing"
+    ],
+    "42": [
+      "db_class_series",
+      "db_courses",
+      "db_series",
+      "mod_cursos",
+      "page_Courses",
+      "perm_COURSES_READ",
+      "perm_COURSES_WRITE",
+      "route_courses",
+      "route_series"
+    ],
+    "43": [
+      "db_lab_equipment",
+      "db_lab_material_loans",
+      "db_lab_reservations",
+      "db_lab_usage_logs",
+      "db_laboratories",
+      "file_laboratories_api",
+      "file_laboratories_jsx",
+      "file_reservations_api",
+      "laboratorios"
+    ],
+    "44": [
+      "doc_banco_de_dados",
+      "doc_fluxo",
+      "doc_manuais_readme",
+      "doc_manual_adm",
+      "doc_master",
+      "doc_modulos_indicadores",
+      "doc_plano",
+      "doc_readme",
+      "doc_resumo_executivo"
+    ],
+    "45": [
+      "edugest-codebase",
+      "mimo-codebase",
+      "mimo-tcc-merge",
+      "unification-phase1-prep",
+      "unification-phase2-modules",
+      "unification-phase3-backend",
+      "unification-phase4-frontend",
+      "unification-phase7-schema",
+      "unification-plan"
+    ],
+    "46": [
+      "entity::NSA",
+      "feature::diario-classe",
+      "feature::documentos-oficiais",
+      "feature::integracoes-externas",
+      "feature::mencoes-escolares",
+      "feature::ptd-aprovacao",
+      "feature::rematricula",
+      "feature::secretaria-academica",
+      "file::prioridades-futuras-nsa.md"
+    ],
+    "47": [
+      "manual_administrador",
+      "manual_coordenador",
+      "module_relatorios",
+      "page_reports",
+      "page_settings",
+      "plan_enterprise",
+      "plan_growth",
+      "plan_pro",
+      "profile_administrador"
+    ],
+    "48": [
+      "n009",
+      "n041",
+      "n042",
+      "n043",
+      "n044",
+      "n120",
+      "n121",
+      "n122",
+      "n123"
+    ],
+    "49": [
+      "concept_authentication",
+      "concept_supabase",
+      "doc_seguranca",
+      "file_auth_context",
+      "file_supabase_api",
+      "file_supabase_js",
+      "tech_rls",
+      "tech_supabase_auth"
+    ],
+    "50": [
+      "db_library_fines",
+      "db_library_items",
+      "db_library_loans",
+      "db_library_reservations",
+      "mod_biblioteca",
+      "page_LibraryPage",
+      "tbl_library_items",
+      "tbl_library_loans"
+    ],
+    "51": [
+      "memoria_tcc_projeto_integrador",
+      "page_student_tcc",
+      "page_tcc_projects",
+      "tbl_tcc_bancas",
+      "tbl_tcc_deliveries",
+      "tbl_tcc_members",
+      "tbl_tcc_orientations",
+      "tbl_tcc_projects"
+    ],
+    "52": [
+      "n002",
+      "n003",
+      "n081",
+      "n082",
+      "n171",
+      "n172",
+      "n173",
+      "n174"
+    ],
+    "53": [
+      "n012",
+      "n050",
+      "n051",
+      "n052",
+      "n053",
+      "n070",
+      "n071",
+      "n126"
+    ],
+    "54": [
+      "n020",
+      "n035",
+      "n063",
+      "n064",
+      "n065",
+      "n133",
+      "n141",
+      "n142"
+    ],
+    "55": [
+      "n075",
+      "n143",
+      "n144",
+      "n145",
+      "n146",
+      "n160",
+      "n175",
+      "n206"
+    ],
+    "56": [
+      "n095",
+      "n183",
+      "n184",
+      "n185",
+      "n186",
+      "n187",
+      "n193",
+      "n194"
+    ],
+    "57": [
+      "n099",
+      "n100",
+      "n101",
+      "n102",
+      "n103",
+      "n105",
+      "n154",
+      "n158"
+    ],
+    "58": [
+      "api_security_supabase",
+      "doc_security_http_map",
+      "file_request_security",
+      "file_supabase_client",
+      "table_security_events",
+      "table_security_ip_blocks",
+      "table_security_request_windows"
+    ],
+    "59": [
+      "cors-testing",
+      "csp-testing",
+      "hsts-testing",
+      "mime-validation-testing",
+      "security-test-guide",
+      "turn-credential-testing",
+      "upload-security-testing"
+    ],
+    "60": [
+      "doc_auditoria_producao_2",
+      "file_requestsecurity_js",
+      "file_supabaseproxyserver_js",
+      "server_request_security",
+      "tbl_security_events",
+      "tbl_security_ip_blocks",
+      "tbl_security_request_windows"
+    ],
+    "61": [
+      "entity::owasp-sqli-prevention",
+      "entity::portswigger-sqli",
+      "file::sql-injection-matriz.md",
+      "vuln::blind-sqli",
+      "vuln::orm-injection",
+      "vuln::second-order-sqli",
+      "vuln::sql-injection"
+    ],
+    "62": [
+      "file_nginx_conf",
+      "file_request_schemas",
+      "file_supabase_admin_server",
+      "file_webrtc_config",
+      "nginx",
+      "seguranca",
+      "zod"
+    ],
+    "63": [
+      "mod_estagio",
+      "page_InternshipCompanies",
+      "page_Internships",
+      "page_StudentInternship",
+      "route_internship_companies",
+      "route_internship_diary",
+      "route_internships"
+    ],
+    "64": [
+      "mod_tcc",
+      "page_StudentTCC",
+      "page_TCCProjects",
+      "perm_TCC_READ",
+      "perm_TCC_WRITE",
+      "route_tcc_deliveries",
+      "route_tcc_projects"
+    ],
+    "65": [
+      "n096",
+      "n188",
+      "n189",
+      "n190",
+      "n191",
+      "n192",
+      "n195"
+    ],
+    "66": [
+      "n177",
+      "n178",
+      "n179",
+      "n180",
+      "n181",
+      "n182",
+      "n196"
+    ],
+    "67": [
+      "ai_export_anomaly",
+      "event_system_export_completed",
+      "event_system_export_requested",
+      "file_system_export",
+      "file_system_export_server",
+      "job_system_export_generation"
+    ],
+    "68": [
+      "concept_authorization",
+      "concept_rbac",
+      "file_access_js",
+      "file_app_manifest",
+      "file_global_search",
+      "file_use_permissions"
+    ],
+    "69": [
+      "doc_arquitetura",
+      "doc_tcc_readme",
+      "doc_visao_academica",
+      "tech_postgresql",
+      "tech_react_query",
+      "tech_supabase_storage"
+    ],
+    "70": [
+      "file_api_admin_users",
+      "file_registration",
+      "file_student_enrollment",
+      "file_supabase_admin",
+      "file_user_management",
+      "tech_supabase"
+    ],
+    "71": [
+      "n076",
+      "n147",
+      "n149",
+      "n157",
+      "n159",
+      "n166"
+    ],
+    "72": [
+      "reorg-phase1-cleanup",
+      "reorg-phase2-usepermissions",
+      "reorg-phase3-hooks",
+      "reorg-phase4-base44",
+      "reorg-phase5-lib",
+      "reorg-plan"
+    ],
+    "73": [
+      "doc_precificacao",
+      "educk",
+      "multiescola",
+      "nortear",
+      "sig_escolas"
+    ],
+    "74": [
+      "concept_audit",
+      "concept_proxy_serverless",
+      "concept_rate_limiting",
+      "file_fix_git_conflicts"
+    ],
+    "75": [
+      "doc_memoria_projeto",
+      "doc_modulos",
+      "doc_rota",
+      "migration_user_shell_bg"
+    ],
+    "76": [
+      "doc_sql_injection",
+      "sql_inject_in_band",
+      "sql_inject_orm",
+      "sql_inject_second_order"
+    ],
+    "77": [
+      "file_api_admin_profiles",
+      "module_portal_aluno",
+      "page_guardian_portal",
+      "profile_responsavel"
+    ],
+    "78": [
+      "file_pages_student_tcc",
+      "file_pages_tcc_projects",
+      "file_routes_admin_tcc_projects",
+      "table_tcc_projects"
+    ],
+    "79": [
+      "page_Desktop",
+      "page_StartMenu",
+      "page_Taskbar",
+      "page_Window"
+    ],
+    "80": [
+      "react_router",
+      "react_spa",
+      "shadcn_ui",
+      "tanstack_query"
+    ],
+    "81": [
+      "doc_sql_review",
+      "migration_combined",
+      "migration_combined_corrected"
+    ],
+    "82": [
+      "file_api_guardian_monthly_report",
+      "file_guardian_portal",
+      "file_pdf_reports"
+    ],
+    "83": [
+      "file_pages_internships",
+      "file_routes_admin_internships",
+      "table_internship_supervisors"
+    ],
+    "84": [
+      "frontend_src_assets_estatico_green_abstract_background",
+      "frontend_src_assets_estatico_purple_abstract_background",
+      "frontend_src_assets_estatico_red_abstract_background"
+    ],
+    "85": [
+      "mod_metas",
+      "tbl_goal_tasks",
+      "tbl_goals"
+    ],
+    "86": [
+      "route::StudentGoals",
+      "table::goal_tasks",
+      "table::goals"
+    ],
+    "87": [
+      "file_aluno_redirect",
+      "file_alunos"
+    ],
+    "88": [
+      "file_audit_integration_test",
+      "file_audit_log"
+    ],
+    "89": [
+      "file_routes_tcc_deliveries",
+      "table_tcc_deliveries"
+    ],
+    "90": [
+      "migration_security_baseline",
+      "tbl_audit_logs"
+    ],
+    "91": [
+      "school_schedule_settings_table",
+      "school_shifts_table"
+    ],
+    "92": [
+      "academic_record_module"
+    ],
+    "93": [
+      "administrador_role"
+    ],
+    "94": [
+      "api_audit_events"
+    ],
+    "95": [
+      "api_guardian"
+    ],
+    "96": [
+      "api_guardian_monthly_report"
+    ],
+    "97": [
+      "api_messages"
+    ],
+    "98": [
+      "api_notifications"
+    ],
+    "99": [
+      "api_observability"
+    ],
+    "100": [
+      "archive_legacy_dirs_easter_eggs_1_wg_horse_dinogamesimples"
+    ],
+    "101": [
+      "asset::Liquid_Glass_Purple.png"
+    ],
+    "102": [
+      "asset::Rustle.png"
+    ],
+    "103": [
+      "asset::amber.webp"
+    ],
+    "104": [
+      "asset::blue.webp"
+    ],
+    "105": [
+      "asset::claude-files.png"
+    ],
+    "106": [
+      "asset::easter_eggs_screenshot.png"
+    ],
+    "107": [
+      "asset::leak-tweet.png"
+    ],
+    "108": [
+      "asset::roteiro_apresentacao.pdf"
+    ],
+    "109": [
+      "asset::screenshot.png"
+    ],
+    "110": [
+      "audit_producao_post_proxy"
+    ],
+    "111": [
+      "backend_src_database_supabaseadminserver_createapierror"
+    ],
+    "112": [
+      "backend_src_database_supabaseadminserver_createauthuseradmin"
+    ],
+    "113": [
+      "backend_src_database_supabaseadminserver_createrequestscopedclient"
+    ],
+    "114": [
+      "backend_src_database_supabaseadminserver_createserviceroleclient"
+    ],
+    "115": [
+      "backend_src_database_supabaseadminserver_deleteauthuseradmin"
+    ],
+    "116": [
+      "backend_src_database_supabaseadminserver_deletestoragefiles"
+    ],
+    "117": [
+      "backend_src_database_supabaseadminserver_deleteuserprofileadmin"
+    ],
+    "118": [
+      "backend_src_database_supabaseadminserver_findauthuserbyemail"
+    ],
+    "119": [
+      "backend_src_database_supabaseadminserver_findauthuserbyid"
+    ],
+    "120": [
+      "backend_src_database_supabaseadminserver_finduserprofileadmin"
+    ],
+    "121": [
+      "backend_src_database_supabaseadminserver_handleapierror"
+    ],
+    "122": [
+      "backend_src_database_supabaseadminserver_insertauditeventlog"
+    ],
+    "123": [
+      "backend_src_database_supabaseadminserver_insertmanualauditlog"
+    ],
+    "124": [
+      "backend_src_database_supabaseadminserver_insertobservabilitylog"
+    ],
+    "125": [
+      "backend_src_database_supabaseadminserver_requireadminrequest"
+    ],
+    "126": [
+      "backend_src_database_supabaseadminserver_requireanypermissionrequest"
+    ],
+    "127": [
+      "backend_src_database_supabaseadminserver_requireauthenticatedrequest"
+    ],
+    "128": [
+      "backend_src_database_supabaseadminserver_requirepermissionrequest"
+    ],
+    "129": [
+      "backend_src_database_supabaseadminserver_resetauthuserpassword"
+    ],
+    "130": [
+      "backend_src_database_supabaseadminserver_sendjson"
+    ],
+    "131": [
+      "backend_src_middlewares_requestschemas_parserequestschema"
+    ],
+    "132": [
+      "backend_src_middlewares_requestsecurity_enforcerequestsecurity"
+    ],
+    "133": [
+      "backend_src_middlewares_requestsecurity_getrequestip"
+    ],
+    "134": [
+      "backend_src_middlewares_requestsecurity_hashrequestip"
+    ],
+    "135": [
+      "backend_src_middlewares_requestsecurity_resolvesecuritypolicy"
+    ],
+    "136": [
+      "backend_src_routes_admin_certificates_handler"
+    ],
+    "137": [
+      "backend_src_routes_admin_courses_handler"
+    ],
+    "138": [
+      "backend_src_routes_admin_enrollments_handler"
+    ],
+    "139": [
+      "backend_src_routes_admin_internship_companies_handler"
+    ],
+    "140": [
+      "backend_src_routes_admin_internships_handler"
+    ],
+    "141": [
+      "backend_src_routes_admin_laboratories_handler"
+    ],
+    "142": [
+      "backend_src_routes_admin_profiles_handler"
+    ],
+    "143": [
+      "backend_src_routes_admin_schedule_planner_audit_log_handler"
+    ],
+    "144": [
+      "backend_src_routes_admin_schedule_planner_conflicts_handler"
+    ],
+    "145": [
+      "backend_src_routes_admin_schedule_planner_generate_handler"
+    ],
+    "146": [
+      "backend_src_routes_admin_schedule_planner_generations_id_handler"
+    ],
+    "147": [
+      "backend_src_routes_admin_schedule_planner_manual_edits_handler"
+    ],
+    "148": [
+      "backend_src_routes_admin_schedule_planner_optimization_handler"
+    ],
+    "149": [
+      "backend_src_routes_admin_schedule_planner_publish_handler"
+    ],
+    "150": [
+      "backend_src_routes_admin_schedule_planner_questionnaires_handler"
+    ],
+    "151": [
+      "backend_src_routes_admin_schedule_planner_settings_handler"
+    ],
+    "152": [
+      "backend_src_routes_admin_schedule_planner_structures_handler"
+    ],
+    "153": [
+      "backend_src_routes_admin_schedule_planner_suggestions_handler"
+    ],
+    "154": [
+      "backend_src_routes_admin_schedule_planner_suggestions_id_handler"
+    ],
+    "155": [
+      "backend_src_routes_admin_schedule_planner_versions_handler"
+    ],
+    "156": [
+      "backend_src_routes_admin_schedule_planner_versions_id_handler"
+    ],
+    "157": [
+      "backend_src_routes_admin_series_handler"
+    ],
+    "158": [
+      "backend_src_routes_admin_system_export_handler"
+    ],
+    "159": [
+      "backend_src_routes_admin_tcc_projects_handler"
+    ],
+    "160": [
+      "backend_src_routes_admin_users_handler"
+    ],
+    "161": [
+      "backend_src_routes_admin_users_userid_handler"
+    ],
+    "162": [
+      "backend_src_routes_attendance_lesson_handler"
+    ],
+    "163": [
+      "backend_src_routes_audit_events_handler"
+    ],
+    "164": [
+      "backend_src_routes_chat_calls_callid_end_handler"
+    ],
+    "165": [
+      "backend_src_routes_chat_calls_callid_join_handler"
+    ],
+    "166": [
+      "backend_src_routes_chat_calls_callid_recordings_handler"
+    ],
+    "167": [
+      "backend_src_routes_chat_calls_callid_signals_handler"
+    ],
+    "168": [
+      "backend_src_routes_chat_calls_start_handler"
+    ],
+    "169": [
+      "backend_src_routes_chat_conversations_index_handler"
+    ],
+    "170": [
+      "backend_src_routes_chat_media_url_handler"
+    ],
+    "171": [
+      "backend_src_routes_guardian_documents_handler"
+    ],
+    "172": [
+      "backend_src_routes_guardian_monthly_report_handler"
+    ],
+    "173": [
+      "backend_src_routes_guardian_students_handler"
+    ],
+    "174": [
+      "backend_src_routes_internships_diary_handler"
+    ],
+    "175": [
+      "backend_src_routes_laboratories_reservations_handler"
+    ],
+    "176": [
+      "backend_src_routes_messages_index_handler"
+    ],
+    "177": [
+      "backend_src_routes_notifications_index_handler"
+    ],
+    "178": [
+      "backend_src_routes_notifications_notificationid_handler"
+    ],
+    "179": [
+      "backend_src_routes_observability_events_handler"
+    ],
+    "180": [
+      "backend_src_routes_security_me_profile_handler"
+    ],
+    "181": [
+      "backend_src_routes_security_supabase_path_handler"
+    ],
+    "182": [
+      "backend_src_routes_tcc_deliveries_handler"
+    ],
+    "183": [
+      "backend_src_services_apirouteresolver_getapiroutesegments"
+    ],
+    "184": [
+      "backend_src_services_apirouteresolver_resolveapihandlerfromroot"
+    ],
+    "185": [
+      "backend_src_services_attendanceserver_assertattendanceentriesbelongtoclass"
+    ],
+    "186": [
+      "backend_src_services_attendanceserver_assertattendancewriteauthorization"
+    ],
+    "187": [
+      "backend_src_services_attendanceserver_createattendanceserviceclient"
+    ],
+    "188": [
+      "backend_src_services_attendanceserver_findclassbyid"
+    ],
+    "189": [
+      "backend_src_services_attendanceserver_findteacherrecordbyemail"
+    ],
+    "190": [
+      "backend_src_services_attendanceserver_getattendancedayofweek"
+    ],
+    "191": [
+      "backend_src_services_attendanceserver_insertattendanceauditlog"
+    ],
+    "192": [
+      "backend_src_services_attendanceserver_islateattendanceedit"
+    ],
+    "193": [
+      "backend_src_services_attendanceserver_listactivestudentsforclass"
+    ],
+    "194": [
+      "backend_src_services_attendanceserver_listexistinglessonattendance"
+    ],
+    "195": [
+      "backend_src_services_attendanceserver_listschedulelessonslots"
+    ],
+    "196": [
+      "backend_src_services_attendanceserver_resolvelessonslot"
+    ],
+    "197": [
+      "backend_src_services_attendanceserver_upsertlessonattendance"
+    ],
+    "198": [
+      "backend_src_services_chatserver_assertconversationparticipant"
+    ],
+    "199": [
+      "backend_src_services_chatserver_assertconversationparticipantaccess"
+    ],
+    "200": [
+      "backend_src_services_chatserver_assertnolivecallconflict"
+    ],
+    "201": [
+      "backend_src_services_chatserver_buildchatmediapath"
+    ],
+    "202": [
+      "backend_src_services_chatserver_buildchatrecordingpath"
+    ],
+    "203": [
+      "backend_src_services_chatserver_expirestaleringingcalls"
+    ],
+    "204": [
+      "backend_src_services_chatserver_extractcallidfromrecordingpath"
+    ],
+    "205": [
+      "backend_src_services_chatserver_extractconversationidfrompath"
+    ],
+    "206": [
+      "backend_src_services_chatserver_getconversationparticipantemailsfromlegacyid"
+    ],
+    "207": [
+      "backend_src_services_chatserver_isconversationparticipant"
+    ],
+    "208": [
+      "backend_src_services_chatserver_isconversationparticipantindatabase"
+    ],
+    "209": [
+      "backend_src_services_chatserver_listcallparticipantemails"
+    ],
+    "210": [
+      "backend_src_services_chatserver_listconversationparticipantemails"
+    ],
+    "211": [
+      "backend_src_services_chatserver_markcallstatus"
+    ],
+    "212": [
+      "backend_src_services_chatserver_resolvecallaccess"
+    ],
+    "213": [
+      "backend_src_services_chatserver_shouldtimeoutringingcall"
+    ],
+    "214": [
+      "backend_src_services_netlifyapibridge_createnetlifyrequest"
+    ],
+    "215": [
+      "backend_src_services_netlifyapibridge_createnetlifyresponse"
+    ],
+    "216": [
+      "backend_src_services_netlifyapibridge_parsecookieheader"
+    ],
+    "217": [
+      "backend_src_services_notificationsserver_dismissnotification"
+    ],
+    "218": [
+      "backend_src_services_notificationsserver_dispatchnotificationevent"
+    ],
+    "219": [
+      "backend_src_services_notificationsserver_listnotificationsforrecipient"
+    ],
+    "220": [
+      "backend_src_services_notificationsserver_markallnotificationsasread"
+    ],
+    "221": [
+      "backend_src_services_notificationsserver_marknotificationasread"
+    ],
+    "222": [
+      "backend_src_services_schedule_planner_service_activateversion"
+    ],
+    "223": [
+      "backend_src_services_schedule_planner_service_buildversiontitle"
+    ],
+    "224": [
+      "backend_src_services_schedule_planner_service_creategenerationrun"
+    ],
+    "225": [
+      "backend_src_services_schedule_planner_service_createplannerclient"
+    ],
+    "226": [
+      "backend_src_services_schedule_planner_service_createversionsnapshot"
+    ],
+    "227": [
+      "backend_src_services_schedule_planner_service_deactivateotherversions"
+    ],
+    "228": [
+      "backend_src_services_schedule_planner_service_getnextversionnumber"
+    ],
+    "229": [
+      "backend_src_services_schedule_planner_service_ismissingenterprisetableerror"
+    ],
+    "230": [
+      "backend_src_services_schedule_planner_service_loadplannercontextforsetting"
+    ],
+    "231": [
+      "backend_src_services_schedule_planner_service_logschedulechange"
+    ],
+    "232": [
+      "backend_src_services_schedule_planner_service_markgenerationstatus"
+    ],
+    "233": [
+      "backend_src_services_schedule_planner_service_restoreversionsnapshot"
+    ],
+    "234": [
+      "backend_src_services_schedule_planner_service_saverunmetric"
+    ],
+    "235": [
+      "backend_src_services_schedule_planner_service_updategenerationrun"
+    ],
+    "236": [
+      "backend_src_services_schedule_planner_validators_normalizeversionaction"
+    ],
+    "237": [
+      "backend_src_services_schedule_planner_validators_requirearray"
+    ],
+    "238": [
+      "backend_src_services_schedule_planner_validators_requireid"
+    ],
+    "239": [
+      "backend_src_services_schedule_planner_validators_requiresettingid"
+    ],
+    "240": [
+      "backend_src_services_scheduleplannerserver_ensureavailabilityforms"
+    ],
+    "241": [
+      "backend_src_services_scheduleplannerserver_loadscheduleplanningcontext"
+    ],
+    "242": [
+      "backend_src_services_supabaseproxyserver_handlesupabaseproxyrequest"
+    ],
+    "243": [
+      "backend_src_services_systemexportserver_buildexportmanifestrows"
+    ],
+    "244": [
+      "backend_src_services_systemexportserver_buildsystemexportfile"
+    ],
+    "245": [
+      "backend_src_services_systemexportserver_flattenexportrecord"
+    ],
+    "246": [
+      "backend_src_services_systemexportserver_normalizerowsforexport"
+    ],
+    "247": [
+      "chat_module"
+    ],
+    "248": [
+      "concept_multi_tenant"
+    ],
+    "249": [
+      "concept_vite"
+    ],
+    "250": [
+      "curriculum_matrix_table"
+    ],
+    "251": [
+      "cypress_component_index"
+    ],
+    "252": [
+      "cypress_support_consciousdesktop_assertappwindowloaded"
+    ],
+    "253": [
+      "cypress_support_consciousdesktop_assertroledesktopaccess"
+    ],
+    "254": [
+      "cypress_support_consciousdesktop_closeappwindow"
+    ],
+    "255": [
+      "cypress_support_consciousdesktop_collectvisiblestartmenuappids"
+    ],
+    "256": [
+      "cypress_support_consciousdesktop_getappmeta"
+    ],
+    "257": [
+      "cypress_support_consciousdesktop_getexpectedappidsforrole"
+    ],
+    "258": [
+      "cypress_support_consciousdesktop_openappfromstartmenu"
+    ],
+    "259": [
+      "cypress_support_consciousdesktop_revealallappsinstartmenu"
+    ],
+    "260": [
+      "cypress_support_consciousdesktop_testrole"
+    ],
+    "261": [
+      "db_goals"
+    ],
+    "262": [
+      "db_occurrences"
+    ],
+    "263": [
+      "db_schedules"
+    ],
+    "264": [
+      "doc_apresentacao_comercial"
+    ],
+    "265": [
+      "doc_executivo_readme"
+    ],
+    "266": [
+      "doc_pagina_vendas"
+    ],
+    "267": [
+      "doc_proposta_comercial"
+    ],
+    "268": [
+      "feature::estagio-monitoria"
+    ],
+    "269": [
+      "feature::integracao-pedagogica"
+    ],
+    "270": [
+      "feature::mobile-consulta"
+    ],
+    "271": [
+      "feature::perfil-gestor"
+    ],
+    "272": [
+      "feature::pesquisa-institucional"
+    ],
+    "273": [
+      "file::tcc-arquitetura-e-modelagem.md"
+    ],
+    "274": [
+      "file::tcc-seguranca-validacao-e-limitacoes.md"
+    ],
+    "275": [
+      "file::tcc-visao-academica.md"
+    ],
+    "276": [
+      "file_academic_record"
+    ],
+    "277": [
+      "file_atividades"
+    ],
+    "278": [
+      "file_avaliacoes"
+    ],
+    "279": [
+      "file_base44_client"
+    ],
+    "280": [
+      "file_bemvindo"
+    ],
+    "281": [
+      "file_biblioteca"
+    ],
+    "282": [
+      "file_calendario_escolar"
+    ],
+    "283": [
+      "file_calendario_provas"
+    ],
+    "284": [
+      "file_certificados"
+    ],
+    "285": [
+      "file_comunicados"
+    ],
+    "286": [
+      "file_configuracoes"
+    ],
+    "287": [
+      "file_conselho_classe"
+    ],
+    "288": [
+      "file_cursos"
+    ],
+    "289": [
+      "file_dashboard"
+    ],
+    "290": [
+      "file_en_json"
+    ],
+    "291": [
+      "file_es_json"
+    ],
+    "292": [
+      "file_professor_manual"
+    ],
+    "293": [
+      "file_ptbr_json"
+    ],
+    "294": [
+      "file_secretario_manual"
+    ],
+    "295": [
+      "file_section_attachments"
+    ],
+    "296": [
+      "file_settings_page"
+    ],
+    "297": [
+      "fn_auth_profile_type"
+    ],
+    "298": [
+      "fn_current_tenant_id"
+    ],
+    "299": [
+      "fn_refresh_report_card"
+    ],
+    "300": [
+      "frontend_src_components_chat_chathub_chathub"
+    ],
+    "301": [
+      "frontend_src_components_chat_chatpresencebadge_chatpresencebadge"
+    ],
+    "302": [
+      "frontend_src_components_chat_chatwindow_chatwindow"
+    ],
+    "303": [
+      "frontend_src_components_chat_contactlist_contactlist"
+    ],
+    "304": [
+      "frontend_src_components_common_bulkimportdialog_bulkimportdialog"
+    ],
+    "305": [
+      "frontend_src_components_common_changepasswordmodal_changepasswordmodal"
+    ],
+    "306": [
+      "frontend_src_components_common_datatable_datatable"
+    ],
+    "307": [
+      "frontend_src_components_common_errorboundary_errorboundary"
+    ],
+    "308": [
+      "frontend_src_components_common_formfeedback_formalert"
+    ],
+    "309": [
+      "frontend_src_components_common_formfeedback_formfeedback"
+    ],
+    "310": [
+      "frontend_src_components_common_formfeedback_formskeleton"
+    ],
+    "311": [
+      "frontend_src_components_common_formfeedback_submitbutton"
+    ],
+    "312": [
+      "frontend_src_components_common_pageheader_pageheader"
+    ],
+    "313": [
+      "frontend_src_components_common_pagenotfound_pagenotfound"
+    ],
+    "314": [
+      "frontend_src_components_common_projectbackgroundvideo_projectbackgroundvideo"
+    ],
+    "315": [
+      "frontend_src_components_common_renderprofiler_renderprofiler"
+    ],
+    "316": [
+      "frontend_src_components_common_statepanel_statepanel"
+    ],
+    "317": [
+      "frontend_src_components_common_statusbadge_statusbadge"
+    ],
+    "318": [
+      "frontend_src_components_common_studentreportcard_studentreportcard"
+    ],
+    "319": [
+      "frontend_src_components_common_tooltippreferencesprovider_tooltippreferencesprovider"
+    ],
+    "320": [
+      "frontend_src_components_common_tooltippreferencesprovider_usetooltippreferences"
+    ],
+    "321": [
+      "frontend_src_components_common_validatedinput_cepinput"
+    ],
+    "322": [
+      "frontend_src_components_common_validatedinput_cpfinput"
+    ],
+    "323": [
+      "frontend_src_components_common_validatedinput_dateinput"
+    ],
+    "324": [
+      "frontend_src_components_common_validatedinput_emailinput"
+    ],
+    "325": [
+      "frontend_src_components_common_validatedinput_formfield"
+    ],
+    "326": [
+      "frontend_src_components_common_validatedinput_nameinput"
+    ],
+    "327": [
+      "frontend_src_components_common_validatedinput_passwordinput"
+    ],
+    "328": [
+      "frontend_src_components_common_validatedinput_phoneinput"
+    ],
+    "329": [
+      "frontend_src_components_common_virtualizedtable_virtualizedtable"
+    ],
+    "330": [
+      "frontend_src_components_dashboard_quickactions_quickactions"
+    ],
+    "331": [
+      "frontend_src_components_dashboard_recentactivity_recentactivity"
+    ],
+    "332": [
+      "frontend_src_components_dashboard_statscard_statscard"
+    ],
+    "333": [
+      "frontend_src_components_dashboard_upcomingevents_upcomingevents"
+    ],
+    "334": [
+      "frontend_src_components_desktop_clientruntimeobservability_clientruntimeobservability"
+    ],
+    "335": [
+      "frontend_src_components_desktop_desktopcontextmenu_desktopcontextmenu"
+    ],
+    "336": [
+      "frontend_src_components_desktop_desktopcontextmenu_desktopcontextmenuprovider"
+    ],
+    "337": [
+      "frontend_src_components_desktop_desktopcontextmenu_usecontextmenu"
+    ],
+    "338": [
+      "frontend_src_components_desktop_desktopidleoverlay_desktopidleoverlay"
+    ],
+    "339": [
+      "frontend_src_components_desktop_mobileshell_mobileshell"
+    ],
+    "340": [
+      "frontend_src_components_desktop_navigationtracker_navigationtracker"
+    ],
+    "341": [
+      "frontend_src_components_desktop_studentphotorequestdialog_studentphotorequestdialog"
+    ],
+    "342": [
+      "frontend_src_components_desktop_window_getwindowpreviewsnapshot"
+    ],
+    "343": [
+      "frontend_src_components_desktop_window_requestwindowpreviewcapture"
+    ],
+    "344": [
+      "frontend_src_components_desktop_window_window"
+    ],
+    "345": [
+      "frontend_src_components_enrollment_enrollmentutils_validategmail"
+    ],
+    "346": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_formatcep"
+    ],
+    "347": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_formatcpf"
+    ],
+    "348": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_formatdateinput"
+    ],
+    "349": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_formatphone"
+    ],
+    "350": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_generatera"
+    ],
+    "351": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_toisodate"
+    ],
+    "352": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_validatecep"
+    ],
+    "353": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_validatecpf"
+    ],
+    "354": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_validatedate"
+    ],
+    "355": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_validategmail"
+    ],
+    "356": [
+      "frontend_src_components_enrollment_enrollmentutilsdialog_validatephone"
+    ],
+    "357": [
+      "frontend_src_components_enrollment_sectionacademic_sectionacademic"
+    ],
+    "358": [
+      "frontend_src_components_enrollment_sectionaddress_sectionaddress"
+    ],
+    "359": [
+      "frontend_src_components_enrollment_sectionattachments_sectionattachments"
+    ],
+    "360": [
+      "frontend_src_components_enrollment_sectionguardian_sectionguardian"
+    ],
+    "361": [
+      "frontend_src_components_enrollment_sectionpersonal_sectionpersonal"
+    ],
+    "362": [
+      "frontend_src_components_examples_paginatedlistexample_paginatedlistexample"
+    ],
+    "363": [
+      "frontend_src_components_examples_paginatedlistsecurity_deduperecordsbyid"
+    ],
+    "364": [
+      "frontend_src_components_examples_paginatedlistsecurity_normalizesearchtext"
+    ],
+    "365": [
+      "frontend_src_components_examples_paginatedlistsecurity_sortrecordsbycolumn"
+    ],
+    "366": [
+      "frontend_src_components_examples_studentformexample_studentformexample"
+    ],
+    "367": [
+      "frontend_src_components_hooks_usepermissions_usepermissions"
+    ],
+    "368": [
+      "frontend_src_components_mobile_shell_mobilemoduleview_mobilemoduleview"
+    ],
+    "369": [
+      "frontend_src_components_mobile_shell_mobileshellroot_mobileshellroot"
+    ],
+    "370": [
+      "frontend_src_components_student_studentgradesview_studentgradesview"
+    ],
+    "371": [
+      "frontend_src_components_teacher_communicationcenter_communicationcenter"
+    ],
+    "372": [
+      "frontend_src_components_teacher_engagementmetrics_engagementmetrics"
+    ],
+    "373": [
+      "frontend_src_components_teacher_studentperformance_studentperformance"
+    ],
+    "374": [
+      "frontend_src_components_teacher_teacheranalytics_teacheranalytics"
+    ],
+    "375": [
+      "frontend_src_components_ui_toaster_toaster"
+    ],
+    "376": [
+      "frontend_src_components_usermanagement_profilecard_profilecard"
+    ],
+    "377": [
+      "frontend_src_components_usermanagement_studentphotoreviewdialog_studentphotoreviewdialog"
+    ],
+    "378": [
+      "frontend_src_components_usernotregisterederror_usernotregisterederror"
+    ],
+    "379": [
+      "frontend_src_hooks_use_mobile_useismobile"
+    ],
+    "380": [
+      "frontend_src_hooks_usearraystate_usearraystate"
+    ],
+    "381": [
+      "frontend_src_hooks_usechatpresence_formatgrouppresencesummary"
+    ],
+    "382": [
+      "frontend_src_hooks_usechatpresence_usechatpresence"
+    ],
+    "383": [
+      "frontend_src_hooks_usedesktopshortcutslayout_usedesktopshortcutslayout"
+    ],
+    "384": [
+      "frontend_src_hooks_useformsubmit_useformsubmit"
+    ],
+    "385": [
+      "frontend_src_hooks_useformsubmit_useformvalidation"
+    ],
+    "386": [
+      "frontend_src_hooks_useformsubmit_useloadingstate"
+    ],
+    "387": [
+      "frontend_src_hooks_useglobalsearchnavigation_useglobalsearchnavigation"
+    ],
+    "388": [
+      "frontend_src_hooks_useguardianlinkeditor_useguardianlinkeditor"
+    ],
+    "389": [
+      "frontend_src_hooks_useismobile_useismobile"
+    ],
+    "390": [
+      "frontend_src_hooks_usemobileshellenvironment_usemobileshellenvironment"
+    ],
+    "391": [
+      "frontend_src_hooks_usemobileshellnotifications_usemobileshellnotifications"
+    ],
+    "392": [
+      "frontend_src_hooks_usenow_usenow"
+    ],
+    "393": [
+      "frontend_src_hooks_usepermissions_usepermissions"
+    ],
+    "394": [
+      "frontend_src_hooks_useteachercalendardata_useteachercalendardata"
+    ],
+    "395": [
+      "frontend_src_hooks_useuserinactivity_useuserinactivity"
+    ],
+    "396": [
+      "frontend_src_hooks_useusermanagementdata_useusermanagementdata"
+    ],
+    "397": [
+      "frontend_src_hooks_usewindowdrag_usewindowdrag"
+    ],
+    "398": [
+      "frontend_src_hooks_useworkspacepersistence_useworkspacepersistence"
+    ],
+    "399": [
+      "frontend_src_layout_layout"
+    ],
+    "400": [
+      "frontend_src_lib_apiavailability_isapibaseunavailable"
+    ],
+    "401": [
+      "frontend_src_lib_apiavailability_isapiroutemissing"
+    ],
+    "402": [
+      "frontend_src_lib_apiavailability_markapibaseunavailable"
+    ],
+    "403": [
+      "frontend_src_lib_appmanifest_getappbyid"
+    ],
+    "404": [
+      "frontend_src_lib_appmanifest_getappbypage"
+    ],
+    "405": [
+      "frontend_src_lib_appmanifest_getappsforprofile"
+    ],
+    "406": [
+      "frontend_src_lib_appmanifest_getsearchableappsforprofile"
+    ],
+    "407": [
+      "frontend_src_lib_attendanceclient_savelessonattendance"
+    ],
+    "408": [
+      "frontend_src_lib_auditclient_logauditevent"
+    ],
+    "409": [
+      "frontend_src_lib_auditlog_buildauditeventlogentry"
+    ],
+    "410": [
+      "frontend_src_lib_auditlog_buildauditlogentry"
+    ],
+    "411": [
+      "frontend_src_lib_auditlog_buildchangedfields"
+    ],
+    "412": [
+      "frontend_src_lib_auditlog_getauditactorfromrequester"
+    ],
+    "413": [
+      "frontend_src_lib_auditlog_resolveauditeventdefinition"
+    ],
+    "414": [
+      "frontend_src_lib_auditlog_resolveclientauditeventrequest"
+    ],
+    "415": [
+      "frontend_src_lib_auditlog_sanitizeauditrecord"
+    ],
+    "416": [
+      "frontend_src_lib_calendarexport_buildcalendarfilename"
+    ],
+    "417": [
+      "frontend_src_lib_calendarexport_buildicscalendar"
+    ],
+    "418": [
+      "frontend_src_lib_calendarexport_generatecalendarics"
+    ],
+    "419": [
+      "frontend_src_lib_chatclient_createchatconversation"
+    ],
+    "420": [
+      "frontend_src_lib_chatclient_createchatdownloadurl"
+    ],
+    "421": [
+      "frontend_src_lib_chatclient_createchatuploadurl"
+    ],
+    "422": [
+      "frontend_src_lib_chatclient_endchatcall"
+    ],
+    "423": [
+      "frontend_src_lib_chatclient_joinchatcall"
+    ],
+    "424": [
+      "frontend_src_lib_chatclient_listchatconversations"
+    ],
+    "425": [
+      "frontend_src_lib_chatclient_listchatrecordings"
+    ],
+    "426": [
+      "frontend_src_lib_chatclient_registerchatrecording"
+    ],
+    "427": [
+      "frontend_src_lib_chatclient_sendchatsignal"
+    ],
+    "428": [
+      "frontend_src_lib_chatclient_startchatcall"
+    ],
+    "429": [
+      "frontend_src_lib_chatclient_uploadchatmedia"
+    ],
+    "430": [
+      "frontend_src_lib_clientruntimeobservability_clientruntimeobservability"
+    ],
+    "431": [
+      "frontend_src_lib_desktopperformancemode_readdesktopperformancemode"
+    ],
+    "432": [
+      "frontend_src_lib_desktopperformancemode_usedesktopperformancemode"
+    ],
+    "433": [
+      "frontend_src_lib_desktopperformancemode_writedesktopperformancemode"
+    ],
+    "434": [
+      "frontend_src_lib_globalsearchrpc_ismissingauthhaspermissionerror"
+    ],
+    "435": [
+      "frontend_src_lib_globalsearchrpc_ismissingsearchworkspacerpcerror"
+    ],
+    "436": [
+      "frontend_src_lib_globalsearchrpc_maprpcrowstosearchitems"
+    ],
+    "437": [
+      "frontend_src_lib_globalsearchrpc_searchworkspacerpc"
+    ],
+    "438": [
+      "frontend_src_lib_guardianportalclient_getguardiandocumentsignedurl"
+    ],
+    "439": [
+      "frontend_src_lib_guardianportalclient_getguardianmonthlyreportdata"
+    ],
+    "440": [
+      "frontend_src_lib_guardianportalclient_listguardianportalstudents"
+    ],
+    "441": [
+      "frontend_src_lib_imageuploadoptimizer_buildoptimizedimagefilename"
+    ],
+    "442": [
+      "frontend_src_lib_imageuploadoptimizer_optimizeimageforupload"
+    ],
+    "443": [
+      "frontend_src_lib_imageuploadoptimizer_optimizeimagetodataurl"
+    ],
+    "444": [
+      "frontend_src_lib_imageuploadoptimizer_readfileasdataurl"
+    ],
+    "445": [
+      "frontend_src_lib_imageuploadoptimizer_shouldoptimizeimagebeforeupload"
+    ],
+    "446": [
+      "frontend_src_lib_mocks_mobileshell_buildcanonicalmobilemodules"
+    ],
+    "447": [
+      "frontend_src_lib_mocks_mobileshell_buildmobileshellmodulecatalog"
+    ],
+    "448": [
+      "frontend_src_lib_mocks_mobileshell_createmocknotifications"
+    ],
+    "449": [
+      "frontend_src_lib_mocks_mobileshell_getaccenttoken"
+    ],
+    "450": [
+      "frontend_src_lib_navigationtracker_navigationtracker"
+    ],
+    "451": [
+      "frontend_src_lib_notificationsclient_createmanagedmessage"
+    ],
+    "452": [
+      "frontend_src_lib_notificationsclient_dismissnotificationbyid"
+    ],
+    "453": [
+      "frontend_src_lib_notificationsclient_listinboxnotifications"
+    ],
+    "454": [
+      "frontend_src_lib_notificationsclient_markallnotificationsread"
+    ],
+    "455": [
+      "frontend_src_lib_notificationsclient_marknotificationread"
+    ],
+    "456": [
+      "frontend_src_lib_observabilityclient_logobservabilityevent"
+    ],
+    "457": [
+      "frontend_src_lib_observabilityclient_markobservabilityreported"
+    ],
+    "458": [
+      "frontend_src_lib_observabilityclient_reportfrontendcallissue"
+    ],
+    "459": [
+      "frontend_src_lib_observabilityclient_reportfrontenderror"
+    ],
+    "460": [
+      "frontend_src_lib_observabilityclient_reportfrontendnavigation"
+    ],
+    "461": [
+      "frontend_src_lib_observabilityclient_wasobservabilityreported"
+    ],
+    "462": [
+      "frontend_src_lib_pagenotfound_pagenotfound"
+    ],
+    "463": [
+      "frontend_src_lib_pdfreports_generateattendancelistpdf"
+    ],
+    "464": [
+      "frontend_src_lib_pdfreports_generatecertificatepdf"
+    ],
+    "465": [
+      "frontend_src_lib_pdfreports_generateentityrecordspdf"
+    ],
+    "466": [
+      "frontend_src_lib_pdfreports_generateguardianmonthlystudentreportpdf"
+    ],
+    "467": [
+      "frontend_src_lib_pdfreports_generatestudentreportcardpdf"
+    ],
+    "468": [
+      "frontend_src_lib_pushnotifications_getpushpermissionstate"
+    ],
+    "469": [
+      "frontend_src_lib_pushnotifications_getpushsubscription"
+    ],
+    "470": [
+      "frontend_src_lib_pushnotifications_initializepushnotifications"
+    ],
+    "471": [
+      "frontend_src_lib_pushnotifications_ispushsupported"
+    ],
+    "472": [
+      "frontend_src_lib_pushnotifications_requestpushpermission"
+    ],
+    "473": [
+      "frontend_src_lib_pushnotifications_subscribetopush"
+    ],
+    "474": [
+      "frontend_src_lib_pushnotifications_unsubscribefrompush"
+    ],
+    "475": [
+      "frontend_src_lib_realtimechannels_createrealtimechannelname"
+    ],
+    "476": [
+      "frontend_src_lib_scheduleexport_generateschedulecsv"
+    ],
+    "477": [
+      "frontend_src_lib_scheduleexport_generatescheduleexcel"
+    ],
+    "478": [
+      "frontend_src_lib_scheduleexport_generateschedulejson"
+    ],
+    "479": [
+      "frontend_src_lib_scheduleexport_generateschedulepdf"
+    ],
+    "480": [
+      "frontend_src_lib_scheduleplannerclient_createschedulesetting"
+    ],
+    "481": [
+      "frontend_src_lib_scheduleplannerclient_generatescheduleplan"
+    ],
+    "482": [
+      "frontend_src_lib_scheduleplannerclient_getoptimizationsettings"
+    ],
+    "483": [
+      "frontend_src_lib_scheduleplannerclient_getschedulestructures"
+    ],
+    "484": [
+      "frontend_src_lib_scheduleplannerclient_saveoptimizationsettings"
+    ],
+    "485": [
+      "frontend_src_lib_scheduleplannerclient_saveschedulestructures"
+    ],
+    "486": [
+      "frontend_src_lib_scheduleplannerclient_sendteacheravailabilityquestionnaires"
+    ],
+    "487": [
+      "frontend_src_lib_shellbackground_getshellbackgroundassets"
+    ],
+    "488": [
+      "frontend_src_lib_shellbackground_getshellbackgrounddefaultassetid"
+    ],
+    "489": [
+      "frontend_src_lib_shellbackground_getshellbackgroundmatchingassetid"
+    ],
+    "490": [
+      "frontend_src_lib_shellbackground_getshellbackgroundoption"
+    ],
+    "491": [
+      "frontend_src_lib_shellbackground_getshellbackgroundtypeoptions"
+    ],
+    "492": [
+      "frontend_src_lib_shellbackground_normalizeshellbackgroundmode"
+    ],
+    "493": [
+      "frontend_src_lib_storagefiles_buildstorageobjectpath"
+    ],
+    "494": [
+      "frontend_src_lib_storagefiles_createstoragefilereference"
+    ],
+    "495": [
+      "frontend_src_lib_storagefiles_default_storage_bucket"
+    ],
+    "496": [
+      "frontend_src_lib_storagefiles_deletestoragefile"
+    ],
+    "497": [
+      "frontend_src_lib_storagefiles_deletestoragefiles"
+    ],
+    "498": [
+      "frontend_src_lib_storagefiles_diffremovedstoragefilereferences"
+    ],
+    "499": [
+      "frontend_src_lib_storagefiles_extractstoragepath"
+    ],
+    "500": [
+      "frontend_src_lib_storagefiles_getstoragefilekey"
+    ],
+    "501": [
+      "frontend_src_lib_storagefiles_getstoredfilename"
+    ],
+    "502": [
+      "frontend_src_lib_storagefiles_normalizestoragefilereference"
+    ],
+    "503": [
+      "frontend_src_lib_storagefiles_normalizestoragefilereferences"
+    ],
+    "504": [
+      "frontend_src_lib_storagefiles_resolvestoragefileurl"
+    ],
+    "505": [
+      "frontend_src_lib_storagefiles_uploadstoragefile"
+    ],
+    "506": [
+      "frontend_src_lib_stores_desktopshellstore_computewindowid"
+    ],
+    "507": [
+      "frontend_src_lib_studentphotorequests_combinedateandtime"
+    ],
+    "508": [
+      "frontend_src_lib_studentphotorequests_requeststudentphotochange"
+    ],
+    "509": [
+      "frontend_src_lib_studentphotorequests_reviewstudentphotorequest"
+    ],
+    "510": [
+      "frontend_src_lib_supabase_clearcorruptedsupabasesession"
+    ],
+    "511": [
+      "frontend_src_lib_supabase_getaccesstokenorthrow"
+    ],
+    "512": [
+      "frontend_src_lib_supabase_getsessionsafely"
+    ],
+    "513": [
+      "frontend_src_lib_supabase_isrecoverablesupabasesessionerror"
+    ],
+    "514": [
+      "frontend_src_lib_supabase_setsupabaseaccesstoken"
+    ],
+    "515": [
+      "frontend_src_lib_supabaseadmin_createauthuser"
+    ],
+    "516": [
+      "frontend_src_lib_supabaseadmin_createenrollmentwithaccess"
+    ],
+    "517": [
+      "frontend_src_lib_supabaseadmin_createmanagedprofile"
+    ],
+    "518": [
+      "frontend_src_lib_supabaseadmin_deleteauthuser"
+    ],
+    "519": [
+      "frontend_src_lib_supabaseadmin_deletemanageduser"
+    ],
+    "520": [
+      "frontend_src_lib_supabaseadmin_downloadsystemexport"
+    ],
+    "521": [
+      "frontend_src_lib_supabaseadmin_formatadminrequesterrormessage"
+    ],
+    "522": [
+      "frontend_src_lib_supabaseadmin_generatetemppassword"
+    ],
+    "523": [
+      "frontend_src_lib_supabaseadmin_getauthuserbyemail"
+    ],
+    "524": [
+      "frontend_src_lib_supabaseadmin_resetuserpassword"
+    ],
+    "525": [
+      "frontend_src_lib_useravatar_syncavatartoacademicrecords"
+    ],
+    "526": [
+      "frontend_src_lib_useravatar_updateuseravatar"
+    ],
+    "527": [
+      "frontend_src_lib_usershellbackground_getusershellbackgroundstoragekey"
+    ],
+    "528": [
+      "frontend_src_lib_usershellbackground_readusershellbackgroundpreference"
+    ],
+    "529": [
+      "frontend_src_lib_usershellbackground_useusershellbackgroundpreference"
+    ],
+    "530": [
+      "frontend_src_lib_usershellbackground_writeusershellbackgroundpreference"
+    ],
+    "531": [
+      "frontend_src_lib_usershellbackground_writeusershellbackgroundselection"
+    ],
+    "532": [
+      "frontend_src_lib_utils_cn"
+    ],
+    "533": [
+      "frontend_src_lib_validators_cleancpf"
+    ],
+    "534": [
+      "frontend_src_lib_validators_cleanphone"
+    ],
+    "535": [
+      "frontend_src_lib_validators_formatcep"
+    ],
+    "536": [
+      "frontend_src_lib_validators_formatcpf"
+    ],
+    "537": [
+      "frontend_src_lib_validators_formatdateinput"
+    ],
+    "538": [
+      "frontend_src_lib_validators_formatname"
+    ],
+    "539": [
+      "frontend_src_lib_validators_formatphone"
+    ],
+    "540": [
+      "frontend_src_lib_validators_fromisodate"
+    ],
+    "541": [
+      "frontend_src_lib_validators_generatera"
+    ],
+    "542": [
+      "frontend_src_lib_validators_normalizeemail"
+    ],
+    "543": [
+      "frontend_src_lib_validators_passwordstrength"
+    ],
+    "544": [
+      "frontend_src_lib_validators_sanitize"
+    ],
+    "545": [
+      "frontend_src_lib_validators_toisodate"
+    ],
+    "546": [
+      "frontend_src_lib_validators_validatecep"
+    ],
+    "547": [
+      "frontend_src_lib_validators_validatecpf"
+    ],
+    "548": [
+      "frontend_src_lib_validators_validatedate"
+    ],
+    "549": [
+      "frontend_src_lib_validators_validateemail"
+    ],
+    "550": [
+      "frontend_src_lib_validators_validategmail"
+    ],
+    "551": [
+      "frontend_src_lib_validators_validatename"
+    ],
+    "552": [
+      "frontend_src_lib_validators_validatepassword"
+    ],
+    "553": [
+      "frontend_src_lib_validators_validatephone"
+    ],
+    "554": [
+      "frontend_src_lib_webrtcconfig_buildrtcconfiguration"
+    ],
+    "555": [
+      "frontend_src_lib_webrtcconfig_buildrtcconfigurationasync"
+    ],
+    "556": [
+      "frontend_src_lib_webrtcconfig_getrtcconfigurationdiagnostics"
+    ],
+    "557": [
+      "frontend_src_lib_webrtcconfig_hasconfiguredturnservers"
+    ],
+    "558": [
+      "frontend_src_lib_webrtcconfig_resolvertciceservers"
+    ],
+    "559": [
+      "frontend_src_lib_webrtcconfig_resolvertciceserversasync"
+    ],
+    "560": [
+      "frontend_src_lib_webrtcconfig_shouldrequestvideoforcalltype"
+    ],
+    "561": [
+      "frontend_src_lib_workspacestateclient_fetchworkspacestate"
+    ],
+    "562": [
+      "frontend_src_lib_workspacestateclient_filterworkspaceforprofile"
+    ],
+    "563": [
+      "frontend_src_lib_workspacestateclient_normalizewindowsforshell"
+    ],
+    "564": [
+      "frontend_src_lib_workspacestateclient_readlegacylocalworkspace"
+    ],
+    "565": [
+      "frontend_src_lib_workspacestateclient_serializewindowsforstorage"
+    ],
+    "566": [
+      "frontend_src_lib_workspacestateclient_upsertworkspacestate"
+    ],
+    "567": [
+      "frontend_src_modules_schedule_planner_components_conflictpanel_conflictpanel"
+    ],
+    "568": [
+      "frontend_src_modules_schedule_planner_components_generationmetricscard_generationmetricscard"
+    ],
+    "569": [
+      "frontend_src_modules_schedule_planner_components_schedulegrid_schedulegrid"
+    ],
+    "570": [
+      "frontend_src_modules_schedule_planner_components_suggestionpanel_suggestionpanel"
+    ],
+    "571": [
+      "frontend_src_modules_schedule_planner_components_versiontimeline_versiontimeline"
+    ],
+    "572": [
+      "frontend_src_modules_schedule_planner_hooks_usemanualscheduleedit_usemanualscheduleedit"
+    ],
+    "573": [
+      "frontend_src_modules_schedule_planner_hooks_usescheduleconflicts_usescheduleconflicts"
+    ],
+    "574": [
+      "frontend_src_modules_schedule_planner_hooks_useschedulegeneration_useschedulegeneration"
+    ],
+    "575": [
+      "frontend_src_modules_schedule_planner_hooks_useschedulesuggestions_useschedulesuggestions"
+    ],
+    "576": [
+      "frontend_src_modules_schedule_planner_hooks_usescheduleversions_usescheduleversions"
+    ],
+    "577": [
+      "frontend_src_pages_academicrecord_academicrecord"
+    ],
+    "578": [
+      "frontend_src_pages_assessmentsimprovements_assessmentsimprovements"
+    ],
+    "579": [
+      "frontend_src_pages_assignments_assignments"
+    ],
+    "580": [
+      "frontend_src_pages_attendance_attendance"
+    ],
+    "581": [
+      "frontend_src_pages_calls_calls"
+    ],
+    "582": [
+      "frontend_src_pages_certificates_certificates"
+    ],
+    "583": [
+      "frontend_src_pages_classes_classes"
+    ],
+    "584": [
+      "frontend_src_pages_courses_courses"
+    ],
+    "585": [
+      "frontend_src_pages_dashboard_dashboard"
+    ],
+    "586": [
+      "frontend_src_pages_desktop_desktop"
+    ],
+    "587": [
+      "frontend_src_pages_diary_diary"
+    ],
+    "588": [
+      "frontend_src_pages_examcalendar_examcalendar"
+    ],
+    "589": [
+      "frontend_src_pages_grades_grades"
+    ],
+    "590": [
+      "frontend_src_pages_guardianportal_guardianportal"
+    ],
+    "591": [
+      "frontend_src_pages_internshipcompanies_internshipcompanies"
+    ],
+    "592": [
+      "frontend_src_pages_internships_internships"
+    ],
+    "593": [
+      "frontend_src_pages_laboratories_laboratories"
+    ],
+    "594": [
+      "frontend_src_pages_librarypage_librarypage"
+    ],
+    "595": [
+      "frontend_src_pages_login_login"
+    ],
+    "596": [
+      "frontend_src_pages_messages_messages"
+    ],
+    "597": [
+      "frontend_src_pages_mobilepage_mobilepage"
+    ],
+    "598": [
+      "frontend_src_pages_occurrences_occurrences"
+    ],
+    "599": [
+      "frontend_src_pages_registration_registration"
+    ],
+    "600": [
+      "frontend_src_pages_reports_reports"
+    ],
+    "601": [
+      "frontend_src_pages_resetpassword_resetpasswordpage"
+    ],
+    "602": [
+      "frontend_src_pages_scheduleplanner_scheduleplanner"
+    ],
+    "603": [
+      "frontend_src_pages_schoolcalendar_schoolcalendar"
+    ],
+    "604": [
+      "frontend_src_pages_settingspage_settingspage"
+    ],
+    "605": [
+      "frontend_src_pages_studentattendance_studentattendance"
+    ],
+    "606": [
+      "frontend_src_pages_studentenrollment_studentenrollment"
+    ],
+    "607": [
+      "frontend_src_pages_studentgoals_studentgoals"
+    ],
+    "608": [
+      "frontend_src_pages_studenthomework_studenthomework"
+    ],
+    "609": [
+      "frontend_src_pages_studentinternship_studentinternship"
+    ],
+    "610": [
+      "frontend_src_pages_students_students"
+    ],
+    "611": [
+      "frontend_src_pages_studentschedule_studentschedule"
+    ],
+    "612": [
+      "frontend_src_pages_studenttcc_studenttcc"
+    ],
+    "613": [
+      "frontend_src_pages_subjects_subjects"
+    ],
+    "614": [
+      "frontend_src_pages_tccprojects_tccprojects"
+    ],
+    "615": [
+      "frontend_src_pages_teachercalendar_teachercalendar"
+    ],
+    "616": [
+      "frontend_src_pages_teacherhomework_teacherhomework"
+    ],
+    "617": [
+      "frontend_src_pages_teacherportal_teacherportal"
+    ],
+    "618": [
+      "frontend_src_pages_teachers_teachers"
+    ],
+    "619": [
+      "frontend_src_pages_usermanagement_usermanagement"
+    ],
+    "620": [
+      "frontend_src_routes_index_pages"
+    ],
+    "621": [
+      "frontend_src_services_api_apifetch"
+    ],
+    "622": [
+      "frontend_src_services_attendanceclient_savelessonattendance"
+    ],
+    "623": [
+      "frontend_src_services_auditclient_logauditevent"
+    ],
+    "624": [
+      "frontend_src_services_chatclient_createchatconversation"
+    ],
+    "625": [
+      "frontend_src_services_chatclient_createchatdownloadurl"
+    ],
+    "626": [
+      "frontend_src_services_chatclient_createchatuploadurl"
+    ],
+    "627": [
+      "frontend_src_services_chatclient_endchatcall"
+    ],
+    "628": [
+      "frontend_src_services_chatclient_joinchatcall"
+    ],
+    "629": [
+      "frontend_src_services_chatclient_listchatconversations"
+    ],
+    "630": [
+      "frontend_src_services_chatclient_listchatrecordings"
+    ],
+    "631": [
+      "frontend_src_services_chatclient_registerchatrecording"
+    ],
+    "632": [
+      "frontend_src_services_chatclient_sendchatsignal"
+    ],
+    "633": [
+      "frontend_src_services_chatclient_startchatcall"
+    ],
+    "634": [
+      "frontend_src_services_chatclient_uploadchatmedia"
+    ],
+    "635": [
+      "frontend_src_services_guardianportalclient_getguardiandocumentsignedurl"
+    ],
+    "636": [
+      "frontend_src_services_guardianportalclient_getguardianmonthlyreportdata"
+    ],
+    "637": [
+      "frontend_src_services_guardianportalclient_listguardianportalstudents"
+    ],
+    "638": [
+      "frontend_src_services_notificationsclient_createmanagedmessage"
+    ],
+    "639": [
+      "frontend_src_services_notificationsclient_dismissnotificationbyid"
+    ],
+    "640": [
+      "frontend_src_services_notificationsclient_listinboxnotifications"
+    ],
+    "641": [
+      "frontend_src_services_notificationsclient_markallnotificationsread"
+    ],
+    "642": [
+      "frontend_src_services_notificationsclient_marknotificationread"
+    ],
+    "643": [
+      "frontend_src_services_observabilityclient_logobservabilityevent"
+    ],
+    "644": [
+      "frontend_src_services_observabilityclient_markobservabilityreported"
+    ],
+    "645": [
+      "frontend_src_services_observabilityclient_reportfrontendcallissue"
+    ],
+    "646": [
+      "frontend_src_services_observabilityclient_reportfrontenderror"
+    ],
+    "647": [
+      "frontend_src_services_observabilityclient_reportfrontendnavigation"
+    ],
+    "648": [
+      "frontend_src_services_observabilityclient_wasobservabilityreported"
+    ],
+    "649": [
+      "frontend_src_services_scheduleplannerclient_createschedulesetting"
+    ],
+    "650": [
+      "frontend_src_services_scheduleplannerclient_generatescheduleplan"
+    ],
+    "651": [
+      "frontend_src_services_scheduleplannerclient_getoptimizationsettings"
+    ],
+    "652": [
+      "frontend_src_services_scheduleplannerclient_getschedulestructures"
+    ],
+    "653": [
+      "frontend_src_services_scheduleplannerclient_saveoptimizationsettings"
+    ],
+    "654": [
+      "frontend_src_services_scheduleplannerclient_saveschedulestructures"
+    ],
+    "655": [
+      "frontend_src_services_scheduleplannerclient_sendteacheravailabilityquestionnaires"
+    ],
+    "656": [
+      "frontend_src_services_supabaseapi_createentityapi"
+    ],
+    "657": [
+      "frontend_src_services_supabaseapi_getcurrentuserprofile"
+    ],
+    "658": [
+      "frontend_src_services_workspacestateclient_fetchworkspacestate"
+    ],
+    "659": [
+      "frontend_src_services_workspacestateclient_filterworkspaceforprofile"
+    ],
+    "660": [
+      "frontend_src_services_workspacestateclient_normalizewindowsforshell"
+    ],
+    "661": [
+      "frontend_src_services_workspacestateclient_readlegacylocalworkspace"
+    ],
+    "662": [
+      "frontend_src_services_workspacestateclient_serializewindowsforstorage"
+    ],
+    "663": [
+      "frontend_src_services_workspacestateclient_upsertworkspacestate"
+    ],
+    "664": [
+      "frontend_src_stores_desktopshellstore_computewindowid"
+    ],
+    "665": [
+      "frontend_src_utils_index_createpageurl"
+    ],
+    "666": [
+      "infra_netlify_functions"
+    ],
+    "667": [
+      "infra_netlify_functions_api_handler"
+    ],
+    "668": [
+      "infra_netlify_functions_apiroutemanifest_resolveapihandlerfrommanifest"
+    ],
+    "669": [
+      "n011"
+    ],
+    "670": [
+      "n072"
+    ],
+    "671": [
+      "n176"
+    ],
+    "672": [
+      "n197"
+    ],
+    "673": [
+      "n198"
+    ],
+    "674": [
+      "n199"
+    ],
+    "675": [
+      "n200"
+    ],
+    "676": [
+      "n201"
+    ],
+    "677": [
+      "n202"
+    ],
+    "678": [
+      "n203"
+    ],
+    "679": [
+      "n204"
+    ],
+    "680": [
+      "n205"
+    ],
+    "681": [
+      "node_test"
+    ],
+    "682": [
+      "nsa_reference"
+    ],
+    "683": [
+      "page_FormFeedback"
+    ],
+    "684": [
+      "page_MobileShell"
+    ],
+    "685": [
+      "page_PageHeader"
+    ],
+    "686": [
+      "page_login"
+    ],
+    "687": [
+      "route_audit_events"
+    ],
+    "688": [
+      "route_guardian"
+    ],
+    "689": [
+      "route_observability"
+    ],
+    "690": [
+      "route_storage_validate"
+    ],
+    "691": [
+      "route_turn_credentials"
+    ],
+    "692": [
+      "rpc_dashboard_summary"
+    ],
+    "693": [
+      "rpc_get_student_report_card"
+    ],
+    "694": [
+      "server_supabase_proxy"
+    ],
+    "695": [
+      "shared_src_auditlog_buildauditeventlogentry"
+    ],
+    "696": [
+      "shared_src_auditlog_buildauditlogentry"
+    ],
+    "697": [
+      "shared_src_auditlog_buildchangedfields"
+    ],
+    "698": [
+      "shared_src_auditlog_buildstorageuploadauditmetadata"
+    ],
+    "699": [
+      "shared_src_auditlog_getauditactorfromrequester"
+    ],
+    "700": [
+      "shared_src_auditlog_getauditactortenantid"
+    ],
+    "701": [
+      "shared_src_auditlog_normalizeauditaction"
+    ],
+    "702": [
+      "shared_src_auditlog_resolveauditeventdefinition"
+    ],
+    "703": [
+      "shared_src_auditlog_resolveclientauditeventrequest"
+    ],
+    "704": [
+      "shared_src_auditlog_sanitizeauditrecord"
+    ],
+    "705": [
+      "shared_src_contracts_access_canaccessdashboard"
+    ],
+    "706": [
+      "shared_src_contracts_access_canaccesspage"
+    ],
+    "707": [
+      "shared_src_contracts_access_cancreateownclassmessages"
+    ],
+    "708": [
+      "shared_src_contracts_access_cancreatesystemusers"
+    ],
+    "709": [
+      "shared_src_contracts_access_canexportsystemdata"
+    ],
+    "710": [
+      "shared_src_contracts_access_canmanageadministrativeprofiles"
+    ],
+    "711": [
+      "shared_src_contracts_access_canmanageassignments"
+    ],
+    "712": [
+      "shared_src_contracts_access_canmanageenrollments"
+    ],
+    "713": [
+      "shared_src_contracts_access_canmanagemessages"
+    ],
+    "714": [
+      "shared_src_contracts_access_canmanageschedules"
+    ],
+    "715": [
+      "shared_src_contracts_access_canmanageusers"
+    ],
+    "716": [
+      "shared_src_contracts_access_canrespondscheduleavailability"
+    ],
+    "717": [
+      "shared_src_contracts_access_canusedirectchat"
+    ],
+    "718": [
+      "shared_src_contracts_access_canviewreports"
+    ],
+    "719": [
+      "shared_src_contracts_access_canviewteacherportal"
+    ],
+    "720": [
+      "shared_src_contracts_access_canwriteattendance"
+    ],
+    "721": [
+      "shared_src_contracts_access_canwritegrades"
+    ],
+    "722": [
+      "shared_src_contracts_access_canwritestudents"
+    ],
+    "723": [
+      "shared_src_contracts_access_canwriteteachers"
+    ],
+    "724": [
+      "shared_src_contracts_access_getpermissionsforprofile"
+    ],
+    "725": [
+      "shared_src_contracts_access_hasanypermission"
+    ],
+    "726": [
+      "shared_src_contracts_access_haspermission"
+    ],
+    "727": [
+      "shared_src_contracts_access_isadministrativeprofiletype"
+    ],
+    "728": [
+      "shared_src_contracts_assessment_buildcouncildecisionmutationinput"
+    ],
+    "729": [
+      "shared_src_contracts_assessment_buildcouncilmutationinput"
+    ],
+    "730": [
+      "shared_src_contracts_assessment_buildsecondchancemutationinput"
+    ],
+    "731": [
+      "shared_src_contracts_assessment_calculaterecoverygrade"
+    ],
+    "732": [
+      "shared_src_contracts_assessment_canschedulesecondchance"
+    ],
+    "733": [
+      "shared_src_contracts_assessment_getcouncildecisionlabel"
+    ],
+    "734": [
+      "shared_src_contracts_assessment_getcouncilstatuslabel"
+    ],
+    "735": [
+      "shared_src_contracts_assessment_getevaluationtypelabel"
+    ],
+    "736": [
+      "shared_src_contracts_assessment_getsecondchancestatuslabel"
+    ],
+    "737": [
+      "shared_src_contracts_assessment_issecondchanceeligible"
+    ],
+    "738": [
+      "shared_src_contracts_assessment_normalizecouncildecisionpayload"
+    ],
+    "739": [
+      "shared_src_contracts_assessment_normalizecouncilpayload"
+    ],
+    "740": [
+      "shared_src_contracts_assessment_normalizesecondchancepayload"
+    ],
+    "741": [
+      "shared_src_contracts_assignments_buildpublishedassignmentupdate"
+    ],
+    "742": [
+      "shared_src_contracts_assignments_isassignmentoverdue"
+    ],
+    "743": [
+      "shared_src_contracts_assignments_isassignmentpublished"
+    ],
+    "744": [
+      "shared_src_contracts_assignments_normalizeassignmentstatus"
+    ],
+    "745": [
+      "shared_src_contracts_assignments_shouldautocloseassignment"
+    ],
+    "746": [
+      "shared_src_contracts_attendance_builddailyattendancepayloads"
+    ],
+    "747": [
+      "shared_src_contracts_attendance_builddailyattendancestate"
+    ],
+    "748": [
+      "shared_src_contracts_attendance_buildlessonattendanceentries"
+    ],
+    "749": [
+      "shared_src_contracts_attendance_buildlessonattendancepayload"
+    ],
+    "750": [
+      "shared_src_contracts_attendance_getattendancedayofweek"
+    ],
+    "751": [
+      "shared_src_contracts_attendance_getattendancelessonwindowstate"
+    ],
+    "752": [
+      "shared_src_contracts_attendance_isattendancedatekey"
+    ],
+    "753": [
+      "shared_src_contracts_attendance_mapattendancerecordsbystudent"
+    ],
+    "754": [
+      "shared_src_contracts_attendance_normalizeattendancestatus"
+    ],
+    "755": [
+      "shared_src_contracts_attendance_summarizeattendancecalendar"
+    ],
+    "756": [
+      "shared_src_contracts_attendance_summarizeattendancestate"
+    ],
+    "757": [
+      "shared_src_contracts_auth_completefirstaccess"
+    ],
+    "758": [
+      "shared_src_contracts_auth_validatefirstaccesspassword"
+    ],
+    "759": [
+      "shared_src_contracts_certificate_buildcertificatemutationinput"
+    ],
+    "760": [
+      "shared_src_contracts_certificate_generateseriesnumber"
+    ],
+    "761": [
+      "shared_src_contracts_certificate_getcertificatestatuslabel"
+    ],
+    "762": [
+      "shared_src_contracts_certificate_getcertificatetypelabel"
+    ],
+    "763": [
+      "shared_src_contracts_certificate_normalizecertificatepayload"
+    ],
+    "764": [
+      "shared_src_contracts_chat_buildcalleventmessage"
+    ],
+    "765": [
+      "shared_src_contracts_chat_builddirectconversationid"
+    ],
+    "766": [
+      "shared_src_contracts_chat_builddirectmessagepayload"
+    ],
+    "767": [
+      "shared_src_contracts_chat_getchatmessagepreview"
+    ],
+    "768": [
+      "shared_src_contracts_chat_normalizechatattachment"
+    ],
+    "769": [
+      "shared_src_contracts_chat_normalizechatattachments"
+    ],
+    "770": [
+      "shared_src_contracts_course_buildcoursemutationinput"
+    ],
+    "771": [
+      "shared_src_contracts_course_buildseriesmutationinput"
+    ],
+    "772": [
+      "shared_src_contracts_course_getcoursestatuslabel"
+    ],
+    "773": [
+      "shared_src_contracts_course_getseriesstatuslabel"
+    ],
+    "774": [
+      "shared_src_contracts_course_normalizeclassseriespayload"
+    ],
+    "775": [
+      "shared_src_contracts_course_normalizecoursepayload"
+    ],
+    "776": [
+      "shared_src_contracts_course_normalizeseriespayload"
+    ],
+    "777": [
+      "shared_src_contracts_dbidentifiers_assertsafeidentifier"
+    ],
+    "778": [
+      "shared_src_contracts_dbidentifiers_issafeidentifier"
+    ],
+    "779": [
+      "shared_src_contracts_dbidentifiers_normalizesafeidentifierlist"
+    ],
+    "780": [
+      "shared_src_contracts_dbidentifiers_uniquesafeidentifiers"
+    ],
+    "781": [
+      "shared_src_contracts_enrollment_buildenrollmentmutationinput"
+    ],
+    "782": [
+      "shared_src_contracts_enrollment_buildenrollmentregularizationpayload"
+    ],
+    "783": [
+      "shared_src_contracts_enrollment_canmanageenrollmentregularization"
+    ],
+    "784": [
+      "shared_src_contracts_enrollment_canregularizeenrollment"
+    ],
+    "785": [
+      "shared_src_contracts_enrollment_collectenrollmentattachmentpaths"
+    ],
+    "786": [
+      "shared_src_contracts_enrollment_countstudentsblockedforregularization"
+    ],
+    "787": [
+      "shared_src_contracts_enrollment_filterstudentspendingregularization"
+    ],
+    "788": [
+      "shared_src_contracts_enrollment_formatenrollmentstudentforminitialdata"
+    ],
+    "789": [
+      "shared_src_contracts_enrollment_getenrollmentregularizationissues"
+    ],
+    "790": [
+      "shared_src_contracts_enrollment_normalizeenrollmentaccess"
+    ],
+    "791": [
+      "shared_src_contracts_enrollment_normalizeenrollmentemail"
+    ],
+    "792": [
+      "shared_src_contracts_enrollment_normalizeenrollmentstudentpayload"
+    ],
+    "793": [
+      "shared_src_contracts_grades_buildbimestergradesummary"
+    ],
+    "794": [
+      "shared_src_contracts_grades_buildgradebooksummarymap"
+    ],
+    "795": [
+      "shared_src_contracts_grades_buildgradepayload"
+    ],
+    "796": [
+      "shared_src_contracts_grades_buildstudentreportcardrows"
+    ],
+    "797": [
+      "shared_src_contracts_grades_buildtermkey"
+    ],
+    "798": [
+      "shared_src_contracts_grades_filtergradesvisibletostudent"
+    ],
+    "799": [
+      "shared_src_contracts_grades_getgradesituationbadgeclassname"
+    ],
+    "800": [
+      "shared_src_contracts_grades_getgradesituationlabel"
+    ],
+    "801": [
+      "shared_src_contracts_grades_gettermsummary"
+    ],
+    "802": [
+      "shared_src_contracts_grades_isgradepublished"
+    ],
+    "803": [
+      "shared_src_contracts_grades_normalizegradeslot"
+    ],
+    "804": [
+      "shared_src_contracts_grades_normalizegradestatus"
+    ],
+    "805": [
+      "shared_src_contracts_internship_buildcompanymutationinput"
+    ],
+    "806": [
+      "shared_src_contracts_internship_buildinternshipmutationinput"
+    ],
+    "807": [
+      "shared_src_contracts_internship_calculateinternshipprogress"
+    ],
+    "808": [
+      "shared_src_contracts_internship_canapproveinternship"
+    ],
+    "809": [
+      "shared_src_contracts_internship_cancompleteinternship"
+    ],
+    "810": [
+      "shared_src_contracts_internship_getcompanystatuslabel"
+    ],
+    "811": [
+      "shared_src_contracts_internship_getdiarystatuslabel"
+    ],
+    "812": [
+      "shared_src_contracts_internship_getinternshipstatuslabel"
+    ],
+    "813": [
+      "shared_src_contracts_internship_getupcomingdeadlines"
+    ],
+    "814": [
+      "shared_src_contracts_internship_isinternshipoverdue"
+    ],
+    "815": [
+      "shared_src_contracts_internship_normalizecompanypayload"
+    ],
+    "816": [
+      "shared_src_contracts_internship_normalizediarypayload"
+    ],
+    "817": [
+      "shared_src_contracts_internship_normalizeevaluationpayload"
+    ],
+    "818": [
+      "shared_src_contracts_internship_normalizeinternshippayload"
+    ],
+    "819": [
+      "shared_src_contracts_internship_normalizesupervisorpayload"
+    ],
+    "820": [
+      "shared_src_contracts_laboratory_buildequipmentmutationinput"
+    ],
+    "821": [
+      "shared_src_contracts_laboratory_buildlabmutationinput"
+    ],
+    "822": [
+      "shared_src_contracts_laboratory_buildmaterialloanmutationinput"
+    ],
+    "823": [
+      "shared_src_contracts_laboratory_buildreservationmutationinput"
+    ],
+    "824": [
+      "shared_src_contracts_laboratory_getequipmentstatuslabel"
+    ],
+    "825": [
+      "shared_src_contracts_laboratory_getlabstatuslabel"
+    ],
+    "826": [
+      "shared_src_contracts_laboratory_getmaterialloanstatuslabel"
+    ],
+    "827": [
+      "shared_src_contracts_laboratory_getreservationstatuslabel"
+    ],
+    "828": [
+      "shared_src_contracts_laboratory_islabavailable"
+    ],
+    "829": [
+      "shared_src_contracts_laboratory_isreservationconflict"
+    ],
+    "830": [
+      "shared_src_contracts_laboratory_normalizeequipmentpayload"
+    ],
+    "831": [
+      "shared_src_contracts_laboratory_normalizelabpayload"
+    ],
+    "832": [
+      "shared_src_contracts_laboratory_normalizematerialloanpayload"
+    ],
+    "833": [
+      "shared_src_contracts_laboratory_normalizereservationpayload"
+    ],
+    "834": [
+      "shared_src_contracts_laboratory_normalizeusagelogpayload"
+    ],
+    "835": [
+      "shared_src_contracts_messages_buildmessagepayload"
+    ],
+    "836": [
+      "shared_src_contracts_messages_filtermessagesforstudent"
+    ],
+    "837": [
+      "shared_src_contracts_messages_getmessagerecipientlabel"
+    ],
+    "838": [
+      "shared_src_contracts_messages_normalizemessagechannels"
+    ],
+    "839": [
+      "shared_src_contracts_messages_normalizemessagerecipienttype"
+    ],
+    "840": [
+      "shared_src_contracts_messages_normalizemessagestatus"
+    ],
+    "841": [
+      "shared_src_contracts_notifications_buildnotificationrecord"
+    ],
+    "842": [
+      "shared_src_contracts_notifications_buildnotificationtemplate"
+    ],
+    "843": [
+      "shared_src_contracts_notifications_getdefaultnotificationchannels"
+    ],
+    "844": [
+      "shared_src_contracts_notifications_getnotificationpresentation"
+    ],
+    "845": [
+      "shared_src_contracts_notifications_isnotificationeventenabled"
+    ],
+    "846": [
+      "shared_src_contracts_notifications_isnotificationstableunavailable"
+    ],
+    "847": [
+      "shared_src_contracts_notifications_normalizenotificationchannels"
+    ],
+    "848": [
+      "shared_src_contracts_notifications_resolvenotificationpreferencekey"
+    ],
+    "849": [
+      "shared_src_contracts_observability_buildfrontendroute"
+    ],
+    "850": [
+      "shared_src_contracts_observability_buildobservabilitylogentry"
+    ],
+    "851": [
+      "shared_src_contracts_observability_createobservabilitytraceid"
+    ],
+    "852": [
+      "shared_src_contracts_observability_resolveclientobservabilityeventrequest"
+    ],
+    "853": [
+      "shared_src_contracts_observability_resolveobservabilityeventdefinition"
+    ],
+    "854": [
+      "shared_src_contracts_observability_sanitizeobservabilitycontext"
+    ],
+    "855": [
+      "shared_src_contracts_pdfreports_buildattendancelistrows"
+    ],
+    "856": [
+      "shared_src_contracts_pdfreports_buildattendancesummary"
+    ],
+    "857": [
+      "shared_src_contracts_pdfreports_buildguardianmonthlystudentreportpdfmodel"
+    ],
+    "858": [
+      "shared_src_contracts_pdfreports_buildstudentreportcardpdfmodel"
+    ],
+    "859": [
+      "shared_src_contracts_pdfreports_getattendancestatuslabel"
+    ],
+    "860": [
+      "shared_src_contracts_pdfreports_normalizepdflayoutoptions"
+    ],
+    "861": [
+      "shared_src_contracts_pdfreports_sanitizepdffilename"
+    ],
+    "862": [
+      "shared_src_contracts_scheduleplanner_buildcurriculummatrixpayload"
+    ],
+    "863": [
+      "shared_src_contracts_scheduleplanner_buildenvironmentpayload"
+    ],
+    "864": [
+      "shared_src_contracts_scheduleplanner_buildschedulesettingpayload"
+    ],
+    "865": [
+      "shared_src_contracts_scheduleplanner_buildscheduleslotkey"
+    ],
+    "866": [
+      "shared_src_contracts_scheduleplanner_buildshiftpayload"
+    ],
+    "867": [
+      "shared_src_contracts_scheduleplanner_buildteacheravailabilityslotpayload"
+    ],
+    "868": [
+      "shared_src_contracts_scheduleplanner_buildteacherpreferencepayload"
+    ],
+    "869": [
+      "shared_src_contracts_scheduleplanner_createavailabilitymatrix"
+    ],
+    "870": [
+      "shared_src_contracts_scheduleplanner_getweekdaylabel"
+    ],
+    "871": [
+      "shared_src_contracts_scheduleplanner_mergeoptimizationweights"
+    ],
+    "872": [
+      "shared_src_contracts_scheduleplanner_summarizedetailedgeneration"
+    ],
+    "873": [
+      "shared_src_contracts_scheduleplanner_summarizegeneration"
+    ],
+    "874": [
+      "shared_src_contracts_settings_buildsystemsettingsrecord"
+    ],
+    "875": [
+      "shared_src_contracts_settings_issettingsrecordmissing"
+    ],
+    "876": [
+      "shared_src_contracts_settings_issettingstableunavailable"
+    ],
+    "877": [
+      "shared_src_contracts_settings_mapsystemsettingsrecord"
+    ],
+    "878": [
+      "shared_src_contracts_settings_normalizesystemsettings"
+    ],
+    "879": [
+      "shared_src_contracts_settings_readsystemsettingsfromstorage"
+    ],
+    "880": [
+      "shared_src_contracts_settings_writesystemsettingstostorage"
+    ],
+    "881": [
+      "shared_src_contracts_signature_buildsignaturemutationinput"
+    ],
+    "882": [
+      "shared_src_contracts_signature_generatesignaturehash"
+    ],
+    "883": [
+      "shared_src_contracts_signature_getsignaturestatuslabel"
+    ],
+    "884": [
+      "shared_src_contracts_signature_issignatureexpired"
+    ],
+    "885": [
+      "shared_src_contracts_signature_normalizesignaturepayload"
+    ],
+    "886": [
+      "shared_src_contracts_storage_createstoragefilereference"
+    ],
+    "887": [
+      "shared_src_contracts_storage_diffremovedstoragefilereferences"
+    ],
+    "888": [
+      "shared_src_contracts_storage_extractstoragepath"
+    ],
+    "889": [
+      "shared_src_contracts_storage_getstoragefilekey"
+    ],
+    "890": [
+      "shared_src_contracts_storage_getstoredfilename"
+    ],
+    "891": [
+      "shared_src_contracts_storage_normalizestoragebucket"
+    ],
+    "892": [
+      "shared_src_contracts_storage_normalizestoragefilereference"
+    ],
+    "893": [
+      "shared_src_contracts_storage_normalizestoragefilereferences"
+    ],
+    "894": [
+      "shared_src_contracts_submissions_countpendinggradings"
+    ],
+    "895": [
+      "shared_src_contracts_submissions_normalizesubmissionstatus"
+    ],
+    "896": [
+      "shared_src_contracts_systemevents_buildsystemjobresponseheaders"
+    ],
+    "897": [
+      "shared_src_contracts_systemevents_createsystemjobdescriptor"
+    ],
+    "898": [
+      "shared_src_contracts_systemevents_finalizesystemjobdescriptor"
+    ],
+    "899": [
+      "shared_src_contracts_systemevents_getpriorityjobdefinition"
+    ],
+    "900": [
+      "shared_src_contracts_systemevents_getsystemeventdefinition"
+    ],
+    "901": [
+      "shared_src_contracts_systemevents_listfutureaibacklog"
+    ],
+    "902": [
+      "shared_src_contracts_systemevents_listpriorityjobs"
+    ],
+    "903": [
+      "shared_src_contracts_systemevents_listsystemeventmap"
+    ],
+    "904": [
+      "shared_src_contracts_systemevents_parsesystemjobresponseheaders"
+    ],
+    "905": [
+      "shared_src_contracts_systemevents_resolvesystemeventtypefromnotificationevent"
+    ],
+    "906": [
+      "shared_src_contracts_systemexport_buildsystemexportfilename"
+    ],
+    "907": [
+      "shared_src_contracts_systemexport_buildsystemexporttimestamp"
+    ],
+    "908": [
+      "shared_src_contracts_systemexport_getsystemexportdataset"
+    ],
+    "909": [
+      "shared_src_contracts_systemexport_listsystemexportdatasets"
+    ],
+    "910": [
+      "shared_src_contracts_systemexport_parsecontentdispositionfilename"
+    ],
+    "911": [
+      "shared_src_contracts_tcc_buildbancamutationinput"
+    ],
+    "912": [
+      "shared_src_contracts_tcc_builddeliverymutationinput"
+    ],
+    "913": [
+      "shared_src_contracts_tcc_buildtccmutationinput"
+    ],
+    "914": [
+      "shared_src_contracts_tcc_calculatetccprogress"
+    ],
+    "915": [
+      "shared_src_contracts_tcc_candefensetcc"
+    ],
+    "916": [
+      "shared_src_contracts_tcc_cansubmittcc"
+    ],
+    "917": [
+      "shared_src_contracts_tcc_getbancastatuslabel"
+    ],
+    "918": [
+      "shared_src_contracts_tcc_getdeliverystatuslabel"
+    ],
+    "919": [
+      "shared_src_contracts_tcc_gettccphaselabel"
+    ],
+    "920": [
+      "shared_src_contracts_tcc_gettccstatuslabel"
+    ],
+    "921": [
+      "shared_src_contracts_tcc_getupcomingdeadlines"
+    ],
+    "922": [
+      "shared_src_contracts_tcc_normalizebancapayload"
+    ],
+    "923": [
+      "shared_src_contracts_tcc_normalizedeliverypayload"
+    ],
+    "924": [
+      "shared_src_contracts_tcc_normalizetccpayload"
+    ],
+    "925": [
+      "shared_src_scheduling_engine_applysuggestionlocally"
+    ],
+    "926": [
+      "shared_src_scheduling_engine_computeschedulemetrics"
+    ],
+    "927": [
+      "shared_src_scheduling_engine_generateschoolschedule"
+    ],
+    "928": [
+      "shared_src_scheduling_engine_validatescheduleinputs"
+    ],
+    "929": [
+      "shared_src_supabaseprojecturl_assertsupabaseprojecturl"
+    ],
+    "930": [
+      "shared_src_supabaseprojecturl_normalizesupabaseprojecturl"
+    ],
+    "931": [
+      "shared_src_supabaseproxyrouting_buildsupabaseproxypath"
+    ],
+    "932": [
+      "shared_src_supabaseproxyrouting_isproxyablesupabasepath"
+    ],
+    "933": [
+      "shared_src_supabaseproxyrouting_ispublicsupabaseauthpath"
+    ],
+    "934": [
+      "shared_src_validators_cleancpf"
+    ],
+    "935": [
+      "shared_src_validators_cleanphone"
+    ],
+    "936": [
+      "shared_src_validators_formatcep"
+    ],
+    "937": [
+      "shared_src_validators_formatcpf"
+    ],
+    "938": [
+      "shared_src_validators_formatdateinput"
+    ],
+    "939": [
+      "shared_src_validators_formatname"
+    ],
+    "940": [
+      "shared_src_validators_formatphone"
+    ],
+    "941": [
+      "shared_src_validators_fromisodate"
+    ],
+    "942": [
+      "shared_src_validators_generatera"
+    ],
+    "943": [
+      "shared_src_validators_normalizeemail"
+    ],
+    "944": [
+      "shared_src_validators_passwordstrength"
+    ],
+    "945": [
+      "shared_src_validators_sanitize"
+    ],
+    "946": [
+      "shared_src_validators_toisodate"
+    ],
+    "947": [
+      "shared_src_validators_validatecep"
+    ],
+    "948": [
+      "shared_src_validators_validatecpf"
+    ],
+    "949": [
+      "shared_src_validators_validatedate"
+    ],
+    "950": [
+      "shared_src_validators_validateemail"
+    ],
+    "951": [
+      "shared_src_validators_validategmail"
+    ],
+    "952": [
+      "shared_src_validators_validatename"
+    ],
+    "953": [
+      "shared_src_validators_validatepassword"
+    ],
+    "954": [
+      "shared_src_validators_validatephone"
+    ],
+    "955": [
+      "sql_inject_blind"
+    ],
+    "956": [
+      "sql_inject_boolean"
+    ],
+    "957": [
+      "sql_inject_error_based"
+    ],
+    "958": [
+      "sql_inject_oob"
+    ],
+    "959": [
+      "sql_inject_stored_proc"
+    ],
+    "960": [
+      "sql_inject_time"
+    ],
+    "961": [
+      "sql_inject_union_based"
+    ],
+    "962": [
+      "table::direct_messages"
+    ],
+    "963": [
+      "table::homework"
+    ],
+    "964": [
+      "table::homework_completions"
+    ],
+    "965": [
+      "table_app_settings"
+    ],
+    "966": [
+      "table_audit_logs"
+    ],
+    "967": [
+      "table_class_diary"
+    ],
+    "968": [
+      "table_class_subject_links"
+    ],
+    "969": [
+      "table_class_teacher_links"
+    ],
+    "970": [
+      "table_events"
+    ],
+    "971": [
+      "table_internship_evaluations"
+    ],
+    "972": [
+      "table_lesson_plans"
+    ],
+    "973": [
+      "table_observability_logs"
+    ],
+    "974": [
+      "table_occurrences"
+    ],
+    "975": [
+      "table_sch_optimization"
+    ],
+    "976": [
+      "table_sch_schedule_settings"
+    ],
+    "977": [
+      "table_schedules"
+    ],
+    "978": [
+      "table_tcc_bancas"
+    ],
+    "979": [
+      "table_tcc_members"
+    ],
+    "980": [
+      "table_tcc_orientations"
+    ],
+    "981": [
+      "table_teacher_subject_links"
+    ],
+    "982": [
+      "tbl_idempotency_keys"
+    ],
+    "983": [
+      "tbl_observability_logs"
+    ],
+    "984": [
+      "tbl_system_events"
+    ],
+    "985": [
+      "tbl_user_workspace_state"
+    ],
+    "986": [
+      "tech::netlify"
+    ],
+    "987": [
+      "tech::nodejs"
+    ],
+    "988": [
+      "tech::vercel"
+    ],
+    "989": [
+      "tech_docker"
+    ],
+    "990": [
+      "tech_html2canvas"
+    ],
+    "991": [
+      "tech_netlify"
+    ],
+    "992": [
+      "tech_nginx"
+    ],
+    "993": [
+      "tech_nodejs"
+    ],
+    "994": [
+      "tech_tanstack_query"
+    ],
+    "995": [
+      "tech_vercel"
+    ],
+    "996": [
+      "whyktor_gsv"
+    ]
+  },
+  "cohesion": {
+    "0": 0.054878048780487805,
+    "1": 0.05365853658536585,
+    "2": 0.06306306306306306,
+    "3": 0.06906906906906907,
+    "4": 0.11229946524064172,
+    "5": 0.06439393939393939,
+    "6": 0.11397849462365592,
+    "7": 0.12413793103448276,
+    "8": 0.06666666666666667,
+    "9": 0.17733990147783252,
+    "10": 0.15873015873015872,
+    "11": 0.17,
+    "12": 0.13043478260869565,
+    "13": 0.19202898550724637,
+    "14": 0.09090909090909091,
+    "15": 0.12987012987012986,
+    "16": 0.12987012987012986,
+    "17": 0.13333333333333333,
+    "18": 0.1368421052631579,
+    "19": 0.15204678362573099,
+    "20": 0.15,
+    "21": 0.15833333333333333,
+    "22": 0.15833333333333333,
+    "23": 0.13333333333333333,
+    "24": 0.1523809523809524,
+    "25": 0.1523809523809524,
+    "26": 0.23076923076923078,
+    "27": 0.15384615384615385,
+    "28": 0.1978021978021978,
+    "29": 0.15384615384615385,
+    "30": 0.16666666666666666,
+    "31": 0.15384615384615385,
+    "32": 0.20512820512820512,
+    "33": 0.18181818181818182,
+    "34": 0.24242424242424243,
+    "35": 0.18181818181818182,
+    "36": 0.19696969696969696,
+    "37": 0.2,
+    "38": 0.18181818181818182,
+    "39": 0.2222222222222222,
+    "40": 0.24444444444444444,
+    "41": 0.2,
+    "42": 0.2222222222222222,
+    "43": 0.2222222222222222,
+    "44": 0.3055555555555556,
+    "45": 0.25,
+    "46": 0.3055555555555556,
+    "47": 0.2777777777777778,
+    "48": 0.2222222222222222,
+    "49": 0.2857142857142857,
+    "50": 0.2857142857142857,
+    "51": 0.35714285714285715,
+    "52": 0.25,
+    "53": 0.25,
+    "54": 0.2857142857142857,
+    "55": 0.25,
+    "56": 0.25,
+    "57": 0.25,
+    "58": 0.3333333333333333,
+    "59": 0.2857142857142857,
+    "60": 0.38095238095238093,
+    "61": 0.38095238095238093,
+    "62": 0.2857142857142857,
+    "63": 0.2857142857142857,
+    "64": 0.2857142857142857,
+    "65": 0.2857142857142857,
+    "66": 0.2857142857142857,
+    "67": 0.3333333333333333,
+    "68": 0.3333333333333333,
+    "69": 0.4,
+    "70": 0.3333333333333333,
+    "71": 0.3333333333333333,
+    "72": 0.3333333333333333,
+    "73": 0.4,
+    "74": 0.5,
+    "75": 0.5,
+    "76": 0.5,
+    "77": 0.5,
+    "78": 0.5,
+    "79": 0.5,
+    "80": 0.5,
+    "81": 0.6666666666666666,
+    "82": 0.6666666666666666,
+    "83": 0.6666666666666666,
+    "84": 1.0,
+    "85": 1.0,
+    "86": 1.0,
+    "87": 1.0,
+    "88": 1.0,
+    "89": 1.0,
+    "90": 1.0,
+    "91": 1.0,
+    "92": 1.0,
+    "93": 1.0,
+    "94": 1.0,
+    "95": 1.0,
+    "96": 1.0,
+    "97": 1.0,
+    "98": 1.0,
+    "99": 1.0,
+    "100": 1.0,
+    "101": 1.0,
+    "102": 1.0,
+    "103": 1.0,
+    "104": 1.0,
+    "105": 1.0,
+    "106": 1.0,
+    "107": 1.0,
+    "108": 1.0,
+    "109": 1.0,
+    "110": 1.0,
+    "111": 1.0,
+    "112": 1.0,
+    "113": 1.0,
+    "114": 1.0,
+    "115": 1.0,
+    "116": 1.0,
+    "117": 1.0,
+    "118": 1.0,
+    "119": 1.0,
+    "120": 1.0,
+    "121": 1.0,
+    "122": 1.0,
+    "123": 1.0,
+    "124": 1.0,
+    "125": 1.0,
+    "126": 1.0,
+    "127": 1.0,
+    "128": 1.0,
+    "129": 1.0,
+    "130": 1.0,
+    "131": 1.0,
+    "132": 1.0,
+    "133": 1.0,
+    "134": 1.0,
+    "135": 1.0,
+    "136": 1.0,
+    "137": 1.0,
+    "138": 1.0,
+    "139": 1.0,
+    "140": 1.0,
+    "141": 1.0,
+    "142": 1.0,
+    "143": 1.0,
+    "144": 1.0,
+    "145": 1.0,
+    "146": 1.0,
+    "147": 1.0,
+    "148": 1.0,
+    "149": 1.0,
+    "150": 1.0,
+    "151": 1.0,
+    "152": 1.0,
+    "153": 1.0,
+    "154": 1.0,
+    "155": 1.0,
+    "156": 1.0,
+    "157": 1.0,
+    "158": 1.0,
+    "159": 1.0,
+    "160": 1.0,
+    "161": 1.0,
+    "162": 1.0,
+    "163": 1.0,
+    "164": 1.0,
+    "165": 1.0,
+    "166": 1.0,
+    "167": 1.0,
+    "168": 1.0,
+    "169": 1.0,
+    "170": 1.0,
+    "171": 1.0,
+    "172": 1.0,
+    "173": 1.0,
+    "174": 1.0,
+    "175": 1.0,
+    "176": 1.0,
+    "177": 1.0,
+    "178": 1.0,
+    "179": 1.0,
+    "180": 1.0,
+    "181": 1.0,
+    "182": 1.0,
+    "183": 1.0,
+    "184": 1.0,
+    "185": 1.0,
+    "186": 1.0,
+    "187": 1.0,
+    "188": 1.0,
+    "189": 1.0,
+    "190": 1.0,
+    "191": 1.0,
+    "192": 1.0,
+    "193": 1.0,
+    "194": 1.0,
+    "195": 1.0,
+    "196": 1.0,
+    "197": 1.0,
+    "198": 1.0,
+    "199": 1.0,
+    "200": 1.0,
+    "201": 1.0,
+    "202": 1.0,
+    "203": 1.0,
+    "204": 1.0,
+    "205": 1.0,
+    "206": 1.0,
+    "207": 1.0,
+    "208": 1.0,
+    "209": 1.0,
+    "210": 1.0,
+    "211": 1.0,
+    "212": 1.0,
+    "213": 1.0,
+    "214": 1.0,
+    "215": 1.0,
+    "216": 1.0,
+    "217": 1.0,
+    "218": 1.0,
+    "219": 1.0,
+    "220": 1.0,
+    "221": 1.0,
+    "222": 1.0,
+    "223": 1.0,
+    "224": 1.0,
+    "225": 1.0,
+    "226": 1.0,
+    "227": 1.0,
+    "228": 1.0,
+    "229": 1.0,
+    "230": 1.0,
+    "231": 1.0,
+    "232": 1.0,
+    "233": 1.0,
+    "234": 1.0,
+    "235": 1.0,
+    "236": 1.0,
+    "237": 1.0,
+    "238": 1.0,
+    "239": 1.0,
+    "240": 1.0,
+    "241": 1.0,
+    "242": 1.0,
+    "243": 1.0,
+    "244": 1.0,
+    "245": 1.0,
+    "246": 1.0,
+    "247": 1.0,
+    "248": 1.0,
+    "249": 1.0,
+    "250": 1.0,
+    "251": 1.0,
+    "252": 1.0,
+    "253": 1.0,
+    "254": 1.0,
+    "255": 1.0,
+    "256": 1.0,
+    "257": 1.0,
+    "258": 1.0,
+    "259": 1.0,
+    "260": 1.0,
+    "261": 1.0,
+    "262": 1.0,
+    "263": 1.0,
+    "264": 1.0,
+    "265": 1.0,
+    "266": 1.0,
+    "267": 1.0,
+    "268": 1.0,
+    "269": 1.0,
+    "270": 1.0,
+    "271": 1.0,
+    "272": 1.0,
+    "273": 1.0,
+    "274": 1.0,
+    "275": 1.0,
+    "276": 1.0,
+    "277": 1.0,
+    "278": 1.0,
+    "279": 1.0,
+    "280": 1.0,
+    "281": 1.0,
+    "282": 1.0,
+    "283": 1.0,
+    "284": 1.0,
+    "285": 1.0,
+    "286": 1.0,
+    "287": 1.0,
+    "288": 1.0,
+    "289": 1.0,
+    "290": 1.0,
+    "291": 1.0,
+    "292": 1.0,
+    "293": 1.0,
+    "294": 1.0,
+    "295": 1.0,
+    "296": 1.0,
+    "297": 1.0,
+    "298": 1.0,
+    "299": 1.0,
+    "300": 1.0,
+    "301": 1.0,
+    "302": 1.0,
+    "303": 1.0,
+    "304": 1.0,
+    "305": 1.0,
+    "306": 1.0,
+    "307": 1.0,
+    "308": 1.0,
+    "309": 1.0,
+    "310": 1.0,
+    "311": 1.0,
+    "312": 1.0,
+    "313": 1.0,
+    "314": 1.0,
+    "315": 1.0,
+    "316": 1.0,
+    "317": 1.0,
+    "318": 1.0,
+    "319": 1.0,
+    "320": 1.0,
+    "321": 1.0,
+    "322": 1.0,
+    "323": 1.0,
+    "324": 1.0,
+    "325": 1.0,
+    "326": 1.0,
+    "327": 1.0,
+    "328": 1.0,
+    "329": 1.0,
+    "330": 1.0,
+    "331": 1.0,
+    "332": 1.0,
+    "333": 1.0,
+    "334": 1.0,
+    "335": 1.0,
+    "336": 1.0,
+    "337": 1.0,
+    "338": 1.0,
+    "339": 1.0,
+    "340": 1.0,
+    "341": 1.0,
+    "342": 1.0,
+    "343": 1.0,
+    "344": 1.0,
+    "345": 1.0,
+    "346": 1.0,
+    "347": 1.0,
+    "348": 1.0,
+    "349": 1.0,
+    "350": 1.0,
+    "351": 1.0,
+    "352": 1.0,
+    "353": 1.0,
+    "354": 1.0,
+    "355": 1.0,
+    "356": 1.0,
+    "357": 1.0,
+    "358": 1.0,
+    "359": 1.0,
+    "360": 1.0,
+    "361": 1.0,
+    "362": 1.0,
+    "363": 1.0,
+    "364": 1.0,
+    "365": 1.0,
+    "366": 1.0,
+    "367": 1.0,
+    "368": 1.0,
+    "369": 1.0,
+    "370": 1.0,
+    "371": 1.0,
+    "372": 1.0,
+    "373": 1.0,
+    "374": 1.0,
+    "375": 1.0,
+    "376": 1.0,
+    "377": 1.0,
+    "378": 1.0,
+    "379": 1.0,
+    "380": 1.0,
+    "381": 1.0,
+    "382": 1.0,
+    "383": 1.0,
+    "384": 1.0,
+    "385": 1.0,
+    "386": 1.0,
+    "387": 1.0,
+    "388": 1.0,
+    "389": 1.0,
+    "390": 1.0,
+    "391": 1.0,
+    "392": 1.0,
+    "393": 1.0,
+    "394": 1.0,
+    "395": 1.0,
+    "396": 1.0,
+    "397": 1.0,
+    "398": 1.0,
+    "399": 1.0,
+    "400": 1.0,
+    "401": 1.0,
+    "402": 1.0,
+    "403": 1.0,
+    "404": 1.0,
+    "405": 1.0,
+    "406": 1.0,
+    "407": 1.0,
+    "408": 1.0,
+    "409": 1.0,
+    "410": 1.0,
+    "411": 1.0,
+    "412": 1.0,
+    "413": 1.0,
+    "414": 1.0,
+    "415": 1.0,
+    "416": 1.0,
+    "417": 1.0,
+    "418": 1.0,
+    "419": 1.0,
+    "420": 1.0,
+    "421": 1.0,
+    "422": 1.0,
+    "423": 1.0,
+    "424": 1.0,
+    "425": 1.0,
+    "426": 1.0,
+    "427": 1.0,
+    "428": 1.0,
+    "429": 1.0,
+    "430": 1.0,
+    "431": 1.0,
+    "432": 1.0,
+    "433": 1.0,
+    "434": 1.0,
+    "435": 1.0,
+    "436": 1.0,
+    "437": 1.0,
+    "438": 1.0,
+    "439": 1.0,
+    "440": 1.0,
+    "441": 1.0,
+    "442": 1.0,
+    "443": 1.0,
+    "444": 1.0,
+    "445": 1.0,
+    "446": 1.0,
+    "447": 1.0,
+    "448": 1.0,
+    "449": 1.0,
+    "450": 1.0,
+    "451": 1.0,
+    "452": 1.0,
+    "453": 1.0,
+    "454": 1.0,
+    "455": 1.0,
+    "456": 1.0,
+    "457": 1.0,
+    "458": 1.0,
+    "459": 1.0,
+    "460": 1.0,
+    "461": 1.0,
+    "462": 1.0,
+    "463": 1.0,
+    "464": 1.0,
+    "465": 1.0,
+    "466": 1.0,
+    "467": 1.0,
+    "468": 1.0,
+    "469": 1.0,
+    "470": 1.0,
+    "471": 1.0,
+    "472": 1.0,
+    "473": 1.0,
+    "474": 1.0,
+    "475": 1.0,
+    "476": 1.0,
+    "477": 1.0,
+    "478": 1.0,
+    "479": 1.0,
+    "480": 1.0,
+    "481": 1.0,
+    "482": 1.0,
+    "483": 1.0,
+    "484": 1.0,
+    "485": 1.0,
+    "486": 1.0,
+    "487": 1.0,
+    "488": 1.0,
+    "489": 1.0,
+    "490": 1.0,
+    "491": 1.0,
+    "492": 1.0,
+    "493": 1.0,
+    "494": 1.0,
+    "495": 1.0,
+    "496": 1.0,
+    "497": 1.0,
+    "498": 1.0,
+    "499": 1.0,
+    "500": 1.0,
+    "501": 1.0,
+    "502": 1.0,
+    "503": 1.0,
+    "504": 1.0,
+    "505": 1.0,
+    "506": 1.0,
+    "507": 1.0,
+    "508": 1.0,
+    "509": 1.0,
+    "510": 1.0,
+    "511": 1.0,
+    "512": 1.0,
+    "513": 1.0,
+    "514": 1.0,
+    "515": 1.0,
+    "516": 1.0,
+    "517": 1.0,
+    "518": 1.0,
+    "519": 1.0,
+    "520": 1.0,
+    "521": 1.0,
+    "522": 1.0,
+    "523": 1.0,
+    "524": 1.0,
+    "525": 1.0,
+    "526": 1.0,
+    "527": 1.0,
+    "528": 1.0,
+    "529": 1.0,
+    "530": 1.0,
+    "531": 1.0,
+    "532": 1.0,
+    "533": 1.0,
+    "534": 1.0,
+    "535": 1.0,
+    "536": 1.0,
+    "537": 1.0,
+    "538": 1.0,
+    "539": 1.0,
+    "540": 1.0,
+    "541": 1.0,
+    "542": 1.0,
+    "543": 1.0,
+    "544": 1.0,
+    "545": 1.0,
+    "546": 1.0,
+    "547": 1.0,
+    "548": 1.0,
+    "549": 1.0,
+    "550": 1.0,
+    "551": 1.0,
+    "552": 1.0,
+    "553": 1.0,
+    "554": 1.0,
+    "555": 1.0,
+    "556": 1.0,
+    "557": 1.0,
+    "558": 1.0,
+    "559": 1.0,
+    "560": 1.0,
+    "561": 1.0,
+    "562": 1.0,
+    "563": 1.0,
+    "564": 1.0,
+    "565": 1.0,
+    "566": 1.0,
+    "567": 1.0,
+    "568": 1.0,
+    "569": 1.0,
+    "570": 1.0,
+    "571": 1.0,
+    "572": 1.0,
+    "573": 1.0,
+    "574": 1.0,
+    "575": 1.0,
+    "576": 1.0,
+    "577": 1.0,
+    "578": 1.0,
+    "579": 1.0,
+    "580": 1.0,
+    "581": 1.0,
+    "582": 1.0,
+    "583": 1.0,
+    "584": 1.0,
+    "585": 1.0,
+    "586": 1.0,
+    "587": 1.0,
+    "588": 1.0,
+    "589": 1.0,
+    "590": 1.0,
+    "591": 1.0,
+    "592": 1.0,
+    "593": 1.0,
+    "594": 1.0,
+    "595": 1.0,
+    "596": 1.0,
+    "597": 1.0,
+    "598": 1.0,
+    "599": 1.0,
+    "600": 1.0,
+    "601": 1.0,
+    "602": 1.0,
+    "603": 1.0,
+    "604": 1.0,
+    "605": 1.0,
+    "606": 1.0,
+    "607": 1.0,
+    "608": 1.0,
+    "609": 1.0,
+    "610": 1.0,
+    "611": 1.0,
+    "612": 1.0,
+    "613": 1.0,
+    "614": 1.0,
+    "615": 1.0,
+    "616": 1.0,
+    "617": 1.0,
+    "618": 1.0,
+    "619": 1.0,
+    "620": 1.0,
+    "621": 1.0,
+    "622": 1.0,
+    "623": 1.0,
+    "624": 1.0,
+    "625": 1.0,
+    "626": 1.0,
+    "627": 1.0,
+    "628": 1.0,
+    "629": 1.0,
+    "630": 1.0,
+    "631": 1.0,
+    "632": 1.0,
+    "633": 1.0,
+    "634": 1.0,
+    "635": 1.0,
+    "636": 1.0,
+    "637": 1.0,
+    "638": 1.0,
+    "639": 1.0,
+    "640": 1.0,
+    "641": 1.0,
+    "642": 1.0,
+    "643": 1.0,
+    "644": 1.0,
+    "645": 1.0,
+    "646": 1.0,
+    "647": 1.0,
+    "648": 1.0,
+    "649": 1.0,
+    "650": 1.0,
+    "651": 1.0,
+    "652": 1.0,
+    "653": 1.0,
+    "654": 1.0,
+    "655": 1.0,
+    "656": 1.0,
+    "657": 1.0,
+    "658": 1.0,
+    "659": 1.0,
+    "660": 1.0,
+    "661": 1.0,
+    "662": 1.0,
+    "663": 1.0,
+    "664": 1.0,
+    "665": 1.0,
+    "666": 1.0,
+    "667": 1.0,
+    "668": 1.0,
+    "669": 1.0,
+    "670": 1.0,
+    "671": 1.0,
+    "672": 1.0,
+    "673": 1.0,
+    "674": 1.0,
+    "675": 1.0,
+    "676": 1.0,
+    "677": 1.0,
+    "678": 1.0,
+    "679": 1.0,
+    "680": 1.0,
+    "681": 1.0,
+    "682": 1.0,
+    "683": 1.0,
+    "684": 1.0,
+    "685": 1.0,
+    "686": 1.0,
+    "687": 1.0,
+    "688": 1.0,
+    "689": 1.0,
+    "690": 1.0,
+    "691": 1.0,
+    "692": 1.0,
+    "693": 1.0,
+    "694": 1.0,
+    "695": 1.0,
+    "696": 1.0,
+    "697": 1.0,
+    "698": 1.0,
+    "699": 1.0,
+    "700": 1.0,
+    "701": 1.0,
+    "702": 1.0,
+    "703": 1.0,
+    "704": 1.0,
+    "705": 1.0,
+    "706": 1.0,
+    "707": 1.0,
+    "708": 1.0,
+    "709": 1.0,
+    "710": 1.0,
+    "711": 1.0,
+    "712": 1.0,
+    "713": 1.0,
+    "714": 1.0,
+    "715": 1.0,
+    "716": 1.0,
+    "717": 1.0,
+    "718": 1.0,
+    "719": 1.0,
+    "720": 1.0,
+    "721": 1.0,
+    "722": 1.0,
+    "723": 1.0,
+    "724": 1.0,
+    "725": 1.0,
+    "726": 1.0,
+    "727": 1.0,
+    "728": 1.0,
+    "729": 1.0,
+    "730": 1.0,
+    "731": 1.0,
+    "732": 1.0,
+    "733": 1.0,
+    "734": 1.0,
+    "735": 1.0,
+    "736": 1.0,
+    "737": 1.0,
+    "738": 1.0,
+    "739": 1.0,
+    "740": 1.0,
+    "741": 1.0,
+    "742": 1.0,
+    "743": 1.0,
+    "744": 1.0,
+    "745": 1.0,
+    "746": 1.0,
+    "747": 1.0,
+    "748": 1.0,
+    "749": 1.0,
+    "750": 1.0,
+    "751": 1.0,
+    "752": 1.0,
+    "753": 1.0,
+    "754": 1.0,
+    "755": 1.0,
+    "756": 1.0,
+    "757": 1.0,
+    "758": 1.0,
+    "759": 1.0,
+    "760": 1.0,
+    "761": 1.0,
+    "762": 1.0,
+    "763": 1.0,
+    "764": 1.0,
+    "765": 1.0,
+    "766": 1.0,
+    "767": 1.0,
+    "768": 1.0,
+    "769": 1.0,
+    "770": 1.0,
+    "771": 1.0,
+    "772": 1.0,
+    "773": 1.0,
+    "774": 1.0,
+    "775": 1.0,
+    "776": 1.0,
+    "777": 1.0,
+    "778": 1.0,
+    "779": 1.0,
+    "780": 1.0,
+    "781": 1.0,
+    "782": 1.0,
+    "783": 1.0,
+    "784": 1.0,
+    "785": 1.0,
+    "786": 1.0,
+    "787": 1.0,
+    "788": 1.0,
+    "789": 1.0,
+    "790": 1.0,
+    "791": 1.0,
+    "792": 1.0,
+    "793": 1.0,
+    "794": 1.0,
+    "795": 1.0,
+    "796": 1.0,
+    "797": 1.0,
+    "798": 1.0,
+    "799": 1.0,
+    "800": 1.0,
+    "801": 1.0,
+    "802": 1.0,
+    "803": 1.0,
+    "804": 1.0,
+    "805": 1.0,
+    "806": 1.0,
+    "807": 1.0,
+    "808": 1.0,
+    "809": 1.0,
+    "810": 1.0,
+    "811": 1.0,
+    "812": 1.0,
+    "813": 1.0,
+    "814": 1.0,
+    "815": 1.0,
+    "816": 1.0,
+    "817": 1.0,
+    "818": 1.0,
+    "819": 1.0,
+    "820": 1.0,
+    "821": 1.0,
+    "822": 1.0,
+    "823": 1.0,
+    "824": 1.0,
+    "825": 1.0,
+    "826": 1.0,
+    "827": 1.0,
+    "828": 1.0,
+    "829": 1.0,
+    "830": 1.0,
+    "831": 1.0,
+    "832": 1.0,
+    "833": 1.0,
+    "834": 1.0,
+    "835": 1.0,
+    "836": 1.0,
+    "837": 1.0,
+    "838": 1.0,
+    "839": 1.0,
+    "840": 1.0,
+    "841": 1.0,
+    "842": 1.0,
+    "843": 1.0,
+    "844": 1.0,
+    "845": 1.0,
+    "846": 1.0,
+    "847": 1.0,
+    "848": 1.0,
+    "849": 1.0,
+    "850": 1.0,
+    "851": 1.0,
+    "852": 1.0,
+    "853": 1.0,
+    "854": 1.0,
+    "855": 1.0,
+    "856": 1.0,
+    "857": 1.0,
+    "858": 1.0,
+    "859": 1.0,
+    "860": 1.0,
+    "861": 1.0,
+    "862": 1.0,
+    "863": 1.0,
+    "864": 1.0,
+    "865": 1.0,
+    "866": 1.0,
+    "867": 1.0,
+    "868": 1.0,
+    "869": 1.0,
+    "870": 1.0,
+    "871": 1.0,
+    "872": 1.0,
+    "873": 1.0,
+    "874": 1.0,
+    "875": 1.0,
+    "876": 1.0,
+    "877": 1.0,
+    "878": 1.0,
+    "879": 1.0,
+    "880": 1.0,
+    "881": 1.0,
+    "882": 1.0,
+    "883": 1.0,
+    "884": 1.0,
+    "885": 1.0,
+    "886": 1.0,
+    "887": 1.0,
+    "888": 1.0,
+    "889": 1.0,
+    "890": 1.0,
+    "891": 1.0,
+    "892": 1.0,
+    "893": 1.0,
+    "894": 1.0,
+    "895": 1.0,
+    "896": 1.0,
+    "897": 1.0,
+    "898": 1.0,
+    "899": 1.0,
+    "900": 1.0,
+    "901": 1.0,
+    "902": 1.0,
+    "903": 1.0,
+    "904": 1.0,
+    "905": 1.0,
+    "906": 1.0,
+    "907": 1.0,
+    "908": 1.0,
+    "909": 1.0,
+    "910": 1.0,
+    "911": 1.0,
+    "912": 1.0,
+    "913": 1.0,
+    "914": 1.0,
+    "915": 1.0,
+    "916": 1.0,
+    "917": 1.0,
+    "918": 1.0,
+    "919": 1.0,
+    "920": 1.0,
+    "921": 1.0,
+    "922": 1.0,
+    "923": 1.0,
+    "924": 1.0,
+    "925": 1.0,
+    "926": 1.0,
+    "927": 1.0,
+    "928": 1.0,
+    "929": 1.0,
+    "930": 1.0,
+    "931": 1.0,
+    "932": 1.0,
+    "933": 1.0,
+    "934": 1.0,
+    "935": 1.0,
+    "936": 1.0,
+    "937": 1.0,
+    "938": 1.0,
+    "939": 1.0,
+    "940": 1.0,
+    "941": 1.0,
+    "942": 1.0,
+    "943": 1.0,
+    "944": 1.0,
+    "945": 1.0,
+    "946": 1.0,
+    "947": 1.0,
+    "948": 1.0,
+    "949": 1.0,
+    "950": 1.0,
+    "951": 1.0,
+    "952": 1.0,
+    "953": 1.0,
+    "954": 1.0,
+    "955": 1.0,
+    "956": 1.0,
+    "957": 1.0,
+    "958": 1.0,
+    "959": 1.0,
+    "960": 1.0,
+    "961": 1.0,
+    "962": 1.0,
+    "963": 1.0,
+    "964": 1.0,
+    "965": 1.0,
+    "966": 1.0,
+    "967": 1.0,
+    "968": 1.0,
+    "969": 1.0,
+    "970": 1.0,
+    "971": 1.0,
+    "972": 1.0,
+    "973": 1.0,
+    "974": 1.0,
+    "975": 1.0,
+    "976": 1.0,
+    "977": 1.0,
+    "978": 1.0,
+    "979": 1.0,
+    "980": 1.0,
+    "981": 1.0,
+    "982": 1.0,
+    "983": 1.0,
+    "984": 1.0,
+    "985": 1.0,
+    "986": 1.0,
+    "987": 1.0,
+    "988": 1.0,
+    "989": 1.0,
+    "990": 1.0,
+    "991": 1.0,
+    "992": 1.0,
+    "993": 1.0,
+    "994": 1.0,
+    "995": 1.0,
+    "996": 1.0
+  },
+  "gods": [
+    {
+      "id": "kyronix_seno",
+      "label": "KYRONIX S.E.N.O",
+      "degree": 112
+    },
+    {
+      "id": "page_desktop",
+      "label": "Desktop",
+      "degree": 38
+    },
+    {
+      "id": "n025",
+      "label": "Alunos (module)",
+      "degree": 33
+    },
+    {
+      "id": "kyronix-seno",
+      "label": "KYRONIX S.E.N.O",
+      "degree": 30
+    },
+    {
+      "id": "doc::arquitetura-e-modelagem",
+      "label": "Arquitetura e Modelagem",
+      "degree": 27
+    },
+    {
+      "id": "n001",
+      "label": "KYRONIX S.E.N.O",
+      "degree": 26
+    },
+    {
+      "id": "component::App.jsx",
+      "label": "App.jsx (routing + PAGE_ACCESS_RULES)",
+      "degree": 26
+    },
+    {
+      "id": "file_indice",
+      "label": "00-Indice",
+      "degree": 23
+    },
+    {
+      "id": "n086",
+      "label": "Turmas (module)",
+      "degree": 22
+    },
+    {
+      "id": "kyronix_system",
+      "label": "KYRONIX S.E.N.O",
+      "degree": 22
+    }
+  ],
+  "surprises": [
+    {
+      "source": "supabaseAdminServer.js",
+      "target": "Supabase",
+      "source_files": [
+        "Seguranca.md",
+        "README.md"
+      ],
+      "confidence": 1.0,
+      "relation": "",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `supabaseAdminServer.js` unexpectedly reaches hub `Supabase`"
+    },
+    {
+      "source": "webrtcConfig.js",
+      "target": "Supabase",
+      "source_files": [
+        "Seguranca.md",
+        "README.md"
+      ],
+      "confidence": 0.9,
+      "relation": "",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `webrtcConfig.js` unexpectedly reaches hub `Supabase`"
+    },
+    {
+      "source": "Proxy Serverless (api/security/supabase/*)",
+      "target": "Nginx",
+      "source_files": [
+        "memoria/arquitetura.md",
+        "docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md"
+      ],
+      "confidence": 0.9,
+      "relation": "",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `Nginx` unexpectedly reaches hub `Proxy Serverless (api/security/supabase/*)`"
+    },
+    {
+      "source": "class_diary",
+      "target": "Diario",
+      "source_files": [
+        "memoria/memoria/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md",
+        "docs/executivo/modulos-e-indicadores.md"
+      ],
+      "confidence": 0.9,
+      "relation": "",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `class_diary` unexpectedly reaches hub `Diario`"
+    },
+    {
+      "source": "src/components/hooks/usePermissions.jsx",
+      "target": "user_profiles",
+      "source_files": [
+        "memoria/arquitetura.md",
+        "docs/tcc/arquitetura-e-modelagem.md"
+      ],
+      "confidence": 0.9,
+      "relation": "",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `src/components/hooks/usePermissions.jsx` unexpectedly reaches hub `user_profiles`"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `KYRONIX S.E.N.O` connect `Community 1` to `Community 0`, `Community 5`, `Community 7`, `Community 9`, `Community 11`, `Community 15`, `Community 20`, `Community 21`, `Community 23`, `Community 24`, `Community 27`, `Community 29`, `Community 30`, `Community 31`, `Community 33`, `Community 34`, `Community 35`, `Community 36`, `Community 37`, `Community 41`, `Community 43`, `Community 50`, `Community 60`, `Community 62`, `Community 80`, `Community 85`, `Community 90`?",
+      "why": "High betweenness centrality (0.103) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Supabase` connect `Community 23` to `Community 1`, `Community 5`, `Community 39`, `Community 11`, `Community 14`, `Community 49`, `Community 62`?",
+      "why": "High betweenness centrality (0.022) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Desktop.jsx` connect `Community 0` to `Community 39`?",
+      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `DinoGameSimples`, `createServiceRoleClient`, `createRequestScopedClient` to the rest of the system?",
+      "why": "1405 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.054878048780487805 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.05365853658536585 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 2` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.06306306306306306 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

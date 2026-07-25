@@ -1,0 +1,2074 @@
+{
+  "nodes": [
+    {
+      "id": "module_dashboard",
+      "label": "Dashboard",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_alunos",
+      "label": "Alunos",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_professores",
+      "label": "Professores",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_turmas",
+      "label": "Turmas",
+      "file_type": "module",
+      "source_file": "memoria/Turmas.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_disciplinas",
+      "label": "Disciplinas",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_notas",
+      "label": "Notas",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_frequencia",
+      "label": "Frequencia",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_atividades",
+      "label": "Atividades",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_calendario",
+      "label": "Calendario",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_comunicados",
+      "label": "Comunicados",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_biblioteca",
+      "label": "Biblioteca",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_relatorios",
+      "label": "Relatorios",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_diario",
+      "label": "Diario",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_metas",
+      "label": "Metas",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_usuarios",
+      "label": "Usuarios",
+      "file_type": "module",
+      "source_file": "memoria/executivo/modulos-e-indicadores.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "module_estagio",
+      "label": "Estagio_Supervisionado",
+      "file_type": "module",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "module_tcc",
+      "label": "TCC_Projeto_Integrador",
+      "file_type": "module",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "module_supervisores",
+      "label": "Supervisores_Estagio",
+      "file_type": "module",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "module_empresas",
+      "label": "Empresas_Conveniadas",
+      "file_type": "module",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "module_portal_aluno",
+      "label": "Portal_Aluno",
+      "file_type": "module",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "module_certificados",
+      "label": "Certificados",
+      "file_type": "module",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "module_horarios",
+      "label": "Horarios",
+      "file_type": "module",
+      "source_file": "memoria/Turmas.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "profile_administrador",
+      "label": "administrador",
+      "file_type": "profile",
+      "source_file": "memoria/executivo/resumo-executivo.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "profile_coordenador",
+      "label": "coordenador",
+      "file_type": "profile",
+      "source_file": "memoria/executivo/resumo-executivo.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "profile_secretario",
+      "label": "secretario",
+      "file_type": "profile",
+      "source_file": "memoria/executivo/resumo-executivo.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "profile_professor",
+      "label": "professor",
+      "file_type": "profile",
+      "source_file": "memoria/executivo/resumo-executivo.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "profile_aluno",
+      "label": "aluno",
+      "file_type": "profile",
+      "source_file": "memoria/executivo/resumo-executivo.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "profile_responsavel",
+      "label": "responsavel",
+      "file_type": "profile",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_user_profiles",
+      "label": "user_profiles",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_students",
+      "label": "students",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_teachers",
+      "label": "teachers",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_subjects",
+      "label": "subjects",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_classes",
+      "label": "classes",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_schedules",
+      "label": "schedules",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_grades",
+      "label": "grades",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_attendance",
+      "label": "attendance",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_assignments",
+      "label": "assignments",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_submissions",
+      "label": "submissions",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_class_diary",
+      "label": "class_diary",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_lesson_plans",
+      "label": "lesson_plans",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_messages",
+      "label": "messages",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_direct_messages",
+      "label": "direct_messages",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_events",
+      "label": "events",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_teacher_calendar_events",
+      "label": "teacher_calendar_events",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_library_items",
+      "label": "library_items",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_library_loans",
+      "label": "library_loans",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_goals",
+      "label": "goals",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_goal_tasks",
+      "label": "goal_tasks",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_occurrences",
+      "label": "occurrences",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_homework",
+      "label": "homework",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_homework_completions",
+      "label": "homework_completions",
+      "file_type": "table",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "table_internship_supervisors",
+      "label": "internship_supervisors",
+      "file_type": "table",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_internship_evaluations",
+      "label": "internship_evaluations",
+      "file_type": "table",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_tcc_projects",
+      "label": "tcc_projects",
+      "file_type": "table",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_tcc_members",
+      "label": "tcc_members",
+      "file_type": "table",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_tcc_deliveries",
+      "label": "tcc_deliveries",
+      "file_type": "table",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_tcc_bancas",
+      "label": "tcc_bancas",
+      "file_type": "table",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_tcc_orientations",
+      "label": "tcc_orientations",
+      "file_type": "table",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_class_enrollments",
+      "label": "class_enrollments",
+      "file_type": "table",
+      "source_file": "memoria/Turmas.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "table_class_offerings",
+      "label": "class_offerings",
+      "file_type": "table",
+      "source_file": "memoria/Turmas.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "concept_rls",
+      "label": "Row Level Security (RLS)",
+      "file_type": "concept",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_supabase",
+      "label": "Supabase",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_react",
+      "label": "React",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_vite",
+      "label": "Vite",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_authentication",
+      "label": "Authentication",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_authorization",
+      "label": "Authorization",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_multi_tenant",
+      "label": "Multi-tenant",
+      "file_type": "concept",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "concept_desktop_shell",
+      "label": "Desktop Shell",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "concept_proxy_serverless",
+      "label": "Proxy Serverless",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "concept_rate_limiting",
+      "label": "Rate Limiting",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "concept_audit",
+      "label": "Audit",
+      "file_type": "concept",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "concept_rbac",
+      "label": "RBAC",
+      "file_type": "concept",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_main_jsx",
+      "label": "src/main.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_app_jsx",
+      "label": "src/App.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_pages_config",
+      "label": "src/pages.config.js",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_app_registry",
+      "label": "src/lib/appRegistry.js",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_supabase_js",
+      "label": "src/lib/supabase.js",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_auth_context",
+      "label": "src/lib/AuthContext.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_use_permissions",
+      "label": "src/components/hooks/usePermissions.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_desktop_jsx",
+      "label": "src/pages/Desktop.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_window_jsx",
+      "label": "src/components/desktop/Window.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_taskbar_jsx",
+      "label": "src/components/desktop/Taskbar.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_start_menu",
+      "label": "src/components/desktop/StartMenu.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_mobile_shell",
+      "label": "src/components/desktop/MobileShell.jsx",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_supabase_api",
+      "label": "src/api/supabaseApi.js",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_base44_client",
+      "label": "src/api/base44Client.js",
+      "file_type": "file",
+      "source_file": "memoria/arquitetura.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_supabase_admin",
+      "label": "src/lib/supabaseAdmin.js",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_user_management",
+      "label": "src/pages/UserManagement.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_registration",
+      "label": "src/pages/Registration.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_student_enrollment",
+      "label": "src/pages/StudentEnrollment.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_grades",
+      "label": "src/pages/Grades.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_attendance",
+      "label": "src/pages/Attendance.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_academic_record",
+      "label": "src/pages/AcademicRecord.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_messages",
+      "label": "src/pages/Messages.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_chat_hub",
+      "label": "src/components/chat/ChatHub.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_section_attachments",
+      "label": "src/components/enrollment/SectionAttachments.jsx",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_api_admin_users",
+      "label": "api/admin/users.js",
+      "file_type": "file",
+      "source_file": "memoria/fluxo.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_api_admin_profiles",
+      "label": "api/admin/profiles.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_api_guardian_monthly_report",
+      "label": "api/guardian/monthly-report.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_settings_js",
+      "label": "src/lib/contracts/settings.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_notifications_js",
+      "label": "src/lib/contracts/notifications.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_notifications_server",
+      "label": "server/notificationsServer.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_settings_page",
+      "label": "src/pages/SettingsPage.jsx",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_global_search",
+      "label": "src/lib/globalSearch.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_access_js",
+      "label": "src/lib/contracts/access.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_app_manifest",
+      "label": "src/lib/appManifest.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_system_export",
+      "label": "src/lib/contracts/systemExport.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_system_export_server",
+      "label": "server/systemExportServer.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_guardian_portal",
+      "label": "src/pages/GuardianPortal.jsx",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_pdf_reports",
+      "label": "src/lib/contracts/pdfReports.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_fix_git_conflicts",
+      "label": "fix_git_conflicts.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_audit_log",
+      "label": "src/lib/auditLog.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_audit_integration_test",
+      "label": "tests/audit.integration.test.js",
+      "file_type": "file",
+      "source_file": "memoria/auditoria-funcionamento-sistema-2026-04-11.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_migration_permissions_hardening",
+      "label": "supabase/migration_permissions_hardening.sql",
+      "file_type": "file",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_migration_improvements",
+      "label": "supabase/migration_improvements.sql",
+      "file_type": "file",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_fix_coordinator_fk",
+      "label": "supabase/fix_coordinator_fk.sql",
+      "file_type": "file",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_schema_sql",
+      "label": "supabase/schema.sql",
+      "file_type": "file",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "file_sample_data",
+      "label": "supabase/sample_data.sql",
+      "file_type": "file",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_create_test_profiles",
+      "label": "scripts/create_test_profiles.js",
+      "file_type": "file",
+      "source_file": "memoria/banco-de-dados.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_pages_classes",
+      "label": "frontend/src/pages/Classes.jsx",
+      "file_type": "file",
+      "source_file": "memoria/Turmas.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_pages_internships",
+      "label": "frontend/src/pages/Internships.jsx",
+      "file_type": "file",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_routes_admin_internships",
+      "label": "backend/src/routes/admin/internships.js",
+      "file_type": "file",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_routes_admin_internship_companies",
+      "label": "backend/src/routes/admin/internship-companies.js",
+      "file_type": "file",
+      "source_file": "memoria/Supervisores_Estagio.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_pages_tcc_projects",
+      "label": "frontend/src/pages/TCCProjects.jsx",
+      "file_type": "file",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_pages_student_tcc",
+      "label": "frontend/src/pages/StudentTCC.jsx",
+      "file_type": "file",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_routes_admin_tcc_projects",
+      "label": "backend/src/routes/admin/tcc-projects.js",
+      "file_type": "file",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "file_routes_tcc_deliveries",
+      "label": "backend/src/routes/tcc/deliveries.js",
+      "file_type": "file",
+      "source_file": "memoria/TCC_Projeto_Integrador.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "kyronix_system",
+      "label": "KYRONIX S.E.N.O",
+      "file_type": "system",
+      "source_file": "memoria/executivo/resumo-executivo.md",
+      "confidence": 0.95
+    }
+  ],
+  "edges": [
+    {
+      "source": "kyronix_system",
+      "target": "module_dashboard",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_alunos",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_professores",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_turmas",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_disciplinas",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_notas",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_frequencia",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_atividades",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_calendario",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_comunicados",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_biblioteca",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_relatorios",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_diario",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_metas",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_usuarios",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_estagio",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_tcc",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_supervisores",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_empresas",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_portal_aluno",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_certificados",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_system",
+      "target": "module_horarios",
+      "type": "contains",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_supervisores",
+      "target": "module_estagio",
+      "type": "supervisiona",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_supervisores",
+      "target": "module_empresas",
+      "type": "pertence_a",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_supervisores",
+      "target": "module_alunos",
+      "type": "acompanha",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_tcc",
+      "target": "module_alunos",
+      "type": "pertence_a",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_tcc",
+      "target": "module_professores",
+      "type": "orientado_por",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_tcc",
+      "target": "module_portal_aluno",
+      "type": "consultado_via",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_tcc",
+      "target": "module_dashboard",
+      "type": "acompanhado_no",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_turmas",
+      "target": "module_alunos",
+      "type": "contem",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_turmas",
+      "target": "module_disciplinas",
+      "type": "possui_via",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_turmas",
+      "target": "module_professores",
+      "type": "possui_via",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_turmas",
+      "target": "module_horarios",
+      "type": "possui",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_turmas",
+      "target": "module_frequencia",
+      "type": "possui",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_turmas",
+      "target": "module_notas",
+      "type": "possui",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_alunos",
+      "target": "module_notas",
+      "type": "possui",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_alunos",
+      "target": "module_frequencia",
+      "type": "possui",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_professores",
+      "target": "module_notas",
+      "type": "lanca",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_professores",
+      "target": "module_frequencia",
+      "type": "lanca",
+      "confidence": 0.9
+    },
+    {
+      "source": "module_professores",
+      "target": "module_diario",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_user_profiles",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_students",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_teachers",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_grades",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_attendance",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_messages",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_direct_messages",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_goals",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_rls",
+      "target": "table_goal_tasks",
+      "type": "protege",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_supabase",
+      "target": "concept_authentication",
+      "type": "fornece",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_supabase",
+      "target": "concept_rls",
+      "type": "implementa",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_supabase",
+      "target": "file_supabase_js",
+      "type": "instanciado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_react",
+      "target": "file_main_jsx",
+      "type": "usado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_react",
+      "target": "file_app_jsx",
+      "type": "usado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_desktop_shell",
+      "target": "file_desktop_jsx",
+      "type": "implementado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_desktop_shell",
+      "target": "file_window_jsx",
+      "type": "implementado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_desktop_shell",
+      "target": "file_taskbar_jsx",
+      "type": "implementado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_desktop_shell",
+      "target": "file_start_menu",
+      "type": "implementado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "concept_desktop_shell",
+      "target": "file_mobile_shell",
+      "type": "implementado_em",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_main_jsx",
+      "target": "file_app_jsx",
+      "type": "importa",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_app_jsx",
+      "target": "file_auth_context",
+      "type": "usa",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_app_jsx",
+      "target": "file_pages_config",
+      "type": "usa",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_auth_context",
+      "target": "file_supabase_js",
+      "type": "usa",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_auth_context",
+      "target": "concept_authentication",
+      "type": "implementa",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_use_permissions",
+      "target": "table_user_profiles",
+      "type": "consulta",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_use_permissions",
+      "target": "concept_authorization",
+      "type": "implementa",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_desktop_jsx",
+      "target": "file_window_jsx",
+      "type": "renderiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_desktop_jsx",
+      "target": "file_taskbar_jsx",
+      "type": "renderiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_desktop_jsx",
+      "target": "file_start_menu",
+      "type": "renderiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_desktop_jsx",
+      "target": "file_app_registry",
+      "type": "usa",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_supabase_api",
+      "target": "concept_supabase",
+      "type": "envolve",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_supabase_admin",
+      "target": "file_api_admin_users",
+      "type": "chama",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_user_management",
+      "target": "file_supabase_admin",
+      "type": "usa",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_registration",
+      "target": "file_supabase_admin",
+      "type": "usa",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_registration",
+      "target": "file_student_enrollment",
+      "type": "usa",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_grades",
+      "target": "table_grades",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_attendance",
+      "target": "table_attendance",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_messages",
+      "target": "table_messages",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_chat_hub",
+      "target": "table_direct_messages",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_api_admin_profiles",
+      "target": "profile_responsavel",
+      "type": "rejeita",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_settings_js",
+      "target": "file_notifications_js",
+      "type": "diverge_de",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_notifications_server",
+      "target": "file_notifications_js",
+      "type": "depende_de",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_global_search",
+      "target": "file_access_js",
+      "type": "deveria_usar",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_app_manifest",
+      "target": "file_access_js",
+      "type": "deveria_usar",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_system_export",
+      "target": "file_system_export_server",
+      "type": "envia_para",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_guardian_portal",
+      "target": "file_api_guardian_monthly_report",
+      "type": "consome",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_guardian_portal",
+      "target": "file_pdf_reports",
+      "type": "usa",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_fix_git_conflicts",
+      "target": "concept_audit",
+      "type": "afeta",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_audit_log",
+      "target": "file_audit_integration_test",
+      "type": "testado_por",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_migration_permissions_hardening",
+      "target": "table_messages",
+      "type": "endurece",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_migration_permissions_hardening",
+      "target": "table_direct_messages",
+      "type": "endurece",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_migration_improvements",
+      "target": "table_goals",
+      "type": "adiciona_policy",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_fix_coordinator_fk",
+      "target": "table_classes",
+      "type": "modifica",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_user_profiles",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_students",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_teachers",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_subjects",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_classes",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_grades",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_attendance",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_messages",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_direct_messages",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_schema_sql",
+      "target": "table_goals",
+      "type": "define",
+      "confidence": 0.95
+    },
+    {
+      "source": "file_sample_data",
+      "target": "file_schema_sql",
+      "type": "popula",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_create_test_profiles",
+      "target": "table_user_profiles",
+      "type": "popula",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_pages_classes",
+      "target": "table_classes",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_pages_internships",
+      "target": "table_internship_supervisors",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_routes_admin_internships",
+      "target": "table_internship_supervisors",
+      "type": "expoe",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_routes_admin_internship_companies",
+      "target": "module_empresas",
+      "type": "expoe",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_pages_tcc_projects",
+      "target": "table_tcc_projects",
+      "type": "gerencia",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_pages_student_tcc",
+      "target": "table_tcc_projects",
+      "type": "visualiza",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_routes_admin_tcc_projects",
+      "target": "table_tcc_projects",
+      "type": "expoe",
+      "confidence": 0.9
+    },
+    {
+      "source": "file_routes_tcc_deliveries",
+      "target": "table_tcc_deliveries",
+      "type": "expoe",
+      "confidence": 0.9
+    },
+    {
+      "source": "concept_proxy_serverless",
+      "target": "file_supabase_js",
+      "type": "centralizado_em",
+      "confidence": 0.9
+    },
+    {
+      "source": "concept_proxy_serverless",
+      "target": "concept_rate_limiting",
+      "type": "implementa",
+      "confidence": 0.9
+    },
+    {
+      "source": "concept_proxy_serverless",
+      "target": "concept_audit",
+      "type": "registra",
+      "confidence": 0.9
+    },
+    {
+      "source": "concept_rbac",
+      "target": "file_access_js",
+      "type": "centralizada_em",
+      "confidence": 0.9
+    },
+    {
+      "source": "concept_rbac",
+      "target": "concept_authorization",
+      "type": "implementa",
+      "confidence": 0.9
+    },
+    {
+      "source": "profile_administrador",
+      "target": "module_usuarios",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_administrador",
+      "target": "module_dashboard",
+      "type": "visualiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_administrador",
+      "target": "module_relatorios",
+      "type": "visualiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_coordenador",
+      "target": "module_turmas",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_coordenador",
+      "target": "module_professores",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_coordenador",
+      "target": "module_alunos",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_coordenador",
+      "target": "module_notas",
+      "type": "visualiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_coordenador",
+      "target": "module_frequencia",
+      "type": "visualiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_secretario",
+      "target": "module_alunos",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_secretario",
+      "target": "module_biblioteca",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_professor",
+      "target": "module_notas",
+      "type": "lanca",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_professor",
+      "target": "module_frequencia",
+      "type": "lanca",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_professor",
+      "target": "module_diario",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_professor",
+      "target": "module_atividades",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_aluno",
+      "target": "module_notas",
+      "type": "visualiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_aluno",
+      "target": "module_frequencia",
+      "type": "visualiza",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_aluno",
+      "target": "module_metas",
+      "type": "gerencia",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_aluno",
+      "target": "module_portal_aluno",
+      "type": "usa",
+      "confidence": 0.95
+    },
+    {
+      "source": "profile_responsavel",
+      "target": "module_portal_aluno",
+      "type": "usa",
+      "confidence": 0.9
+    },
+    {
+      "source": "table_students",
+      "target": "table_classes",
+      "type": "current_class_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_attendance",
+      "target": "table_students",
+      "type": "student_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_attendance",
+      "target": "table_classes",
+      "type": "class_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_grades",
+      "target": "table_students",
+      "type": "student_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_grades",
+      "target": "table_subjects",
+      "type": "subject_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_grades",
+      "target": "table_classes",
+      "type": "class_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_assignments",
+      "target": "table_classes",
+      "type": "class_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_submissions",
+      "target": "table_assignments",
+      "type": "assignment_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_teacher_calendar_events",
+      "target": "table_teachers",
+      "type": "teacher_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_goals",
+      "target": "table_students",
+      "type": "student_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_goal_tasks",
+      "target": "table_goals",
+      "type": "goal_id",
+      "confidence": 0.95
+    },
+    {
+      "source": "table_class_enrollments",
+      "target": "table_classes",
+      "type": "class_id",
+      "confidence": 0.9
+    },
+    {
+      "source": "table_class_enrollments",
+      "target": "table_students",
+      "type": "student_id",
+      "confidence": 0.9
+    },
+    {
+      "source": "table_class_offerings",
+      "target": "table_classes",
+      "type": "class_id",
+      "confidence": 0.9
+    },
+    {
+      "source": "table_class_offerings",
+      "target": "table_subjects",
+      "type": "subject_id",
+      "confidence": 0.9
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "hyper_authentication_flow",
+      "label": "Authentication Flow",
+      "nodes": [
+        "file_supabase_js",
+        "file_auth_context",
+        "file_use_permissions",
+        "table_user_profiles",
+        "concept_authentication",
+        "concept_authorization"
+      ],
+      "description": "Flow: Supabase auth -> AuthContext -> usePermissions -> user_profiles -> page access",
+      "confidence": 0.95
+    },
+    {
+      "id": "hyper_desktop_shell",
+      "label": "Desktop Shell Architecture",
+      "nodes": [
+        "file_desktop_jsx",
+        "file_window_jsx",
+        "file_taskbar_jsx",
+        "file_start_menu",
+        "file_mobile_shell",
+        "file_app_registry",
+        "concept_desktop_shell"
+      ],
+      "description": "Desktop metaphor UI: shell, windows, taskbar, start menu, mobile adaptation",
+      "confidence": 0.95
+    },
+    {
+      "id": "hyper_data_layer",
+      "label": "Data Layer",
+      "nodes": [
+        "file_supabase_api",
+        "file_base44_client",
+        "concept_supabase",
+        "file_supabase_js"
+      ],
+      "description": "CRUD layer: supabaseApi (createEntityApi) + base44Client (legacy compat)",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_security_proxy",
+      "label": "Security Proxy",
+      "nodes": [
+        "concept_proxy_serverless",
+        "concept_rate_limiting",
+        "concept_audit",
+        "file_supabase_js"
+      ],
+      "description": "Serverless proxy: IP extraction, rate limiting, IP blocking, event logging",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_user_creation",
+      "label": "User Creation Flow",
+      "nodes": [
+        "file_user_management",
+        "file_registration",
+        "file_supabase_admin",
+        "file_api_admin_users",
+        "table_user_profiles"
+      ],
+      "description": "Admin/Registration -> supabaseAdmin -> api/admin/users -> user_profiles",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_student_enrollment",
+      "label": "Student Enrollment Flow",
+      "nodes": [
+        "file_registration",
+        "file_student_enrollment",
+        "file_section_attachments",
+        "file_supabase_admin",
+        "table_students",
+        "table_user_profiles"
+      ],
+      "description": "Registration -> StudentEnrollment -> attachments -> supabaseAdmin -> students + optional auth",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_grades_attendance",
+      "label": "Grades & Attendance Flow",
+      "nodes": [
+        "file_grades",
+        "file_attendance",
+        "file_academic_record",
+        "table_grades",
+        "table_attendance",
+        "module_professores",
+        "module_alunos"
+      ],
+      "description": "Professor selects class/subject -> loads students -> edits grades/attendance -> saves -> cache invalidation",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_communication",
+      "label": "Communication Flow",
+      "nodes": [
+        "file_messages",
+        "file_chat_hub",
+        "table_messages",
+        "table_direct_messages"
+      ],
+      "description": "Messages (broadcast) + ChatHub (direct messages) with RLS filtering",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_notification_issue",
+      "label": "Notification Contract Mismatch",
+      "nodes": [
+        "file_settings_js",
+        "file_notifications_js",
+        "file_notifications_server",
+        "file_settings_page"
+      ],
+      "description": "settings.js doesn't map notify_* keys that notificationsServer.js uses",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_search_rbac",
+      "label": "Search & RBAC Inconsistency",
+      "nodes": [
+        "file_global_search",
+        "file_access_js",
+        "file_app_manifest",
+        "concept_rbac"
+      ],
+      "description": "Global search uses hardcoded roles instead of canAccessPage; manifest has invalid permissions",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_monthly_report",
+      "label": "Guardian Monthly Report Issue",
+      "nodes": [
+        "file_guardian_portal",
+        "file_api_guardian_monthly_report",
+        "file_pdf_reports"
+      ],
+      "description": "API returns classRecord + month; PDF builder ignores classRecord and uses wrong format",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_export_issue",
+      "label": "System Export Issue",
+      "nodes": [
+        "file_system_export",
+        "file_system_export_server",
+        "file_desktop_jsx"
+      ],
+      "description": "Export counts all catalog items including unavailable; desktop idle mode doesn't close search/menu",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_audit_tooling",
+      "label": "Broken Audit Tooling",
+      "nodes": [
+        "file_fix_git_conflicts",
+        "file_audit_log",
+        "file_audit_integration_test",
+        "concept_audit"
+      ],
+      "description": "fix_git_conflicts.js has parsing errors; audit contract lost helpers; lint and tests fail",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_database_schema",
+      "label": "Database Schema & Migrations",
+      "nodes": [
+        "file_schema_sql",
+        "file_migration_permissions_hardening",
+        "file_migration_improvements",
+        "file_fix_coordinator_fk",
+        "concept_rls"
+      ],
+      "description": "Schema + 3 migrations: permissions hardening, improvements (RPCs/views), coordinator FK fix",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_internship_module",
+      "label": "Internship Module",
+      "nodes": [
+        "module_estagio",
+        "module_supervisores",
+        "module_empresas",
+        "file_pages_internships",
+        "file_routes_admin_internships",
+        "file_routes_admin_internship_companies",
+        "table_internship_supervisors",
+        "table_internship_evaluations"
+      ],
+      "description": "Internship supervision: supervisors, companies, evaluations, frontend + backend APIs",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_tcc_module",
+      "label": "TCC Module",
+      "nodes": [
+        "module_tcc",
+        "file_pages_tcc_projects",
+        "file_pages_student_tcc",
+        "file_routes_admin_tcc_projects",
+        "file_routes_tcc_deliveries",
+        "table_tcc_projects",
+        "table_tcc_members",
+        "table_tcc_deliveries",
+        "table_tcc_bancas",
+        "table_tcc_orientations"
+      ],
+      "description": "TCC project management: projects, members, deliveries, bancas, orientations",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_turmas_module",
+      "label": "Turmas Module",
+      "nodes": [
+        "module_turmas",
+        "module_horarios",
+        "file_pages_classes",
+        "table_classes",
+        "table_class_enrollments",
+        "table_class_offerings"
+      ],
+      "description": "Class organization: classes, enrollments, offerings, schedules, capacity control",
+      "confidence": 0.9
+    },
+    {
+      "id": "hyper_rls_policies",
+      "label": "RLS Policy Coverage",
+      "nodes": [
+        "concept_rls",
+        "table_user_profiles",
+        "table_students",
+        "table_teachers",
+        "table_grades",
+        "table_attendance",
+        "table_messages",
+        "table_direct_messages",
+        "table_goals",
+        "table_goal_tasks"
+      ],
+      "description": "RLS enforced on all business tables via auth_profile_type() helper",
+      "confidence": 0.95
+    },
+    {
+      "id": "hyper_commercial_strategy",
+      "label": "Commercial Strategy",
+      "nodes": [
+        "kyronix_system",
+        "profile_administrador",
+        "profile_coordenador",
+        "profile_secretario",
+        "profile_professor",
+        "profile_aluno"
+      ],
+      "description": "SaaS pricing: Start R$299, Growth R$599, Pro R$999, Enterprise R$4.90-6.90/aluno; targets small to large schools",
+      "confidence": 0.9
+    }
+  ]
+}

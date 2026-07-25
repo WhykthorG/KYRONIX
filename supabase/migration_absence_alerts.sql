@@ -68,7 +68,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- ── Criar trigger para alertas de faltas ────────────────────
 DROP TRIGGER IF EXISTS trg_check_absence_alerts ON attendance;

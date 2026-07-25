@@ -18,7 +18,7 @@ RETURNS TEXT AS $$
   SELECT profile_type FROM user_profiles
   WHERE user_email = auth.jwt() ->> 'email'
   LIMIT 1;
-$$ LANGUAGE sql SECURITY DEFINER STABLE;
+$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public;
 
 ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE students ENABLE ROW LEVEL SECURITY;
@@ -312,7 +312,7 @@ RETURNS TEXT AS $$
   SELECT profile_type FROM user_profiles
   WHERE user_email = auth.jwt() ->> 'email'
   LIMIT 1;
-$$ LANGUAGE sql SECURITY DEFINER STABLE;
+$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public;
 
 CREATE OR REPLACE FUNCTION auth_permissions_for_profile(p_profile_type TEXT DEFAULT auth_profile_type())
 RETURNS TEXT[] AS $$

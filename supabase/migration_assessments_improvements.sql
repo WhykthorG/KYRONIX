@@ -218,7 +218,7 @@ BEGIN
   )
   ORDER BY s.name;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- ── RLS: Políticas para funções RPC ──────────────────────────
 REVOKE ALL ON FUNCTION get_eligible_students_for_second_chance(UUID, UUID, INTEGER, INTEGER) FROM PUBLIC, anon, authenticated;

@@ -1,115 +1,354 @@
-<!-- ð¡ð¢Ðì ð▒Ê»ÐéÐìÐìð│ð┤ÐìÐàÊ»Ê»ð¢ð©ð╣ð│ ð▒Ê»ÐàÐìð╗ð┤ ð¢Ðî Whyktor GSV Ê»ð╣ð╗ð┤ð▓ÐìÐÇð╗Ðìð┤Ðìð│. -->
 # Banco de Dados e Seguranca
 
-## Fonte principal
+> **Ultima verificacao**: 2026-07-17
+> **Schema principal**: `supabase/schema.sql` (39 tabelas)
+> **Tabelas adicionadas por migracoes**: 26 tabelas adicionais
 
-- [supabase/schema.sql](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/supabase/schema.sql)
+## Resumo do Schema
 
-## Tabelas principais
-
-| Grupo | Tabelas |
+| Metrica | Valor |
 |---|---|
-| Identidade | `user_profiles` |
-| Academico | `students`, `teachers`, `subjects`, `classes`, `schedules` |
-| Avaliacao | `grades`, `attendance`, `assignments`, `submissions`, `class_diary`, `lesson_plans` |
-| Comunicacao | `messages`, `direct_messages` |
-| Calendario | `events`, `teacher_calendar_events` |
-| Apoio | `library_items`, `library_loans`, `goals`, `goal_tasks`, `occurrences`, `homework`, `homework_completions` |
+| Tabelas no schema.sql | 39 |
+| Tabelas em migracoes | 26+ |
+| Total de tabelas | 65+ |
+| RPCs | 10+ funcoes |
+| Triggers | 40+ triggers |
+| Indices | 50+ indices |
 
-## Relacoes de negocio mais importantes
+## Tabelas Principais por Dominio
 
-- `students.current_class_id -> classes.id`
-- `attendance.student_id -> students.id`
-- `attendance.class_id -> classes.id`
-- `grades.student_id -> students.id`
-- `grades.subject_id -> subjects.id`
-- `grades.class_id -> classes.id`
-- `assignments.class_id -> classes.id`
-- `submissions.assignment_id -> assignments.id`
-- `teacher_calendar_events.teacher_id -> teachers.id`
-- `goals.student_id -> students.id`
-- `goal_tasks.goal_id -> goals.id`
+### Identidade e Configuracao
 
-## RLS
-
-O schema ativa `ROW LEVEL SECURITY` em praticamente todas as tabelas de negocio. O helper central e a funcao `auth_profile_type()`, que resolve o perfil do usuario atual via `auth.jwt() ->> 'email'`.
-
-Regras gerais:
-
-- administracao e coordenacao possuem leitura e escrita amplas;
-- professor possui acesso a operacoes pedagogicas;
-- aluno normalmente le apenas seus proprios dados;
-- tabelas publicas do contexto escolar, como `subjects`, `classes` e `events`, sao legiveis por usuarios autenticados.
-
-## Permissoes por area
-
-### Perfis
-
-- `user_profiles`: leitura do proprio perfil; leitura ampla para gestao; alteracao ampla para admin/coordenador.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `user_profiles` | Implementada | Perfis de usuario com RBAC | `supabase/schema.sql:116` |
+| `app_settings` | Implementada | Configuracoes do sistema | `supabase/schema.sql:145` |
+| `audit_logs` | Implementada | Registro de auditoria | `supabase/schema.sql:173` |
+| `observability_logs` | Implementada | Logs de observabilidade | `supabase/schema.sql:191` |
+| `idempotency_keys` | Implementada | Chaves de idempotencia | `supabase/schema.sql:886` |
+| `user_workspace_state` | Implementada | Estado do workspace do usuario | `supabase/schema.sql:1714` |
 
 ### Academico
 
-- `students`: leitura por equipe; leitura propria do aluno; escrita por gestao.
-- `teachers`: leitura por equipe; escrita por administracao/coordenacao.
-- `classes` e `subjects`: leitura por autenticados; escrita por papeis administrativos definidos no schema.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `students` | Implementada | Cadastro de alunos | `supabase/schema.sql:216` |
+| `teachers` | Implementada | Cadastro de professores | `supabase/schema.sql:285` |
+| `subjects` | Implementada | Disciplinas | `supabase/schema.sql:320` |
+| `classes` | Implementada | Turmas | `supabase/schema.sql:345` |
+| `courses` | Implementada | Cursos | `migration_courses_series.sql` |
+| `series` | Implementada | Series/Series | `migration_courses_series.sql` |
+| `class_series` | Implementada | Vinculo turma-serie | `migration_courses_series.sql` |
+| `guardian_student_links` | Implementada | Vinculo responsavel-aluno | `supabase/schema.sql:382` |
 
-### Pedagogico
+### Avaliacao e Notas
 
-- `grades`: leitura por equipe e pelo proprio aluno; escrita por professor/coordenacao/administracao.
-- `attendance`: leitura por equipe e pelo proprio aluno; escrita pedagogica.
-- `assignments`: leitura de publicadas; escrita por equipe pedagogica.
-- `submissions`: aluno gerencia as proprias; professor corrige.
-- `class_diary` e `lesson_plans`: gerenciados por equipe pedagogica.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `grades` | Implementada | Notas | `supabase/schema.sql:419` |
+| `attendance` | Implementada | Frequencia | `supabase/schema.sql:397` |
+| `assignments` | Implementada | Atividades | `supabase/schema.sql:447` |
+| `submissions` | Implementada | Entregas | `supabase/schema.sql:500` |
+| `assignment_views` | Implementada | Visualizacoes de atividades | `supabase/schema.sql:528` |
+| `second_chances` | Implementada | Segundas chances | `migration_assessments_improvements.sql` |
+| `class_councils` | Implementada | Conselhos de classe | `migration_assessments_improvements.sql` |
+| `council_decisions` | Implementada | Decisoes do conselho | `migration_assessments_improvements.sql` |
+
+### Diario e Planos
+
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `class_diary` | Implementada | Diario de classe | `supabase/schema.sql:626` |
+| `lesson_plans` | Implementada | Planos de aula | `supabase/schema.sql:657` |
+| `homework` | Implementada | Tarefas | `supabase/schema.sql:940` |
+| `homework_completions` | Implementada | Entregas de tarefas | `supabase/schema.sql:962` |
 
 ### Comunicacao
 
-- `messages`: endurecido por [supabase/migration_permissions_hardening.sql](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/supabase/migration_permissions_hardening.sql) para leitura por audiencia.
-- `direct_messages`: leitura por remetente/destinatario; update restrito ao destinatario apenas para marcar leitura.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `messages` | Implementada | Mensagens do sistema | `supabase/schema.sql:546` |
+| `direct_messages` | Implementada | Mensagens diretas | `supabase/schema.sql:980` |
+| `chat_conversations` | Implementada | Conversas do chat | `supabase/schema.sql:1005` |
+| `chat_conversation_participants` | Implementada | Participantes das conversas | `supabase/schema.sql:1021` |
+| `chat_academic_groups` | Implementada | Grupos academicos no chat | `supabase/schema.sql:1031` |
+| `notifications` | Implementada | Notificacoes | `supabase/schema.sql:828` |
 
-### Objetivos e tarefas
+### Chat e Chamadas
 
-- `goals`: aluno gerencia as proprias metas; professor/coordenacao/admin podem ler.
-- `goal_tasks`: a migration complementar adiciona politica para o aluno gerenciar suas tarefas.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `chat_call_sessions` | Implementada | Sessoes de chamada | `supabase/schema.sql:1666` |
+| `chat_call_signals` | Implementada | Sinais WebRTC | `supabase/schema.sql:1678` |
+| `chat_call_participants` | Implementada | Participantes das chamadas | `supabase/schema.sql:1690` |
+| `chat_call_recordings` | Implementada | Gravacoes de chamadas | `supabase/schema.sql:1701` |
 
-## Migrations complementares
+### Calendario e Eventos
 
-### [migration_improvements.sql](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/supabase/migration_improvements.sql)
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `events` | Implementada | Eventos do calendario escolar | `supabase/schema.sql:577` |
+| `teacher_calendar_events` | Implementada | Eventos do calendario do professor | `supabase/schema.sql:909` |
+| `schedules` | Implementada | Horarios das turmas | `supabase/schema.sql:604` |
 
-Adiciona:
+### Biblioteca
 
-- indices compostos;
-- RPC `dashboard_summary()`;
-- materialized view `mv_student_report_card`;
-- funcao `refresh_report_card()`;
-- campo `user_profiles.is_first_login`;
-- RPC `get_student_report_card(UUID)`;
-- policy faltante para `goal_tasks`.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `library_items` | Implementada | Itens da biblioteca | `supabase/schema.sql:687` |
+| `library_loans` | Implementada | Emprestimos | `supabase/schema.sql:717` |
+| `library_reservations` | Implementada | Reservas | `migration_library_improvements.sql` |
+| `library_fines` | Implementada | Multas | `migration_library_improvements.sql` |
 
-### [migration_permissions_hardening.sql](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/supabase/migration_permissions_hardening.sql)
+### Metas e Objetivos
 
-Fortalece:
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `goals` | Implementada | Metas do aluno | `supabase/schema.sql:740` |
+| `goal_tasks` | Implementada | Tarefas das metas | `supabase/schema.sql:773` |
 
-- leitura por audiencia em `messages`;
-- insert/update/delete com escopo correto;
-- controle fino de `direct_messages`.
+### Ocorrencias
 
-### [fix_coordinator_fk.sql](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/supabase/fix_coordinator_fk.sql)
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `occurrences` | Implementada | Ocorrencias disciplinares | `supabase/schema.sql:797` |
 
-Remove a FK de `classes.coordinator_id -> teachers.id`, assumindo que coordenadores possam existir somente em `user_profiles`.
+### Certificados
 
-## Inconsistencias conhecidas
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `certificates` | Implementada | Certificados emitidos | `migration_certificates.sql` |
 
-### Policies de `payments`
+### Estagio Supervisionado
 
-As referencias residuais a policies de `payments` foram removidas do schema principal. Isso evita falha em provisionamento limpo de banco.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `internships` | Implementada | Estagios | `migration_internships.sql` |
+| `internship_companies` | Implementada | Empresas conveniadas | `migration_internships.sql` |
+| `internship_supervisors` | Implementada | Supervisores | `migration_internships.sql` |
+| `internship_diary` | Implementada | Diario de estagio | `migration_internships.sql` |
+| `internship_evaluations` | Implementada | Avaliacoes de estagio | `migration_internships.sql` |
 
-### Status de perfil
+### Laboratorios
 
-O frontend usa status como `suspenso` em [src/pages/UserManagement.jsx](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/src/pages/UserManagement.jsx), enquanto o `CHECK` de `user_profiles.status` no schema lista `ativo`, `inativo` e `pendente`. Se `suspenso` for persistido no banco, vale alinhar schema e frontend em uma futura correção.
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `laboratories` | Implementada | Laboratorios | `migration_laboratories.sql` |
+| `lab_reservations` | Implementada | Reservas de laboratorio | `migration_laboratories.sql` |
+| `lab_equipment` | Implementada | Equipamentos | `migration_laboratories.sql` |
+| `lab_material_loans` | Implementada | Emprestimos de material | `migration_laboratories.sql` |
+| `lab_usage_logs` | Implementada | Registros de uso | `migration_laboratories.sql` |
 
-## Seeds e apoio
+### TCC (Trabalho de Conclusao de Curso)
 
-- [supabase/sample_data.sql](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/supabase/sample_data.sql)
-- [scripts/create_test_profiles.js](/C:/Users/Home/Pictures/TCC_Claude/projeto/escola-supabase/TCC-2/scripts/create_test_profiles.js)
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `tcc_projects` | Implementada | Projetos de TCC | `migration_tcc.sql` |
+| `tcc_members` | Implementada | Membros do TCC | `migration_tcc.sql` |
+| `tcc_deliveries` | Implementada | Entregas do TCC | `migration_tcc.sql` |
+| `tcc_bancas` | Implementada | Bancas avaliadoras | `migration_tcc.sql` |
+| `tcc_orientations` | Implementada | Orientacoes | `migration_tcc.sql` |
 
-Esses arquivos servem para popular ambientes locais e demonstrativos.
+### Documentos e Assinaturas
+
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `document_signatures` | Implementada | Assinaturas de documentos | `migration_signatures.sql` |
+| `student_photo_requests` | Implementada | Solicitacoes de foto | `migration_student_photo_requests.sql` |
+
+### Sistema e Eventos
+
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `system_events` | Implementada | Eventos do sistema | `supabase/schema.sql:862` |
+
+### Seguranca e Proxy
+
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `security_request_windows` | Implementada | Janelas de requisicao | `migration_security_request_controls.sql` |
+| `security_ip_blocks` | Implementada | Bloqueio de IP | `migration_security_request_controls.sql` |
+| `security_events` | Implementada | Eventos de seguranca | `migration_security_request_controls.sql` |
+
+### Schedule Planner (Planejador de Horarios)
+
+| Tabela | Status | Descricao | Arquivo de Referencia |
+|---|---|---|---|
+| `school_schedule_settings` | Implementada | Configuracoes de horarios | `migration_schedule_planner_module.sql` |
+| `school_shifts` | Implementada | Turnos | `migration_schedule_planner_module.sql` |
+| `school_environments` | Implementada | Ambientes/Salas | `migration_schedule_planner_module.sql` |
+| `curriculum_matrix` | Implementada | Grade curricular | `migration_schedule_planner_module.sql` |
+| `teacher_availability_forms` | Implementada | Formularios de disponibilidade | `migration_schedule_planner_module.sql` |
+| `teacher_availability_slots` | Implementada | Slots de disponibilidade | `migration_schedule_planner_module.sql` |
+| `teacher_preferences` | Implementada | Preferencias do professor | `migration_schedule_planner_module.sql` |
+| `schedule_generations` | Implementada | Execucoes do gerador | `migration_schedule_planner_module.sql` |
+| `schedule_entries` | Implementada | Entradas do horario | `migration_schedule_planner_module.sql` |
+| `schedule_conflicts` | Implementada | Conflitos detectados | `migration_schedule_planner_module.sql` |
+| `schedule_suggestions` | Implementada | Sugestoes de melhoria | `migration_schedule_planner_module.sql` |
+| `optimization_settings` | Implementada | Configuracoes de otimizacao | `migration_schedule_planner_module.sql` |
+| `schedule_versions` | Implementada | Versoes do horario | `migration_schedule_planner_enterprise.sql` |
+| `schedule_change_log` | Implementada | Log de alteracoes | `migration_schedule_planner_enterprise.sql` |
+| `schedule_manual_edits` | Implementada | Edicoes manuais | `migration_schedule_planner_enterprise.sql` |
+| `schedule_publications` | Implementada | Publicacoes | `migration_schedule_planner_enterprise.sql` |
+| `schedule_rule_sets` | Implementada | Conjuntos de regras | `migration_schedule_planner_enterprise.sql` |
+| `schedule_rule_weights` | Implementada | Pesos das regras | `migration_schedule_planner_enterprise.sql` |
+| `schedule_run_metrics` | Implementada | Metricas de execucao | `migration_schedule_planner_enterprise.sql` |
+| `schedule_slot_locks` | Implementada | Travas de slot | `migration_schedule_planner_enterprise.sql` |
+| `schedule_generation_runs` | Implementada | Execucoes do gerador | `migration_schedule_planner_enterprise.sql` |
+
+## Relacoes de Negocio Mais Importantes
+
+### Relacoes Core
+
+```
+user_profiles (1) ---> (*) students
+user_profiles (1) ---> (*) teachers
+students (*) ---> (1) classes [current_class_id]
+teachers (*) ---> (1) classes [coordinator_id]
+classes (*) ---> (*) subjects [teacher_ids, subject_ids]
+```
+
+### Relacoes Academicas
+
+```
+students (1) ---> (*) grades
+subjects (1) ---> (*) grades
+classes (1) ---> (*) grades
+teachers (1) ---> (*) grades [teacher_id]
+
+students (1) ---> (*) attendance
+classes (1) ---> (*) attendance
+subjects (1) ---> (*) attendance
+teachers (1) ---> (*) attendance [teacher_id]
+
+classes (1) ---> (*) assignments
+subjects (1) ---> (*) assignments
+teachers (1) ---> (*) assignments
+
+assignments (1) ---> (*) submissions
+students (1) ---> (*) submissions
+```
+
+### Relacoes de Comunicacao
+
+```
+users (*) ---> (*) direct_messages [conversation_id]
+users (*) ---> (*) messages [sender_id, recipient_ids]
+```
+
+### Relacoes de Biblioteca
+
+```
+library_items (1) ---> (*) library_loans
+students (1) ---> (*) library_loans [borrower_id]
+teachers (1) ---> (*) library_loans [borrower_id]
+```
+
+### Relacoes de Estagio
+
+```
+internships (*) ---> (1) students
+internships (*) ---> (1) internship_companies
+internships (*) ---> (1) internship_supervisors
+internships (1) ---> (*) internship_diary
+internships (1) ---> (*) internship_evaluations
+```
+
+### Relacoes de TCC
+
+```
+tcc_projects (*) ---> (1) students
+tcc_projects (1) ---> (*) tcc_members
+tcc_projects (1) ---> (*) tcc_deliveries
+tcc_projects (1) ---> (*) tcc_bancas
+tcc_projects (1) ---> (*) tcc_orientations
+```
+
+### Relacoes de Laboratorio
+
+```
+laboratories (1) ---> (*) lab_reservations
+laboratories (1) ---> (*) lab_equipment
+laboratories (1) ---> (*) lab_material_loans
+laboratories (1) ---> (*) lab_usage_logs
+```
+
+## RLS (Row Level Security)
+
+O schema ativa `ROW LEVEL SECURITY` em praticamente todas as tabelas de negocio.
+
+### Funcao Central
+
+```sql
+auth_profile_type() -- Resolve o perfil do usuario atual via auth.jwt() ->> 'email'
+current_tenant_id() -- Resolve o tenant atual via JWT claims ou headers
+```
+
+### Regras Gerais
+
+| Perfil | Leitura | Escrita |
+|---|---|---|
+| administrador | Ampla | Ampla |
+| coordenador | Ampla | Ampla |
+| secretario | Ampla | Pedagogica |
+| professor | Equipe pedagogica | Propria |
+| aluno | Propria | Nenhuma |
+| responsavel | Filhos | Nenhuma |
+
+### Tabelas com RLS
+
+Todas as tabelas de negocio possuem RLS ativo:
+- `students`, `teachers`, `classes`, `subjects`
+- `grades`, `attendance`, `assignments`, `submissions`
+- `messages`, `direct_messages`, `notifications`
+- `library_items`, `library_loans`
+- `goals`, `goal_tasks`
+- `occurrences`, `certificates`
+- Todas as tabelas de estagio, TCC, laboratorio
+
+## Migracoes Complementares
+
+### migration_improvements.sql
+
+- Indices compostos para performance
+- RPC `dashboard_summary()`
+- Materialized view `mv_student_report_card`
+- Funcao `refresh_report_card()`
+- Campo `user_profiles.is_first_login`
+- RPC `get_student_report_card(UUID)`
+- Policy para `goal_tasks`
+
+### migration_permissions_hardening.sql
+
+- Leitura por audiencia em `messages`
+- Insert/update/delete com escopo correto
+- Controle fino de `direct_messages`
+
+### migration_security_baseline.sql
+
+- Funcoes de seguranca
+- Triggers de auditoria
+- Validacao de tenant
+
+### migration_rbac_permissions.sql
+
+- Sistema de permissoes granulares (67 permissoes)
+- Perfis: aluno, responsavel, professor, secretario, coordenador, administrador
+
+## Inconsistencias Conhecidas
+
+### Status dePerfil
+
+O frontend usa status `suspenso` em `UserManagement.jsx`, enquanto o CHECK de `user_profiles.status` no schema lista `ativo`, `inativo` e `pendente`. Se `suspenso` for persistido no banco, vale alinhar schema e frontend.
+
+### Tabelas Planejadas vs Implementadas
+
+Algumas tabelas mencionadas em documentacao anterior podem nao existir no schema atual:
+- `payments` - removida (referencias residuais removidas)
+- `teacher_calendar_events` - implementada como `teacher_calendar_events`
+
+## Seeds e Apoio
+
+- `supabase/sample_data.sql` - Dados de exemplo
+- `scripts/create_test_profiles.js` - Criacao de perfis de teste
+- `scripts/create-requested-profiles.mjs` - Criacao de perfis solicitados

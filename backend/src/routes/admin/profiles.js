@@ -10,6 +10,7 @@ import {
   requirePermissionRequest,
   sendJson,
 } from '../../database/supabaseAdminServer.js';
+import { enforceRequestSecurity } from '../../middlewares/requestSecurity.js';
 import { AUDIT_ACTIONS } from '../../../../shared/src/auditLog.js';
 import {
   canManageAdministrativeProfiles,
@@ -22,6 +23,13 @@ const ALLOWED_PROFILE_TYPES = ['professor', 'coordenador', 'secretario', 'admini
 export default async function handler(req, res) {
   try {
     const requester = await requirePermissionRequest(req, PERMISSIONS.USERS_MANAGE);
+    await enforceRequestSecurity({
+      req,
+      requester,
+      routeKey: 'api/admin/profiles',
+      action: 'write',
+      metadata: { entity: 'profiles' },
+    });
 
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');

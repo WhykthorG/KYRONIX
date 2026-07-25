@@ -1,0 +1,3 @@
+C:\Users\Home\Desktop\TCC\frontend\src\assets\estatico\green.webp
+C:\Users\Home\Desktop\TCC\frontend\src\assets\estatico\purple.webp
+C:\Users\Home\Desktop\TCC\frontend\src\assets\estatico\red.webp

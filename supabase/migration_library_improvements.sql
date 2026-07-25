@@ -144,7 +144,7 @@ BEGIN
   
   RETURN LEAST(v_days_overdue * v_fine_per_day, v_max_fine);
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- ── Função para processar devolução com multa ────────────────
 CREATE OR REPLACE FUNCTION process_library_return(
@@ -201,7 +201,7 @@ BEGIN
     'days_overdue', GREATEST(0, p_return_date - v_loan.due_date)
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- ── RLS: Políticas para funções RPC ──────────────────────────
 REVOKE ALL ON FUNCTION calculate_library_fine(UUID) FROM PUBLIC, anon, authenticated;

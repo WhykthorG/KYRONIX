@@ -645,9 +645,9 @@ export default function Desktop() {
 
       <Dialog open={systemInfoOpen} onOpenChange={setSystemInfoOpen}>
         {/* @ts-ignore - shadcn wrappers typing in JS */}
-        <DialogContent className="bg-slate-900 border-slate-700 text-white sm:max-w-[425px] rounded-3xl overflow-hidden shadow-2xl shadow-black">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white sm:max-w-[425px] max-h-[90vh] overflow-hidden flex flex-col rounded-3xl shadow-2xl shadow-black">
           {/* @ts-ignore - shadcn wrappers typing in JS */}
-          <DialogHeader>
+          <DialogHeader className="shrink-0">
             <div className="mx-auto w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center mb-4 shadow-xl shadow-indigo-500/20 rotate-3">
               <School className="w-8 h-8 text-white" />
             </div>
@@ -660,7 +660,7 @@ export default function Desktop() {
               Sistema Integrado de Gestão Escolar
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-6 space-y-4 text-sm">
+          <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
                 <span className="text-slate-500 block text-[10px] uppercase tracking-wider mb-1">Versão</span>

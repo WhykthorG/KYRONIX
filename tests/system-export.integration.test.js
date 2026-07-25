@@ -1,7 +1,7 @@
 // ð¡ð¢Ðì ð▒Ê»ÐéÐìÐìð│ð┤ÐìÐàÊ»Ê»ð¢ð©ð╣ð│ ð▒Ê»ÐàÐìð╗ð┤ ð¢Ðî Whyktor GSV Ê»ð╣ð╗ð┤ð▓ÐìÐÇð╗Ðìð┤Ðìð│.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 import {
   buildSystemExportFilename,
@@ -17,6 +17,27 @@ import {
   SYSTEM_EVENT_TYPES,
   SYSTEM_JOB_TYPES,
 } from '../shared/src/contracts/systemEvents.js';
+
+async function loadWorkbookFromExport(buffer) {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(buffer);
+  return workbook;
+}
+
+function worksheetToRows(workbook, worksheetName) {
+  const worksheet = workbook.getWorksheet(worksheetName);
+  assert.ok(worksheet, `Expected worksheet ${worksheetName} to exist`);
+
+  const headerRow = worksheet.getRow(1).values.slice(1);
+  return worksheet
+    .getRows(2, worksheet.rowCount - 1)
+    .map((row) => {
+      const values = row.values.slice(1);
+      return Object.fromEntries(
+        headerRow.map((header, index) => [header, values[index]])
+      );
+    });
+}
 
 function createLocalDate() {
   return new Date(2026, 2, 31, 10, 0, 0);
@@ -192,17 +213,17 @@ test('buildSystemExportFile creates workbook sheets and manifest rows without fa
     now: createLocalDate(),
   });
 
-  const workbook = XLSX.read(exportFile.body, { type: 'buffer' });
-  const manifestRows = XLSX.utils.sheet_to_json(workbook.Sheets.manifesto_exportacao);
+  const workbook = await loadWorkbookFromExport(exportFile.body);
+  const manifestRows = worksheetToRows(workbook, 'manifesto_exportacao');
 
   assert.equal(
     exportFile.contentType,
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   );
   assert.match(exportFile.filename, /^backup-sistema-completo-20260331-100000\.xlsx$/);
-  assert.ok(workbook.SheetNames.includes('manifesto_exportacao'));
-  assert.ok(workbook.SheetNames.includes('app_settings'));
-  assert.ok(workbook.SheetNames.includes('students'));
+  assert.ok(workbook.getWorksheet('manifesto_exportacao'));
+  assert.ok(workbook.getWorksheet('app_settings'));
+  assert.ok(workbook.getWorksheet('students'));
   assert.equal(exportFile.job.jobType, SYSTEM_JOB_TYPES.SYSTEM_EXPORT_GENERATION);
   assert.equal(exportFile.job.eventType, SYSTEM_EVENT_TYPES.SYSTEM_EXPORT_COMPLETED);
   assert.equal(exportFile.job.metadata.dataset_count, 2);
@@ -237,8 +258,8 @@ test('buildSystemExportFile falls back when dataset does not expose created_at o
     now: createLocalDate(),
   });
 
-  const workbook = XLSX.read(exportFile.body, { type: 'buffer' });
-  const dataRows = XLSX.utils.sheet_to_json(workbook.Sheets.app_settings);
+  const workbook = await loadWorkbookFromExport(exportFile.body);
+  const dataRows = worksheetToRows(workbook, 'app_settings');
 
   assert.equal(dataRows.length, 1);
   assert.equal(dataRows[0].school_name, 'Escola Exemplo');

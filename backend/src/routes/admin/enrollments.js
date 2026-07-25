@@ -13,6 +13,7 @@ import {
   requirePermissionRequest,
   sendJson,
 } from '../../database/supabaseAdminServer.js';
+import { enforceRequestSecurity } from '../../middlewares/requestSecurity.js';
 import { AUDIT_ACTIONS, AUDIT_EVENT_TYPES } from '../../../../shared/src/auditLog.js';
 import { PERMISSIONS } from '../../../../shared/src/contracts/access.js';
 import {
@@ -171,6 +172,13 @@ export default async function handler(req, res) {
 
   try {
     const requester = await requirePermissionRequest(req, PERMISSIONS.ENROLLMENTS_MANAGE);
+    await enforceRequestSecurity({
+      req,
+      requester,
+      routeKey: 'api/admin/enrollments',
+      action: req.method === 'GET' ? 'read' : 'write',
+      metadata: { entity: 'enrollments' },
+    });
 
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');

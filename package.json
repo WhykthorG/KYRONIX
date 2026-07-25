@@ -3,12 +3,17 @@
   "private": true,
   "version": "2026.07.1",
   "type": "module",
+  "engines": {
+    "node": "22.x",
+    "npm": ">=10 <11"
+  },
   "workspaces": [
     "frontend",
     "backend",
     "shared"
   ],
   "dependencies": {
+    "animejs": "^4.5.0",
     "exceljs": "^4.4.0"
   },
   "scripts": {

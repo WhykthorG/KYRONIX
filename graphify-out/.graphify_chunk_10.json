@@ -1,0 +1,1259 @@
+{
+  "metadata": {
+    "chunk": 10,
+    "total_files": 22,
+    "extraction_date": "2026-07-17",
+    "description": "Entity and relationship extraction from markdown documentation files"
+  },
+  "nodes": [
+    {
+      "id": "aluno_role",
+      "label": "Aluno (Student)",
+      "file_type": "user_role",
+      "source_file": "memoria\\memoria\\memoria\\manuais\\aluno.md",
+      "confidence": "high"
+    },
+    {
+      "id": "coordenador_role",
+      "label": "Coordenador (Coordinator)",
+      "file_type": "user_role",
+      "source_file": "memoria\\memoria\\memoria\\manuais\\coordenador.md",
+      "confidence": "high"
+    },
+    {
+      "id": "professor_role",
+      "label": "Professor (Teacher)",
+      "file_type": "user_role",
+      "source_file": "memoria\\memoria\\memoria\\manuais\\professor.md",
+      "confidence": "high"
+    },
+    {
+      "id": "secretario_role",
+      "label": "Secretario (Secretary)",
+      "file_type": "user_role",
+      "source_file": "memoria\\memoria\\memoria\\manuais\\secretario.md",
+      "confidence": "high"
+    },
+    {
+      "id": "administrador_role",
+      "label": "Administrador (Administrator)",
+      "file_type": "user_role",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "desktop_module",
+      "label": "Desktop",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "dashboard_module",
+      "label": "Dashboard",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "students_module",
+      "label": "Students",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teachers_module",
+      "label": "Teachers",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "classes_module",
+      "label": "Classes",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "subjects_module",
+      "label": "Subjects",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "grades_module",
+      "label": "Grades",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "attendance_module",
+      "label": "Attendance",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "assignments_module",
+      "label": "Assignments",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "school_calendar_module",
+      "label": "SchoolCalendar",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teacher_calendar_module",
+      "label": "TeacherCalendar",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "messages_module",
+      "label": "Messages",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "library_page_module",
+      "label": "LibraryPage",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "reports_module",
+      "label": "Reports",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "diary_module",
+      "label": "Diary",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "student_goals_module",
+      "label": "StudentGoals",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teacher_portal_module",
+      "label": "TeacherPortal",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "academic_record_module",
+      "label": "AcademicRecord",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teacher_homework_module",
+      "label": "TeacherHomework",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "student_homework_module",
+      "label": "StudentHomework",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "registration_module",
+      "label": "Registration",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "student_enrollment_module",
+      "label": "StudentEnrollment",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "user_management_module",
+      "label": "UserManagement",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "schedule_planner_module",
+      "label": "SchedulePlanner",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "chat_module",
+      "label": "Chat",
+      "file_type": "system_module",
+      "source_file": "memoria\\memoria\\memoria\\memoria-do-projeto.md",
+      "confidence": "high"
+    },
+    {
+      "id": "react_technology",
+      "label": "React",
+      "file_type": "technology",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "supabase_technology",
+      "label": "Supabase",
+      "file_type": "technology",
+      "source_file": "memoria\\memoria\\memoria\\setup-operacao.md",
+      "confidence": "high"
+    },
+    {
+      "id": "postgresql_technology",
+      "label": "PostgreSQL",
+      "file_type": "database",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "vite_technology",
+      "label": "Vite",
+      "file_type": "build_tool",
+      "source_file": "memoria\\memoria\\memoria\\setup-operacao.md",
+      "confidence": "high"
+    },
+    {
+      "id": "react_router_technology",
+      "label": "React Router",
+      "file_type": "technology",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "react_query_technology",
+      "label": "TanStack Query",
+      "file_type": "technology",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "rls_security",
+      "label": "Row Level Security (RLS)",
+      "file_type": "security_mechanism",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "app_jsx",
+      "label": "App.jsx",
+      "file_type": "source_file",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "desktop_jsx",
+      "label": "Desktop.jsx",
+      "file_type": "source_file",
+      "source_file": "memoria\\memoria\\modulos.md",
+      "confidence": "high"
+    },
+    {
+      "id": "engine_js",
+      "label": "engine.js",
+      "file_type": "source_file",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "system_events_js",
+      "label": "systemEvents.js",
+      "file_type": "contract",
+      "source_file": "memoria\\memoria\\memoria\\premium-foundation.md",
+      "confidence": "high"
+    },
+    {
+      "id": "security_proxy",
+      "label": "Supabase Proxy",
+      "file_type": "security_component",
+      "source_file": "memoria\\memoria\\memoria\\security-http-map.md",
+      "confidence": "high"
+    },
+    {
+      "id": "notifications_server",
+      "label": "notificationsServer.js",
+      "file_type": "server_module",
+      "source_file": "memoria\\memoria\\memoria\\premium-foundation.md",
+      "confidence": "high"
+    },
+    {
+      "id": "user_profiles_table",
+      "label": "user_profiles",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "students_table",
+      "label": "students",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teachers_table",
+      "label": "teachers",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "subjects_table",
+      "label": "subjects",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "classes_table",
+      "label": "classes",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "grades_table",
+      "label": "grades",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "attendance_table",
+      "label": "attendance",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "assignments_table",
+      "label": "assignments",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "messages_table",
+      "label": "messages",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "events_table",
+      "label": "events",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "library_items_table",
+      "label": "library_items",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "library_loans_table",
+      "label": "library_loans",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "goals_table",
+      "label": "goals",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "goal_tasks_table",
+      "label": "goal_tasks",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\arquitetura-e-modelagem.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teacher_subject_links_table",
+      "label": "teacher_subject_links",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "class_teacher_links_table",
+      "label": "class_teacher_links",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "class_subject_links_table",
+      "label": "class_subject_links",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "security_request_windows_table",
+      "label": "security_request_windows",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\security-http-map.md",
+      "confidence": "high"
+    },
+    {
+      "id": "security_ip_blocks_table",
+      "label": "security_ip_blocks",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\security-http-map.md",
+      "confidence": "high"
+    },
+    {
+      "id": "security_events_table",
+      "label": "security_events",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\security-http-map.md",
+      "confidence": "high"
+    },
+    {
+      "id": "school_schedule_settings_table",
+      "label": "school_schedule_settings",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "school_shifts_table",
+      "label": "school_shifts",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "curriculum_matrix_table",
+      "label": "curriculum_matrix",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "teacher_availability_forms_table",
+      "label": "teacher_availability_forms",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "schedule_generations_table",
+      "label": "schedule_generations",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "schedule_entries_table",
+      "label": "schedule_entries",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "schedule_conflicts_table",
+      "label": "schedule_conflicts",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "schedule_suggestions_table",
+      "label": "schedule_suggestions",
+      "file_type": "database_table",
+      "source_file": "memoria\\memoria\\memoria\\schedule-planner-module.md",
+      "confidence": "high"
+    },
+    {
+      "id": "whyktor_gsv",
+      "label": "Whyktor GSV",
+      "file_type": "author",
+      "source_file": "memoria\\memoria\\memoria\\manuais\\aluno.md",
+      "confidence": "high"
+    },
+    {
+      "id": "nsa_reference",
+      "label": "NSA (Normativa Sectorial de Avaliação)",
+      "file_type": "reference_document",
+      "source_file": "memoria\\memoria\\memoria\\prioridades-futuras-nsa.md",
+      "confidence": "high"
+    },
+    {
+      "id": "centro_paula_souza",
+      "label": "Centro Paula Souza",
+      "file_type": "institution",
+      "source_file": "memoria\\memoria\\memoria\\prioridades-futuras-nsa.md",
+      "confidence": "high"
+    },
+    {
+      "id": "tcc_project",
+      "label": "TCC Project",
+      "file_type": "project",
+      "source_file": "memoria\\memoria\\memoria\\tcc\\visao-academica.md",
+      "confidence": "high"
+    },
+    {
+      "id": "migration_combined_sql",
+      "label": "migration_combined.sql",
+      "file_type": "sql_migration",
+      "source_file": "memoria\\memoria\\memoria\\sql-review-migration_combined.md",
+      "confidence": "high"
+    },
+    {
+      "id": "schema_sql",
+      "label": "schema.sql",
+      "file_type": "sql_schema",
+      "source_file": "memoria\\memoria\\memoria\\setup-operacao.md",
+      "confidence": "high"
+    }
+  ],
+  "edges": [
+    {
+      "source": "aluno_role",
+      "target": "grades_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "attendance_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "assignments_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "student_homework_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "school_calendar_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "messages_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "student_goals_module",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "aluno_role",
+      "target": "desktop_module",
+      "type": "accesses_via",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "dashboard_module",
+      "type": "accesses_via",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "classes_module",
+      "type": "manages",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "subjects_module",
+      "type": "manages",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "teachers_module",
+      "type": "supervises",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "grades_module",
+      "type": "validates",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "attendance_module",
+      "type": "supervises",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "diary_module",
+      "type": "updates",
+      "confidence": "high"
+    },
+    {
+      "source": "coordenador_role",
+      "target": "reports_module",
+      "type": "emits",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "teacher_portal_module",
+      "type": "accesses_via",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "grades_module",
+      "type": "records_into",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "attendance_module",
+      "type": "records_into",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "assignments_module",
+      "type": "publishes_via",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "diary_module",
+      "type": "updates",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "teacher_calendar_module",
+      "type": "consults",
+      "confidence": "high"
+    },
+    {
+      "source": "professor_role",
+      "target": "teacher_homework_module",
+      "type": "follows_up",
+      "confidence": "high"
+    },
+    {
+      "source": "secretario_role",
+      "target": "registration_module",
+      "type": "manages",
+      "confidence": "high"
+    },
+    {
+      "source": "secretario_role",
+      "target": "student_enrollment_module",
+      "type": "manages",
+      "confidence": "high"
+    },
+    {
+      "source": "secretario_role",
+      "target": "students_module",
+      "type": "maintains",
+      "confidence": "high"
+    },
+    {
+      "source": "secretario_role",
+      "target": "library_page_module",
+      "type": "consults",
+      "confidence": "high"
+    },
+    {
+      "source": "secretario_role",
+      "target": "school_calendar_module",
+      "type": "consults",
+      "confidence": "high"
+    },
+    {
+      "source": "secretario_role",
+      "target": "user_management_module",
+      "type": "controls",
+      "confidence": "medium"
+    },
+    {
+      "source": "desktop_module",
+      "target": "react_technology",
+      "type": "built_with",
+      "confidence": "high"
+    },
+    {
+      "source": "app_jsx",
+      "target": "react_router_technology",
+      "type": "implements_routing",
+      "confidence": "high"
+    },
+    {
+      "source": "app_jsx",
+      "target": "desktop_module",
+      "type": "controls_access",
+      "confidence": "high"
+    },
+    {
+      "source": "desktop_jsx",
+      "target": "desktop_module",
+      "type": "shells",
+      "confidence": "high"
+    },
+    {
+      "source": "engine_js",
+      "target": "schedule_planner_module",
+      "type": "implements_logic",
+      "confidence": "high"
+    },
+    {
+      "source": "engine_js",
+      "target": "schedule_entries_table",
+      "type": "generates",
+      "confidence": "high"
+    },
+    {
+      "source": "engine_js",
+      "target": "schedule_conflicts_table",
+      "type": "detects",
+      "confidence": "high"
+    },
+    {
+      "source": "engine_js",
+      "target": "schedule_suggestions_table",
+      "type": "generates",
+      "confidence": "high"
+    },
+    {
+      "source": "system_events_js",
+      "target": "notifications_server",
+      "type": "triggers",
+      "confidence": "high"
+    },
+    {
+      "source": "notifications_server",
+      "target": "messages_table",
+      "type": "consumes_events",
+      "confidence": "high"
+    },
+    {
+      "source": "security_proxy",
+      "target": "security_request_windows_table",
+      "type": "rate_limits_via",
+      "confidence": "high"
+    },
+    {
+      "source": "security_proxy",
+      "target": "security_ip_blocks_table",
+      "type": "blocks_via",
+      "confidence": "high"
+    },
+    {
+      "source": "security_proxy",
+      "target": "security_events_table",
+      "type": "audits_via",
+      "confidence": "high"
+    },
+    {
+      "source": "supabase_technology",
+      "target": "postgresql_technology",
+      "type": "wraps",
+      "confidence": "high"
+    },
+    {
+      "source": "supabase_technology",
+      "target": "rls_security",
+      "type": "implements",
+      "confidence": "high"
+    },
+    {
+      "source": "react_technology",
+      "target": "react_router_technology",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "react_technology",
+      "target": "react_query_technology",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "react_technology",
+      "target": "vite_technology",
+      "type": "built_with",
+      "confidence": "high"
+    },
+    {
+      "source": "students_table",
+      "target": "classes_table",
+      "type": "belongs_to",
+      "confidence": "high"
+    },
+    {
+      "source": "classes_table",
+      "target": "subjects_table",
+      "type": "aggregates",
+      "confidence": "high"
+    },
+    {
+      "source": "classes_table",
+      "target": "teachers_table",
+      "type": "aggregates",
+      "confidence": "high"
+    },
+    {
+      "source": "grades_table",
+      "target": "students_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "grades_table",
+      "target": "classes_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "grades_table",
+      "target": "subjects_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "attendance_table",
+      "target": "students_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "attendance_table",
+      "target": "classes_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "assignments_table",
+      "target": "students_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "assignments_table",
+      "target": "teachers_table",
+      "type": "links",
+      "confidence": "high"
+    },
+    {
+      "source": "teacher_subject_links_table",
+      "target": "teachers_table",
+      "type": "junction",
+      "confidence": "high"
+    },
+    {
+      "source": "teacher_subject_links_table",
+      "target": "subjects_table",
+      "type": "junction",
+      "confidence": "high"
+    },
+    {
+      "source": "class_teacher_links_table",
+      "target": "classes_table",
+      "type": "junction",
+      "confidence": "high"
+    },
+    {
+      "source": "class_teacher_links_table",
+      "target": "teachers_table",
+      "type": "junction",
+      "confidence": "high"
+    },
+    {
+      "source": "class_subject_links_table",
+      "target": "classes_table",
+      "type": "junction",
+      "confidence": "high"
+    },
+    {
+      "source": "class_subject_links_table",
+      "target": "subjects_table",
+      "type": "junction",
+      "confidence": "high"
+    },
+    {
+      "source": "library_loans_table",
+      "target": "library_items_table",
+      "type": "references",
+      "confidence": "high"
+    },
+    {
+      "source": "goals_table",
+      "target": "students_table",
+      "type": "belongs_to",
+      "confidence": "high"
+    },
+    {
+      "source": "goal_tasks_table",
+      "target": "goals_table",
+      "type": "belongs_to",
+      "confidence": "high"
+    },
+    {
+      "source": "school_shifts_table",
+      "target": "school_schedule_settings_table",
+      "type": "belongs_to",
+      "confidence": "high"
+    },
+    {
+      "source": "teacher_availability_forms_table",
+      "target": "teachers_table",
+      "type": "belongs_to",
+      "confidence": "high"
+    },
+    {
+      "source": "schedule_generations_table",
+      "target": "schedule_entries_table",
+      "type": "produces",
+      "confidence": "high"
+    },
+    {
+      "source": "schedule_generations_table",
+      "target": "schedule_conflicts_table",
+      "type": "produces",
+      "confidence": "high"
+    },
+    {
+      "source": "schedule_generations_table",
+      "target": "schedule_suggestions_table",
+      "type": "produces",
+      "confidence": "high"
+    },
+    {
+      "source": "tcc_project",
+      "target": "react_technology",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "tcc_project",
+      "target": "supabase_technology",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "tcc_project",
+      "target": "postgresql_technology",
+      "type": "uses",
+      "confidence": "high"
+    },
+    {
+      "source": "tcc_project",
+      "target": "centro_paula_souza",
+      "type": "references",
+      "confidence": "medium"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "schema_sql",
+      "type": "extends",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "user_profiles_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "students_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "teachers_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "subjects_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "classes_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "grades_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "assignments_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "messages_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "events_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "library_items_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "library_loans_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "teacher_subject_links_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "class_teacher_links_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "class_subject_links_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "schedule_generations_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "schedule_entries_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "schedule_conflicts_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "schedule_suggestions_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "security_events_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "security_request_windows_table",
+      "type": "creates",
+      "confidence": "high"
+    },
+    {
+      "source": "migration_combined_sql",
+      "target": "security_ip_blocks_table",
+      "type": "creates",
+      "confidence": "high"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "user_roles_access_modules",
+      "label": "User roles access system modules",
+      "members": [
+        "aluno_role",
+        "coordenador_role",
+        "professor_role",
+        "secretario_role",
+        "administrador_role",
+        "desktop_module",
+        "dashboard_module",
+        "grades_module",
+        "attendance_module",
+        "assignments_module"
+      ],
+      "type": "access_control",
+      "confidence": "high",
+      "description": "Different user roles have different access patterns to system modules"
+    },
+    {
+      "id": "tech_stack",
+      "label": "Technology stack",
+      "members": [
+        "react_technology",
+        "supabase_technology",
+        "postgresql_technology",
+        "vite_technology",
+        "react_router_technology",
+        "react_query_technology"
+      ],
+      "type": "technology_stack",
+      "confidence": "high",
+      "description": "Core technologies used in the TCC project"
+    },
+    {
+      "id": "database_schema",
+      "label": "Database schema tables",
+      "members": [
+        "user_profiles_table",
+        "students_table",
+        "teachers_table",
+        "subjects_table",
+        "classes_table",
+        "grades_table",
+        "attendance_table",
+        "assignments_table",
+        "messages_table",
+        "events_table",
+        "library_items_table",
+        "library_loans_table",
+        "goals_table",
+        "goal_tasks_table",
+        "teacher_subject_links_table",
+        "class_teacher_links_table",
+        "class_subject_links_table",
+        "schedule_entries_table",
+        "schedule_conflicts_table",
+        "schedule_suggestions_table",
+        "security_events_table",
+        "security_request_windows_table",
+        "security_ip_blocks_table"
+      ],
+      "type": "database_schema",
+      "confidence": "high",
+      "description": "All database tables defined in the system"
+    },
+    {
+      "id": "schedule_planner_components",
+      "label": "Schedule Planner components",
+      "members": [
+        "schedule_planner_module",
+        "engine_js",
+        "school_schedule_settings_table",
+        "school_shifts_table",
+        "curriculum_matrix_table",
+        "teacher_availability_forms_table",
+        "schedule_generations_table",
+        "schedule_entries_table",
+        "schedule_conflicts_table",
+        "schedule_suggestions_table"
+      ],
+      "type": "feature_module",
+      "confidence": "high",
+      "description": "Components and tables for the schedule planner feature"
+    },
+    {
+      "id": "security_components",
+      "label": "Security components",
+      "members": [
+        "security_proxy",
+        "rls_security",
+        "security_request_windows_table",
+        "security_ip_blocks_table",
+        "security_events_table",
+        "supabase_technology"
+      ],
+      "type": "security_system",
+      "confidence": "high",
+      "description": "Security mechanisms and components in the system"
+    },
+    {
+      "id": "event_system",
+      "label": "Event system",
+      "members": [
+        "system_events_js",
+        "notifications_server",
+        "messages_table",
+        "events_table"
+      ],
+      "type": "event_architecture",
+      "confidence": "high",
+      "description": "Event-driven architecture components"
+    },
+    {
+      "id": "migration_files",
+      "label": "SQL migration files",
+      "members": [
+        "migration_combined_sql",
+        "schema_sql"
+      ],
+      "type": "database_migrations",
+      "confidence": "high",
+      "description": "SQL migration and schema files"
+    }
+  ]
+}

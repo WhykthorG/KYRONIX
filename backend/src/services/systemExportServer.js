@@ -52,7 +52,7 @@ function formatScalar(value) {
 
 export function flattenExportRecord(record = {}, prefix = '', target = {}) {
   for (const [key, value] of Object.entries(record || {})) {
-    const nextKey = prefix ? ${prefix}. : key;
+    const nextKey = prefix ? `${prefix}.${key}` : key;
 
     if (Array.isArray(value)) {
       target[nextKey] = value.length ? JSON.stringify(value) : '[]';
@@ -78,6 +78,14 @@ export function flattenExportRecord(record = {}, prefix = '', target = {}) {
 
 export function normalizeRowsForExport(rows = []) {
   return rows.map((row) => flattenExportRecord(row));
+}
+
+function escapeCsvValue(value) {
+  const normalizedValue = value === null || value === undefined ? '' : String(value);
+  if (/[",\r\n]/.test(normalizedValue)) {
+    return `"${normalizedValue.replaceAll('"', '""')}"`;
+  }
+  return normalizedValue;
 }
 
 function isMissingRelationError(error) {
@@ -210,7 +218,7 @@ function normalizeDatasetErrorMessage(error, dataset) {
   }
 
   const message = error?.message || String(error);
-  return dataset?.tableName ? ${dataset.tableName}:  : message;
+  return dataset?.tableName ? `${dataset.tableName}: ${message}` : message;
 }
 
 export async function buildSystemExportFile({
@@ -264,7 +272,7 @@ export async function buildSystemExportFile({
     const datasetExport = await fetchDatasetRows(serviceClient, dataset);
 
     if (datasetExport.status !== 'exportado') {
-      const error = new Error(A tabela  nao esta disponivel para exportacao.);
+      const error = new Error(`A tabela ${dataset.tableName} nao esta disponivel para exportacao.`);
       error.statusCode = 409;
       throw error;
     }
@@ -275,9 +283,9 @@ export async function buildSystemExportFile({
     let csv = '';
     if (normalizedRows.length > 0) {
       const headers = Object.keys(normalizedRows[0]);
-      csv = headers.join(',') + '\n';
+      csv = headers.map(escapeCsvValue).join(',') + '\n';
       for (const row of normalizedRows) {
-        csv += headers.map(h => "").join(',') + '\n';
+        csv += headers.map((header) => escapeCsvValue(row[header])).join(',') + '\n';
       }
     }
 
@@ -288,7 +296,7 @@ export async function buildSystemExportFile({
         datasetKey: dataset.key,
         now,
       }),
-      body: Buffer.from(\uFEFF, 'utf8'),
+      body: Buffer.from(`\uFEFF${csv}`, 'utf8'),
       manifestRows: buildExportManifestRows({
         exportedAt,
         requestedBy,

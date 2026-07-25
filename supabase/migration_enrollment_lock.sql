@@ -73,7 +73,7 @@ BEGIN
     'lock_end_date', p_lock_end_date
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- ── Função para destrancar matrícula ─────────────────────────
 CREATE OR REPLACE FUNCTION unlock_student_enrollment(
@@ -107,7 +107,7 @@ BEGIN
     'student_id', p_student_id
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- ── RLS: Políticas para funções RPC ──────────────────────────
 REVOKE ALL ON FUNCTION lock_student_enrollment(UUID, TEXT, DATE) FROM PUBLIC, anon, authenticated;

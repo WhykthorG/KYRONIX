@@ -1,0 +1,1313 @@
+{
+  "nodes": [
+    {
+      "id": "kyronix-seno",
+      "label": "KYRONIX S.E.N.O",
+      "file_type": "project_root",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "react-18",
+      "label": "React 18",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "vite-6",
+      "label": "Vite 6",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "react-router-v6",
+      "label": "React Router v6",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "tanstack-query-v5",
+      "label": "TanStack Query v5",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "tailwind-css-3",
+      "label": "Tailwind CSS 3",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "shadcn-ui",
+      "label": "shadcn/ui",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "zustand",
+      "label": "Zustand",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "nodejs-serverless",
+      "label": "Node.js Serverless",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "supabase",
+      "label": "Supabase",
+      "file_type": "service",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "postgresql-rls",
+      "label": "PostgreSQL with Row Level Security",
+      "file_type": "database",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "supabase-auth",
+      "label": "Supabase Auth (email/password + OAuth Google)",
+      "file_type": "authentication",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "supabase-storage",
+      "label": "Supabase Storage (bucket: project-wg-files)",
+      "file_type": "storage",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "vercel",
+      "label": "Vercel",
+      "file_type": "deployment",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "docker-nginx",
+      "label": "Docker + Nginx",
+      "file_type": "deployment",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "netlify",
+      "label": "Netlify",
+      "file_type": "deployment",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "desktop-metaphor",
+      "label": "Desktop Metaphor (Windows-like SPA)",
+      "file_type": "architecture_pattern",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "rbac-72",
+      "label": "RBAC System (72 permissions)",
+      "file_type": "security_system",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "6-user-profiles",
+      "label": "6 User Profiles (Aluno, Responsavel, Professor, Secretario, Coordenador, Administrador)",
+      "file_type": "access_control",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "i18n-pt-en-es",
+      "label": "Internationalization (PT/EN/ES)",
+      "file_type": "feature",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "35-modules",
+      "label": "35+ Functional Modules",
+      "file_type": "feature_set",
+      "source_file": "README.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "supabase-migrations",
+      "label": "Supabase Migrations (14 migration files)",
+      "file_type": "database_migration",
+      "source_file": "README.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "cypress-13",
+      "label": "Cypress 13 (E2E testing)",
+      "file_type": "testing",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "webrtc-turn",
+      "label": "WebRTC with TURN (video calls)",
+      "file_type": "technology",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "project-structure",
+      "label": "Project Structure (frontend, backend, shared, supabase, infra)",
+      "file_type": "architecture",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "mimo-tcc-merge",
+      "label": "MIMO + TCC → KYRONIX S.E.N.O Merge",
+      "file_type": "project_event",
+      "source_file": "CHANGELOG.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "gpv3-license",
+      "label": "GNU General Public License v3 (GPLv3)",
+      "file_type": "license",
+      "source_file": "LICENSE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "whyktor-gsv",
+      "label": "Whyktor GSV",
+      "file_type": "author",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "security-test-guide",
+      "label": "Security Test Guide (KYRONIX)",
+      "file_type": "documentation",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "hsts-testing",
+      "label": "HSTS Header Testing",
+      "file_type": "security_test",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "csp-testing",
+      "label": "Content Security Policy Testing",
+      "file_type": "security_test",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "cors-testing",
+      "label": "CORS Configuration Testing",
+      "file_type": "security_test",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "turn-credential-testing",
+      "label": "TURN Credentials Endpoint Testing",
+      "file_type": "security_test",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "mime-validation-testing",
+      "label": "MIME Type Validation Testing",
+      "file_type": "security_test",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "upload-security-testing",
+      "label": "Upload Security Testing",
+      "file_type": "security_test",
+      "source_file": "SECURITY_TEST_GUIDE.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-specs",
+      "label": "Claude Code Legacy Spec Documents",
+      "file_type": "archive",
+      "source_file": "archive/legacy/dirs/spec/INDEX.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-arch",
+      "label": "Claude Code Architecture (React Ink TUI)",
+      "file_type": "architecture",
+      "source_file": "archive/legacy/dirs/spec/00_overview.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-query-engine",
+      "label": "Claude Code Query Engine (query.ts)",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/01_core_entry_query.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-100-commands",
+      "label": "Claude Code 100+ Slash Commands",
+      "file_type": "feature_set",
+      "source_file": "archive/legacy/dirs/spec/02_commands.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "claude-code-40-tools",
+      "label": "Claude Code 40+ Tools",
+      "file_type": "feature_set",
+      "source_file": "archive/legacy/dirs/spec/03_tools.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "claude-code-130-components",
+      "label": "Claude Code 130+ UI Components",
+      "file_type": "feature_set",
+      "source_file": "archive/legacy/dirs/spec/04_components_core_messages.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "claude-code-agents-permissions",
+      "label": "Claude Code Agents & Permissions System",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/05_components_agents_permissions_design.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-services-state",
+      "label": "Claude Code Services, Context & State",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/06_services_context_state.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-104-hooks",
+      "label": "Claude Code 104 React Hooks",
+      "file_type": "feature_set",
+      "source_file": "archive/legacy/dirs/spec/07_hooks.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "claude-code-ink-terminal",
+      "label": "Claude Code Ink Terminal Framework",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/08_ink_terminal.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-bridge",
+      "label": "Claude Code Bridge Protocol (Remote Control)",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/09_bridge_cli_remote.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-564-utils",
+      "label": "Claude Code 564 Utility Files",
+      "file_type": "feature_set",
+      "source_file": "archive/legacy/dirs/spec/10_utils.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "claude-code-special-systems",
+      "label": "Claude Code Special Systems (Buddy, Memory, Skills, Voice, Plugins)",
+      "file_type": "feature_set",
+      "source_file": "archive/legacy/dirs/spec/11_special_systems.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-constants-types",
+      "label": "Claude Code Constants & Types",
+      "file_type": "reference",
+      "source_file": "archive/legacy/dirs/spec/12_constants_types.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-rust-rewrite",
+      "label": "Claude Code Rust Rewrite (9 crates, 47 files)",
+      "file_type": "implementation",
+      "source_file": "archive/legacy/dirs/spec/13_rust_codebase.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "ts-1902-files-800k-loc",
+      "label": "TypeScript Codebase (~1,902 files, ~800K+ LOC)",
+      "file_type": "codebase_stats",
+      "source_file": "archive/legacy/dirs/spec/INDEX.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "spec-documentation-990kb",
+      "label": "Spec Documentation (~990 KB)",
+      "file_type": "documentation",
+      "source_file": "archive/legacy/dirs/spec/INDEX.md",
+      "confidence": 0.9
+    },
+    {
+      "id": "reorg-plan",
+      "label": "Reorganization Plan — KYRONIX S.E.N.O (6 phases)",
+      "file_type": "plan",
+      "source_file": ".mimocode/plans/1784001553244-mighty-rocket.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "unification-plan",
+      "label": "Unification Plan: MIMO + TCC → KYRONIX S.E.N.O (9 phases)",
+      "file_type": "plan",
+      "source_file": ".mimocode/plans/1784315049768-nimble-panda.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "reorg-phase1-cleanup",
+      "label": "Reorg Phase 1: Cleanup (.bak, empty dirs, dead files)",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784001553244-mighty-rocket.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "reorg-phase2-usepermissions",
+      "label": "Reorg Phase 2: Move usePermissions.jsx",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784001553244-mighty-rocket.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "reorg-phase3-hooks",
+      "label": "Reorg Phase 3: Consolidate redundant hooks",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784001553244-mighty-rocket.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "reorg-phase4-base44",
+      "label": "Reorg Phase 4: Move base44Client.js to archive",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784001553244-mighty-rocket.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "reorg-phase5-lib",
+      "label": "Reorg Phase 5: Consolidate lib/ (API clients, stores, components)",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784001553244-mighty-rocket.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "unification-phase1-prep",
+      "label": "Unification Phase 1: TCC Base Preparation",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784315049768-nimble-panda.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "unification-phase2-modules",
+      "label": "Unification Phase 2: MIMO Modules → TCC (14 pages, 15+ routes, 25 contracts)",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784315049768-nimble-panda.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "unification-phase3-backend",
+      "label": "Unification Phase 3: Hybrid Backend (MVC + flat)",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784315049768-nimble-panda.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "unification-phase4-frontend",
+      "label": "Unification Phase 4: Frontend Integration (i18n, stores, RBAC)",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784315049768-nimble-panda.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "unification-phase7-schema",
+      "label": "Unification Phase 7: Supabase Schema Consolidation",
+      "file_type": "plan_phase",
+      "source_file": ".mimocode/plans/1784315049768-nimble-panda.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "todo-react-key-fix",
+      "label": "TODO: Fix React Key Warning in DesktopIcon.jsx",
+      "file_type": "todo",
+      "source_file": "archive/legacy/files/TODO.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "mimo-codebase",
+      "label": "MIMO Codebase (source for modules)",
+      "file_type": "project",
+      "source_file": "CHANGELOG.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "edugest-codebase",
+      "label": "EduGest / TCC Codebase (target for unification)",
+      "file_type": "project",
+      "source_file": "CHANGELOG.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "claude-code-spec-index",
+      "label": "Spec Index Document (master reference for 15 spec files)",
+      "file_type": "documentation",
+      "source_file": "archive/legacy/dirs/spec/INDEX.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-entry-points",
+      "label": "Claude Code Entry Points (main.tsx, cli.tsx, query.ts, QueryEngine.ts)",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/01_core_entry_query.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-tool-framework",
+      "label": "Claude Code Tool Framework (Tool.ts base class, 40+ implementations)",
+      "file_type": "core_system",
+      "source_file": "archive/legacy/dirs/spec/03_tools.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-permission-4-modes",
+      "label": "Claude Code Permission System (Automatic/Ask Once/Ask Always/Deny)",
+      "file_type": "security_system",
+      "source_file": "archive/legacy/dirs/spec/00_overview.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-settings-4-layers",
+      "label": "Claude Code Settings System (Managed/Local Project/Project/Global)",
+      "file_type": "configuration",
+      "source_file": "archive/legacy/dirs/spec/00_overview.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-multi-agent",
+      "label": "Claude Code Multi-Agent System (Coordinator + Swarm modes)",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/00_overview.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-buddy-system",
+      "label": "Claude Code Buddy System (18 species tamagotchi)",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/11_special_systems.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-skills-system",
+      "label": "Claude Code Skills System (Bundled/Disk/Plugin/MCP)",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/11_special_systems.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-plugins-marketplace",
+      "label": "Claude Code Plugins Marketplace",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/11_special_systems.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-voice-system",
+      "label": "Claude Code Voice System (push-to-talk)",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/11_special_systems.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-bridge-transports",
+      "label": "Claude Code Bridge Transports (WebSocket/SSE/Hybrid)",
+      "file_type": "technology",
+      "source_file": "archive/legacy/dirs/spec/09_bridge_cli_remote.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-ink-react-reconciler",
+      "label": "Claude Code Custom Ink React Reconciler",
+      "file_type": "technology",
+      "source_file": "archive/legacy/dirs/spec/08_ink_terminal.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-yoga-layout",
+      "label": "Claude Code Yoga Layout Engine",
+      "file_type": "technology",
+      "source_file": "archive/legacy/dirs/spec/08_ink_terminal.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-rust-crates",
+      "label": "Claude Code Rust Crates (cc-core, cc-api, cc-tools, cc-query, cc-tui, cc-commands, cc-mcp, cc-bridge, claude-code)",
+      "file_type": "implementation",
+      "source_file": "archive/legacy/dirs/spec/13_rust_codebase.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-rust-33-tools",
+      "label": "Claude Code Rust Tool Implementations (33 tools)",
+      "file_type": "implementation",
+      "source_file": "archive/legacy/dirs/spec/13_rust_codebase.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-mcp-client",
+      "label": "Claude Code MCP Client (Model Context Protocol)",
+      "file_type": "technology",
+      "source_file": "archive/legacy/dirs/spec/13_rust_codebase.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-memory-system",
+      "label": "Claude Code Memory System (memdir, autoDream)",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/06_services_context_state.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-analytics-telemetry",
+      "label": "Claude Code Analytics & Telemetry (Datadog, GrowthBook)",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/06_services_context_state.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-sandbox-system",
+      "label": "Claude Code Sandbox System (bwrap/sandbox-exec)",
+      "file_type": "security_system",
+      "source_file": "archive/legacy/dirs/spec/10_utils.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "claude-code-cost-tracker",
+      "label": "Claude Code Cost Tracker",
+      "file_type": "feature",
+      "source_file": "archive/legacy/dirs/spec/01_core_entry_query.md",
+      "confidence": 1.0
+    }
+  ],
+  "edges": [
+    {
+      "source": "kyronix-seno",
+      "target": "react-18",
+      "type": "uses_framework",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "vite-6",
+      "type": "uses_build_tool",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "react-router-v6",
+      "type": "uses_routing",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "tanstack-query-v5",
+      "type": "uses_data_fetching",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "tailwind-css-3",
+      "type": "uses_styling",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "shadcn-ui",
+      "type": "uses_ui_library",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "zustand",
+      "type": "uses_state_management",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "nodejs-serverless",
+      "type": "uses_backend",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "supabase",
+      "type": "uses_service",
+      "confidence": 1.0
+    },
+    {
+      "source": "supabase",
+      "target": "postgresql-rls",
+      "type": "provides_database",
+      "confidence": 1.0
+    },
+    {
+      "source": "supabase",
+      "target": "supabase-auth",
+      "type": "provides_auth",
+      "confidence": 1.0
+    },
+    {
+      "source": "supabase",
+      "target": "supabase-storage",
+      "type": "provides_storage",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "supabase-auth",
+      "type": "uses_authentication",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "supabase-storage",
+      "type": "uses_file_storage",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "vercel",
+      "type": "deployed_on",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "docker-nginx",
+      "type": "deployed_on",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "netlify",
+      "type": "deployed_on",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "desktop-metaphor",
+      "type": "has_architecture",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "rbac-72",
+      "type": "uses_security",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "6-user-profiles",
+      "type": "defines",
+      "confidence": 1.0
+    },
+    {
+      "source": "rbac-72",
+      "target": "6-user-profiles",
+      "type": "controls_access_for",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "i18n-pt-en-es",
+      "type": "uses_feature",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "35-modules",
+      "type": "contains",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "supabase-migrations",
+      "type": "uses_database_migrations",
+      "confidence": 0.95
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "cypress-13",
+      "type": "uses_testing",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "webrtc-turn",
+      "type": "uses_feature",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "project-structure",
+      "type": "has_structure",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "mimo-tcc-merge",
+      "type": "resulted_from",
+      "confidence": 1.0
+    },
+    {
+      "source": "mimo-tcc-merge",
+      "target": "mimo-codebase",
+      "type": "merged_from",
+      "confidence": 1.0
+    },
+    {
+      "source": "mimo-tcc-merge",
+      "target": "edugest-codebase",
+      "type": "merged_from",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "gpv3-license",
+      "type": "licensed_under",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "whyktor-gsv",
+      "type": "created_by",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix-seno",
+      "target": "security-test-guide",
+      "type": "has_documentation",
+      "confidence": 1.0
+    },
+    {
+      "source": "security-test-guide",
+      "target": "hsts-testing",
+      "type": "covers",
+      "confidence": 1.0
+    },
+    {
+      "source": "security-test-guide",
+      "target": "csp-testing",
+      "type": "covers",
+      "confidence": 1.0
+    },
+    {
+      "source": "security-test-guide",
+      "target": "cors-testing",
+      "type": "covers",
+      "confidence": 1.0
+    },
+    {
+      "source": "security-test-guide",
+      "target": "turn-credential-testing",
+      "type": "covers",
+      "confidence": 1.0
+    },
+    {
+      "source": "security-test-guide",
+      "target": "mime-validation-testing",
+      "type": "covers",
+      "confidence": 1.0
+    },
+    {
+      "source": "security-test-guide",
+      "target": "upload-security-testing",
+      "type": "covers",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-arch",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-entry-points",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-100-commands",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-40-tools",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-130-components",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-agents-permissions",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-services-state",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-104-hooks",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-ink-terminal",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-bridge",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-564-utils",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-special-systems",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-constants-types",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-specs",
+      "target": "claude-code-rust-rewrite",
+      "type": "documents",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-query-engine",
+      "type": "contains_subsystem",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-tool-framework",
+      "type": "contains_subsystem",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-permission-4-modes",
+      "type": "defines",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-settings-4-layers",
+      "type": "defines",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-multi-agent",
+      "type": "contains_subsystem",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "ts-1902-files-800k-loc",
+      "type": "describes_scale_of",
+      "confidence": 0.95
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-memory-system",
+      "type": "contains_subsystem",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-arch",
+      "target": "claude-code-analytics-telemetry",
+      "type": "contains_subsystem",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-ink-terminal",
+      "target": "claude-code-ink-react-reconciler",
+      "type": "uses_technology",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-ink-terminal",
+      "target": "claude-code-yoga-layout",
+      "type": "uses_technology",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-bridge",
+      "target": "claude-code-bridge-transports",
+      "type": "uses_technology",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-rust-rewrite",
+      "target": "claude-code-rust-crates",
+      "type": "consists_of",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-rust-rewrite",
+      "target": "claude-code-rust-33-tools",
+      "type": "implements",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-rust-rewrite",
+      "target": "claude-code-mcp-client",
+      "type": "implements",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-special-systems",
+      "target": "claude-code-buddy-system",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-special-systems",
+      "target": "claude-code-skills-system",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-special-systems",
+      "target": "claude-code-plugins-marketplace",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-special-systems",
+      "target": "claude-code-voice-system",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-40-tools",
+      "target": "claude-code-tool-framework",
+      "type": "built_on",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-40-tools",
+      "target": "claude-code-sandbox-system",
+      "type": "uses_for_security",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-query-engine",
+      "target": "claude-code-cost-tracker",
+      "type": "uses",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-query-engine",
+      "target": "claude-code-multi-agent",
+      "type": "integrates_with",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-agents-permissions",
+      "target": "claude-code-permission-4-modes",
+      "type": "implements",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-agents-permissions",
+      "target": "claude-code-multi-agent",
+      "type": "supports",
+      "confidence": 1.0
+    },
+    {
+      "source": "reorg-plan",
+      "target": "kyronix-seno",
+      "type": "targets",
+      "confidence": 1.0
+    },
+    {
+      "source": "reorg-plan",
+      "target": "reorg-phase1-cleanup",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "reorg-plan",
+      "target": "reorg-phase2-usepermissions",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "reorg-plan",
+      "target": "reorg-phase3-hooks",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "reorg-plan",
+      "target": "reorg-phase4-base44",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "reorg-plan",
+      "target": "reorg-phase5-lib",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-plan",
+      "target": "kyronix-seno",
+      "type": "targets",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-plan",
+      "target": "unification-phase1-prep",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-plan",
+      "target": "unification-phase2-modules",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-plan",
+      "target": "unification-phase3-backend",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-plan",
+      "target": "unification-phase4-frontend",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-plan",
+      "target": "unification-phase7-schema",
+      "type": "contains_phase",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-phase2-modules",
+      "target": "mimo-codebase",
+      "type": "copies_from",
+      "confidence": 1.0
+    },
+    {
+      "source": "unification-phase3-backend",
+      "target": "edugest-codebase",
+      "type": "modifies",
+      "confidence": 1.0
+    },
+    {
+      "source": "todo-react-key-fix",
+      "target": "kyronix-seno",
+      "type": "related_to",
+      "confidence": 0.9
+    },
+    {
+      "source": "claude-code-spec-index",
+      "target": "claude-code-specs",
+      "type": "indexes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-spec-index",
+      "target": "spec-documentation-990kb",
+      "type": "describes_scale_of",
+      "confidence": 0.9
+    },
+    {
+      "source": "claude-code-entry-points",
+      "target": "claude-code-query-engine",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-constants-types",
+      "target": "claude-code-tool-framework",
+      "type": "defines_types_for",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-services-state",
+      "target": "claude-code-analytics-telemetry",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-services-state",
+      "target": "claude-code-memory-system",
+      "type": "includes",
+      "confidence": 1.0
+    },
+    {
+      "source": "claude-code-bridge",
+      "target": "claude-code-multi-agent",
+      "type": "enables",
+      "confidence": 0.9
+    },
+    {
+      "source": "claude-code-564-utils",
+      "target": "claude-code-sandbox-system",
+      "type": "includes",
+      "confidence": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "h1",
+      "description": "KYRONIX S.E.N.O technology stack: React 18, Vite 6, Tailwind CSS 3, shadcn/ui, Zustand, TanStack Query v5, React Router v6",
+      "nodes": ["kyronix-seno", "react-18", "vite-6", "react-router-v6", "tanstack-query-v5", "tailwind-css-3", "shadcn-ui", "zustand"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h2",
+      "description": "KYRONIX S.E.N.O infrastructure: Supabase (database + auth + storage), Vercel/Docker+Nginx/Netlify deployment",
+      "nodes": ["kyronix-seno", "supabase", "postgresql-rls", "supabase-auth", "supabase-storage", "vercel", "docker-nginx", "netlify"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h3",
+      "description": "KYRONIX S.E.N.O project identity: name KYRONIX S.E.N.O, GPLv3 license, author Whyktor GSV, MIMO+TCC merge origin",
+      "nodes": ["kyronix-seno", "gpv3-license", "whyktor-gsv", "mimo-tcc-merge", "mimo-codebase", "edugest-codebase"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h4",
+      "description": "KYRONIX S.E.N.O security & testing: HSTS, CSP, CORS, TURN, MIME validation, upload security, Cypress 13 E2E",
+      "nodes": ["kyronix-seno", "security-test-guide", "hsts-testing", "csp-testing", "cors-testing", "turn-credential-testing", "mime-validation-testing", "upload-security-testing", "cypress-13"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h5",
+      "description": "Claude Code legacy spec documentation: 15 spec files covering architecture, entry points, commands, tools, components, agents, services, hooks, ink terminal, bridge, utils, special systems, constants, Rust codebase",
+      "nodes": ["claude-code-specs", "claude-code-spec-index", "claude-code-arch", "claude-code-entry-points", "claude-code-100-commands", "claude-code-40-tools", "claude-code-130-components", "claude-code-agents-permissions", "claude-code-services-state", "claude-code-104-hooks", "claude-code-ink-terminal", "claude-code-bridge", "claude-code-564-utils", "claude-code-special-systems", "claude-code-constants-types", "claude-code-rust-rewrite"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h6",
+      "description": "Claude Code core architecture: query engine, tool framework, permission system (4 modes), settings (4 layers), multi-agent system, analytics/telemetry, memory system",
+      "nodes": ["claude-code-arch", "claude-code-query-engine", "claude-code-tool-framework", "claude-code-permission-4-modes", "claude-code-settings-4-layers", "claude-code-multi-agent", "claude-code-analytics-telemetry", "claude-code-memory-system", "claude-code-cost-tracker"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h7",
+      "description": "Claude Code special features: buddy tamagotchi (18 species), skills system (4 sources), plugins marketplace, voice system (push-to-talk)",
+      "nodes": ["claude-code-special-systems", "claude-code-buddy-system", "claude-code-skills-system", "claude-code-plugins-marketplace", "claude-code-voice-system"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h8",
+      "description": "Claude Code Rust rewrite: 9 crates (cc-core, cc-api, cc-tools, cc-query, cc-tui, cc-commands, cc-mcp, cc-bridge, claude-code), 33 tool implementations, MCP client",
+      "nodes": ["claude-code-rust-rewrite", "claude-code-rust-crates", "claude-code-rust-33-tools", "claude-code-mcp-client"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h9",
+      "description": "Claude Code terminal UI: custom Ink React reconciler, Yoga layout engine, bridge protocol (WebSocket/SSE/Hybrid transports)",
+      "nodes": ["claude-code-ink-terminal", "claude-code-ink-react-reconciler", "claude-code-yoga-layout", "claude-code-bridge", "claude-code-bridge-transports"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h10",
+      "description": "Claude Code scale: 1,902 TypeScript files, 800K+ LOC, 100+ commands, 40+ tools, 104 hooks, 130+ components, 389 React components, 130 services, 564 utility files, 990 KB spec documentation",
+      "nodes": ["claude-code-specs", "ts-1902-files-800k-loc", "claude-code-100-commands", "claude-code-40-tools", "claude-code-104-hooks", "claude-code-130-components", "claude-code-564-utils", "spec-documentation-990kb"],
+      "confidence": 0.95
+    },
+    {
+      "id": "h11",
+      "description": "Reorganization plan phases: Phase 1 (cleanup .bak/empty dirs), Phase 2 (move usePermissions), Phase 3 (consolidate hooks), Phase 4 (archive base44Client), Phase 5 (consolidate lib/)",
+      "nodes": ["reorg-plan", "reorg-phase1-cleanup", "reorg-phase2-usepermissions", "reorg-phase3-hooks", "reorg-phase4-base44", "reorg-phase5-lib"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h12",
+      "description": "Unification plan phases: Phase 1 (TCC prep), Phase 2 (MIMO modules → TCC), Phase 3 (hybrid backend), Phase 4 (frontend integration), Phase 7 (Supabase schema consolidation)",
+      "nodes": ["unification-plan", "unification-phase1-prep", "unification-phase2-modules", "unification-phase3-backend", "unification-phase4-frontend", "unification-phase7-schema"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h13",
+      "description": "KYRONIX S.E.N.O desktop metaphor system: 35+ modules, RBAC (72 permissions), 6 user profiles, WebRTC video calls, i18n (PT/EN/ES), Supabase storage (project-wg-files)",
+      "nodes": ["kyronix-seno", "desktop-metaphor", "35-modules", "rbac-72", "6-user-profiles", "webrtc-turn", "i18n-pt-en-es", "supabase-storage"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h14",
+      "description": "Claude Code agents & permissions: agent creation wizard, permission dialog UI, design system primitives (FuzzyPicker, Dialog, Tabs, ThemedBox/Text), 80+ keybinding actions across 18 contexts",
+      "nodes": ["claude-code-agents-permissions", "claude-code-permission-4-modes", "claude-code-multi-agent", "claude-code-constants-types"],
+      "confidence": 1.0
+    },
+    {
+      "id": "h15",
+      "description": "Claude Code tool categories: file tools (Read/Edit/Write), search tools (Glob/Grep), shell tools (Bash/PowerShell), web tools (WebFetch/WebSearch), agent tools (Agent/Team), task tools (TaskCreate/Get/Update/List), plan tools (EnterPlanMode/ExitPlanMode), notebook tool, worktree tools, cron tools, MCP tools",
+      "nodes": ["claude-code-40-tools", "claude-code-tool-framework", "claude-code-rust-33-tools", "claude-code-sandbox-system"],
+      "confidence": 0.95
+    },
+    {
+      "id": "h16",
+      "description": "KYRONIX S.E.N.O database & migrations: 14 migration files (security baseline, RBAC, guardian portal, storage, RPC, messages, enrollment, permissions, settings, notifications, audit logs, grades)",
+      "nodes": ["kyronix-seno", "supabase-migrations", "postgresql-rls", "rbac-72"],
+      "confidence": 0.9
+    }
+  ]
+}

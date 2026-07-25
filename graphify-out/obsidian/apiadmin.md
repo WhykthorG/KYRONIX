@@ -1,0 +1,16 @@
+---
+source_file: "docs/security-http-map.md"
+type: "concept"
+community: "Community 26"
+tags:
+  - graphify/concept
+  - graphify/0.92
+  - community/Community_26
+---
+
+# /api/admin/*
+
+## Connections
+- [[apiadminschedule-planner]] - `` [0.92]
+
+#graphify/concept #graphify/0.92 #community/Community_26

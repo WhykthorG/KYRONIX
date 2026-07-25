@@ -1,0 +1,1055 @@
+{
+  "metadata": {
+    "chunk": 05,
+    "source_files_count": 22,
+    "generated_at": "2026-07-17",
+    "description": "Entity-relationship graph extracted from KYRONIX S.E.N.O memory documentation"
+  },
+  "nodes": [
+    {
+      "id": "kyronix_sn",
+      "label": "KYRONIX S.E.N.O",
+      "file_type": "system",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "disciplinas",
+      "label": "Disciplinas",
+      "file_type": "markdown",
+      "source_file": "Disciplinas.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "empresas_conveniadas",
+      "label": "Empresas_Conveniadas",
+      "file_type": "markdown",
+      "source_file": "Empresas_Conveniadas.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "estagio_supervisionado",
+      "label": "Estagio_Supervisionado",
+      "file_type": "markdown",
+      "source_file": "Estagio_Supervisionado.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "frequencia",
+      "label": "Frequencia",
+      "file_type": "markdown",
+      "source_file": "Frequencia.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "guia_instalacao",
+      "label": "Guia_de_Instalacao",
+      "file_type": "markdown",
+      "source_file": "Guia_de_Instalacao.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "horarios",
+      "label": "Horarios",
+      "file_type": "markdown",
+      "source_file": "Horarios.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "idiomas",
+      "label": "Idiomas",
+      "file_type": "markdown",
+      "source_file": "Idiomas.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "laboratorios",
+      "label": "Laboratorios",
+      "file_type": "markdown",
+      "source_file": "Laboratorios.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "matricula",
+      "label": "Matricula",
+      "file_type": "markdown",
+      "source_file": "Matricula.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "notas",
+      "label": "Notas",
+      "file_type": "markdown",
+      "source_file": "Notas.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "plano_documentacao",
+      "label": "PLANO_DOCUMENTACAO_COMPLETA",
+      "file_type": "markdown",
+      "source_file": "PLANO_DOCUMENTACAO_COMPLETA.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "portal_aluno",
+      "label": "Portal_Aluno",
+      "file_type": "markdown",
+      "source_file": "Portal_Aluno.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "portal_professor",
+      "label": "Portal_Professor",
+      "file_type": "markdown",
+      "source_file": "Portal_Professor.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "portal_responsavel",
+      "label": "Portal_Responsavel",
+      "file_type": "markdown",
+      "source_file": "Portal_Responsavel.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "professores",
+      "label": "Professores",
+      "file_type": "markdown",
+      "source_file": "Professores.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "readme",
+      "label": "README",
+      "file_type": "markdown",
+      "source_file": "README.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "relatorios",
+      "label": "Relatorios",
+      "file_type": "markdown",
+      "source_file": "Relatorios.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "responsavel",
+      "label": "Responsavel",
+      "file_type": "markdown",
+      "source_file": "Responsavel.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "seguranca",
+      "label": "Seguranca",
+      "file_type": "markdown",
+      "source_file": "Seguranca.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "series",
+      "label": "Series",
+      "file_type": "markdown",
+      "source_file": "Series.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "supervisores_estagio",
+      "label": "Supervisores_Estagio",
+      "file_type": "markdown",
+      "source_file": "Supervisores_Estagio.md",
+      "confidence": 1.0
+    },
+    {
+      "id": "alunos",
+      "label": "Alunos",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "turmas",
+      "label": "Turmas",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "diario",
+      "label": "Diario",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "calendario_escolar",
+      "label": "Calendario_Escolar",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "calendario_provas",
+      "label": "Calendario_Provas",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "tcc_projeto_integrador",
+      "label": "TCC_Projeto_Integrador",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "biblioteca",
+      "label": "Biblioteca",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "cursos",
+      "label": "Cursos",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "certificados",
+      "label": "Certificados",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "configuracoes",
+      "label": "Configuracoes",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.95
+    },
+    {
+      "id": "atividades",
+      "label": "Atividades",
+      "file_type": "entity_reference",
+      "source_file": "Portal_Professor.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "comunicados",
+      "label": "Comunicados",
+      "file_type": "entity_reference",
+      "source_file": "Portal_Aluno.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "avaliacoes",
+      "label": "Avaliacoes",
+      "file_type": "entity_reference",
+      "source_file": "Notas.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "conselho_classe",
+      "label": "Conselho_Classe",
+      "file_type": "entity_reference",
+      "source_file": "Notas.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "api_reference",
+      "label": "API_Reference",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "changelog",
+      "label": "Changelog",
+      "file_type": "entity_reference",
+      "source_file": "KYRONIX S.E.N.O - Visão Geral.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "setup_operacao",
+      "label": "setup-operacao",
+      "file_type": "entity_reference",
+      "source_file": "Guia_de_Instalacao.md",
+      "confidence": 0.90
+    },
+    {
+      "id": "arquitetura",
+      "label": "arquitetura",
+      "file_type": "entity_reference",
+      "source_file": "Guia_de_Instalacao.md",
+      "confidence": 0.90
+    }
+  ],
+  "edges": [
+    {
+      "source": "kyronix_sn",
+      "target": "alunos",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "professores",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "turmas",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "disciplinas",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "notas",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "frequencia",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "diario",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "calendario_escolar",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "calendario_provas",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "horarios",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "estagio_supervisionado",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "tcc_projeto_integrador",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "laboratorios",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "biblioteca",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "cursos",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "certificados",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "portal_aluno",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "portal_professor",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "portal_responsavel",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "seguranca",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "idiomas",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "configuracoes",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "relatorios",
+      "type": "has_module",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "guia_instalacao",
+      "type": "references",
+      "confidence": 1.0
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "api_reference",
+      "type": "references",
+      "confidence": 0.9
+    },
+    {
+      "source": "kyronix_sn",
+      "target": "changelog",
+      "type": "references",
+      "confidence": 0.9
+    },
+    {
+      "source": "disciplinas",
+      "target": "professores",
+      "type": "lecionada_por",
+      "confidence": 1.0
+    },
+    {
+      "source": "disciplinas",
+      "target": "turmas",
+      "type": "cursada_em",
+      "confidence": 1.0
+    },
+    {
+      "source": "disciplinas",
+      "target": "notas",
+      "type": "possui",
+      "confidence": 1.0
+    },
+    {
+      "source": "disciplinas",
+      "target": "frequencia",
+      "type": "possui",
+      "confidence": 1.0
+    },
+    {
+      "source": "disciplinas",
+      "target": "horarios",
+      "type": "pode_ter",
+      "confidence": 1.0
+    },
+    {
+      "source": "disciplinas",
+      "target": "cursos",
+      "type": "vinculada_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "disciplinas",
+      "target": "series",
+      "type": "vinculada_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "empresas_conveniadas",
+      "target": "supervisores_estagio",
+      "type": "possui",
+      "confidence": 1.0
+    },
+    {
+      "source": "empresas_conveniadas",
+      "target": "estagio_supervisionado",
+      "type": "recebe",
+      "confidence": 1.0
+    },
+    {
+      "source": "empresas_conveniadas",
+      "target": "portal_aluno",
+      "type": "consultado_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "estagio_supervisionado",
+      "target": "alunos",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "estagio_supervisionado",
+      "target": "empresas_conveniadas",
+      "type": "vinculado_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "estagio_supervisionado",
+      "target": "supervisores_estagio",
+      "type": "supervisionado_por",
+      "confidence": 1.0
+    },
+    {
+      "source": "estagio_supervisionado",
+      "target": "portal_aluno",
+      "type": "consultado_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "estagio_supervisionado",
+      "target": "dashboard",
+      "type": "acompanhado_em",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "alunos",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "turmas",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "disciplinas",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "professores",
+      "type": "registrada_por",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "portal_aluno",
+      "type": "consultada_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "portal_responsavel",
+      "type": "consultada_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "frequencia",
+      "target": "dashboard",
+      "type": "exibida_em",
+      "confidence": 1.0
+    },
+    {
+      "source": "guia_instalacao",
+      "target": "setup_operacao",
+      "type": "references",
+      "confidence": 1.0
+    },
+    {
+      "source": "guia_instalacao",
+      "target": "arquitetura",
+      "type": "references",
+      "confidence": 1.0
+    },
+    {
+      "source": "horarios",
+      "target": "professores",
+      "type": "aloca",
+      "confidence": 1.0
+    },
+    {
+      "source": "horarios",
+      "target": "turmas",
+      "type": "aloca",
+      "confidence": 1.0
+    },
+    {
+      "source": "horarios",
+      "target": "disciplinas",
+      "type": "aloca",
+      "confidence": 1.0
+    },
+    {
+      "source": "horarios",
+      "target": "laboratorios",
+      "type": "aloca",
+      "confidence": 1.0
+    },
+    {
+      "source": "horarios",
+      "target": "portal_professor",
+      "type": "consultado_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "horarios",
+      "target": "portal_aluno",
+      "type": "consultado_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "idiomas",
+      "target": "configuracoes",
+      "type": "references",
+      "confidence": 1.0
+    },
+    {
+      "source": "laboratorios",
+      "target": "turmas",
+      "type": "reservado_para",
+      "confidence": 1.0
+    },
+    {
+      "source": "laboratorios",
+      "target": "disciplinas",
+      "type": "usado_em",
+      "confidence": 1.0
+    },
+    {
+      "source": "laboratorios",
+      "target": "horarios",
+      "type": "vinculado_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "matricula",
+      "target": "alunos",
+      "type": "cria",
+      "confidence": 1.0
+    },
+    {
+      "source": "matricula",
+      "target": "turmas",
+      "type": "vincula",
+      "confidence": 1.0
+    },
+    {
+      "source": "matricula",
+      "target": "responsavel",
+      "type": "registra",
+      "confidence": 1.0
+    },
+    {
+      "source": "matricula",
+      "target": "portal_aluno",
+      "type": "gera_acesso_para",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "alunos",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "disciplinas",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "turmas",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "professores",
+      "type": "lancada_por",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "portal_aluno",
+      "type": "consultada_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "portal_responsavel",
+      "type": "consultada_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "notas",
+      "target": "certificados",
+      "type": "gera",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "notas",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "frequencia",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "horarios",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "estagio_supervisionado",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "tcc_projeto_integrador",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "certificados",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_aluno",
+      "target": "comunicados",
+      "type": "recebe",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_professor",
+      "target": "frequencia",
+      "type": "registra",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_professor",
+      "target": "notas",
+      "type": "lanca",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_professor",
+      "target": "diario",
+      "type": "preenche",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_professor",
+      "target": "atividades",
+      "type": "cria",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_professor",
+      "target": "horarios",
+      "type": "gerencia",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_responsavel",
+      "target": "alunos",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_responsavel",
+      "target": "notas",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_responsavel",
+      "target": "frequencia",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_responsavel",
+      "target": "comunicados",
+      "type": "recebe",
+      "confidence": 1.0
+    },
+    {
+      "source": "portal_responsavel",
+      "target": "certificados",
+      "type": "acessa",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "disciplinas",
+      "type": "leciona",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "turmas",
+      "type": "leciona_em",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "frequencia",
+      "type": "registra",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "notas",
+      "type": "lanca",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "diario",
+      "type": "preenche",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "atividades",
+      "type": "cria",
+      "confidence": 1.0
+    },
+    {
+      "source": "professores",
+      "target": "tcc_projeto_integrador",
+      "type": "orienta",
+      "confidence": 1.0
+    },
+    {
+      "source": "relatorios",
+      "target": "alunos",
+      "type": "utiliza_dados",
+      "confidence": 1.0
+    },
+    {
+      "source": "relatorios",
+      "target": "notas",
+      "type": "utiliza_dados",
+      "confidence": 1.0
+    },
+    {
+      "source": "relatorios",
+      "target": "frequencia",
+      "type": "utiliza_dados",
+      "confidence": 1.0
+    },
+    {
+      "source": "relatorios",
+      "target": "turmas",
+      "type": "utiliza_dados",
+      "confidence": 1.0
+    },
+    {
+      "source": "relatorios",
+      "target": "disciplinas",
+      "type": "utiliza_dados",
+      "confidence": 1.0
+    },
+    {
+      "source": "responsavel",
+      "target": "alunos",
+      "type": "vinculado_via",
+      "confidence": 1.0
+    },
+    {
+      "source": "responsavel",
+      "target": "portal_responsavel",
+      "type": "acessa",
+      "confidence": 1.0
+    },
+    {
+      "source": "responsavel",
+      "target": "notas",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "responsavel",
+      "target": "frequencia",
+      "type": "visualiza",
+      "confidence": 1.0
+    },
+    {
+      "source": "seguranca",
+      "target": "configuracoes",
+      "type": "references",
+      "confidence": 1.0
+    },
+    {
+      "source": "series",
+      "target": "cursos",
+      "type": "redireciona_para",
+      "confidence": 1.0
+    },
+    {
+      "source": "supervisores_estagio",
+      "target": "estagio_supervisionado",
+      "type": "supervisiona",
+      "confidence": 1.0
+    },
+    {
+      "source": "supervisores_estagio",
+      "target": "empresas_conveniadas",
+      "type": "pertence_a",
+      "confidence": 1.0
+    },
+    {
+      "source": "supervisores_estagio",
+      "target": "alunos",
+      "type": "acompanha",
+      "confidence": 1.0
+    },
+    {
+      "source": "alunos",
+      "target": "matricula",
+      "type": "fluxo",
+      "confidence": 0.95
+    },
+    {
+      "source": "matricula",
+      "target": "turmas",
+      "type": "fluxo",
+      "confidence": 0.95
+    },
+    {
+      "source": "turmas",
+      "target": "disciplinas",
+      "type": "fluxo",
+      "confidence": 0.95
+    },
+    {
+      "source": "turmas",
+      "target": "certificados",
+      "type": "fluxo",
+      "confidence": 0.95
+    },
+    {
+      "source": "diario",
+      "target": "relatorios",
+      "type": "fluxo",
+      "confidence": 0.95
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "he_enrollment_flow",
+      "label": "Fluxo de Matrícula Completo",
+      "nodes": ["alunos", "matricula", "turmas", "disciplinas"],
+      "type": "data_flow",
+      "confidence": 0.95
+    },
+    {
+      "id": "he_academic_core",
+      "label": "Núcleo Acadêmico",
+      "nodes": ["disciplinas", "notas", "frequencia", "diario"],
+      "type": "module_cluster",
+      "confidence": 0.95
+    },
+    {
+      "id": "he_internship_chain",
+      "label": "Cadeia de Estágios",
+      "nodes": ["estagio_supervisionado", "empresas_conveniadas", "supervisores_estagio", "alunos"],
+      "type": "module_cluster",
+      "confidence": 1.0
+    },
+    {
+      "id": "he_portal_triad",
+      "label": "Tríade de Portais",
+      "nodes": ["portal_aluno", "portal_professor", "portal_responsavel"],
+      "type": "module_cluster",
+      "confidence": 1.0
+    },
+    {
+      "id": "he_schedule_allocation",
+      "label": "Alocação de Horários",
+      "nodes": ["horarios", "professores", "turmas", "disciplinas", "laboratorios"],
+      "type": "resource_allocation",
+      "confidence": 1.0
+    },
+    {
+      "id": "he_student_lifecycle",
+      "label": "Ciclo de Vida do Aluno",
+      "nodes": ["alunos", "matricula", "notas", "frequencia", "certificados"],
+      "type": "lifecycle",
+      "confidence": 0.95
+    },
+    {
+      "id": "he_data_aggregation",
+      "label": "Agregação de Dados",
+      "nodes": ["relatorios", "dashboard", "alunos", "notas", "frequencia", "turmas"],
+      "type": "data_flow",
+      "confidence": 0.95
+    },
+    {
+      "id": "he_teaching_operations",
+      "label": "Operações de Ensino",
+      "nodes": ["professores", "diario", "notas", "frequencia", "atividades"],
+      "type": "operations",
+      "confidence": 1.0
+    },
+    {
+      "id": "he_guardian_access",
+      "label": "Acesso do Responsável",
+      "nodes": ["responsavel", "portal_responsavel", "alunos", "notas", "frequencia"],
+      "type": "access_pattern",
+      "confidence": 1.0
+    },
+    {
+      "id": "he_system_infrastructure",
+      "label": "Infraestrutura do Sistema",
+      "nodes": ["seguranca", "idiomas", "configuracoes"],
+      "type": "infrastructure",
+      "confidence": 1.0
+    }
+  ]
+}

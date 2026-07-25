@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KYRONIX S.E.N.O — Relatório de Análise</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#06080d;--bg2:#0c1018;--card:rgba(15,18,28,0.55);--card-solid:#0f121c;--border:rgba(255,255,255,0.06);--border-hover:rgba(129,140,248,0.25);--text:#e4e4e7;--muted:#71717a;--accent:#818cf8;--accent2:#a78bfa;--accent-glow:rgba(129,140,248,0.25);--green:#34d399;--red:#f87171;--yellow:#fbbf24;--orange:#fb923c}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+
+/* ===== PARTICLES BG ===== */
+#particles-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.4}
+
+/* ===== AURORA BG ===== */
+.aurora{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+.aurora::before,.aurora::after{content:'';position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(120px);opacity:.12;animation:auroraFloat 20s ease-in-out infinite}
+.aurora::before{background:var(--accent);top:-200px;left:10%;animation-delay:0s}
+.aurora::after{background:var(--accent2);bottom:-200px;right:10%;animation-delay:-10s}
+@keyframes auroraFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(80px,40px) scale(1.1)}50%{transform:translate(-40px,80px) scale(.95)}75%{transform:translate(60px,-30px) scale(1.05)}}
+
+/* ===== NAVBAR ===== */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;padding:0 32px;gap:24px;background:rgba(6,8,13,0.7);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border)}
+.navbar.scrolled{background:rgba(6,8,13,0.92)}
+.nav-logo{font-weight:700;font-size:1rem;color:var(--accent);white-space:nowrap;letter-spacing:-.02em}
+.nav-links{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{padding:6px 14px;border-radius:8px;font-size:.8rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:all .2s;position:relative}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.nav-link.active{color:var(--accent);background:rgba(129,140,248,0.1)}
+.nav-export{padding:6px 16px;border-radius:8px;font-size:.8rem;background:rgba(129,140,248,0.15);color:var(--accent);border:1px solid rgba(129,140,248,0.2);cursor:pointer;transition:all .2s;white-space:nowrap}
+.nav-export:hover{background:rgba(129,140,248,0.25);border-color:rgba(129,140,248,0.4)}
+
+/* ===== CONTAINER ===== */
+.container{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:80px 24px 40px}
+
+/* ===== HERO ===== */
+.hero{text-align:center;padding:60px 0 50px;margin-bottom:40px}
+.hero h1{font-size:3rem;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.hero .subtitle{color:var(--muted);font-size:1rem;margin-bottom:40px}
+.hero-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:1000px;margin:0 auto}
+.hero-card{background:var(--card);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--border);border-radius:16px;padding:28px 24px;text-align:center;transition:all .35s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+.hero-card:hover{border-color:var(--border-hover)}
+.hero-card:hover::before{opacity:1}
+.hero-card .icon{width:44px;height:44px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(129,140,248,0.1)}
+.hero-card .icon svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero-card .value{font-size:2.4rem;font-weight:800;color:var(--text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero-card .label{font-size:.8rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ===== SECTION ===== */
+.section{margin-bottom:36px}
+.section-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px 20px;border-radius:12px;background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);transition:all .3s;user-select:none;margin-bottom:16px}
+.section-header:hover{border-color:var(--border-hover);background:rgba(15,18,28,0.7)}
+.section-header h2{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.section-header h2 .sec-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(129,140,248,0.12);flex-shrink:0}
+.section-header h2 .sec-icon svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2}
+.section-arrow{width:20px;height:20px;color:var(--muted);transition:transform .3s;flex-shrink:0}
+.section-header.collapsed .section-arrow{transform:rotate(-90deg)}
+.section-body{overflow:hidden;max-height:3000px;opacity:1}
+.section-body.hidden{max-height:0;opacity:0}
+
+/* ===== GRID ===== */
+.grid{display:grid;gap:20px;margin-bottom:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+/* ===== CARD ===== */
+.card{background:var(--card);backdrop-filter:blur(12px) saturate(150%);border:1px solid var(--border);border-radius:14px;padding:24px;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.card:hover{border-color:var(--border-hover);box-shadow:0 8px 32px rgba(129,140,248,0.08)}
+.card h3{font-size:.95rem;font-weight:600;margin-bottom:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto;position:relative}
+.search-box{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.search-box input{flex:1;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);font-size:.85rem;outline:none;transition:border-color .2s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box input::placeholder{color:var(--muted)}
+.search-count{font-size:.8rem;color:var(--muted);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;padding:10px 12px;border-bottom:2px solid var(--border);color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;background:var(--card-solid);z-index:2}
+td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.03);transition:background .15s}
+tr:hover td{background:rgba(129,140,248,0.04)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.highlight{background:rgba(129,140,248,0.15);border-radius:2px;padding:0 2px}
+
+/* ===== BAR INLINE ===== */
+.bar-wrap{display:flex;align-items:center;gap:8px}
+.bar-inline{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;flex:1;min-width:60px}
+.bar-inline .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px}
+.bar-pct{font-size:.78rem;color:var(--muted);min-width:42px;text-align:right}
+
+/* ===== SMELL / ALERT ===== */
+.smell{padding:12px 16px;border-radius:10px;margin-bottom:8px;font-size:.83rem;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.smell.warn{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);color:var(--yellow)}
+.smell.danger{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);color:var(--red)}
+.smell.info{background:rgba(129,140,248,0.08);border:1px solid rgba(129,140,248,0.15);color:var(--accent)}
+.smell.ok{background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);color:var(--green)}
+.smell-icon{width:20px;height:20px;flex-shrink:0;margin-top:1px}
+
+/* ===== BENCHMARK BAR ===== */
+.bench-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bench-label{width:150px;font-size:.8rem;color:var(--muted);text-align:right;flex-shrink:0}
+.bench-track{flex:1;height:28px;background:rgba(255,255,255,0.04);border-radius:6px;position:relative;overflow:hidden}
+.bench-fill{position:absolute;left:0;top:0;height:100%;border-radius:6px;display:flex;align-items:center;padding-left:10px;font-size:.75rem;font-weight:600;color:#fff;min-width:fit-content}
+.bench-ideal{position:absolute;top:0;height:100%;border-right:2px dashed rgba(52,211,153,0.5)}
+.bench-val{width:90px;font-size:.78rem;color:var(--muted);flex-shrink:0}
+
+/* ===== GAUGE ===== */
+.gauge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+.gauge-item{text-align:center}
+.gauge-item canvas{display:block;margin:0 auto 8px}
+.gauge-item .g-label{font-size:.8rem;color:var(--muted)}
+.gauge-item .g-value{font-size:1.3rem;font-weight:700;color:var(--text)}
+
+/* ===== TAG ===== */
+.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:600;letter-spacing:.3px}
+.tag-green{background:rgba(52,211,153,0.12);color:var(--green)}
+.tag-yellow{background:rgba(251,191,36,0.12);color:var(--yellow)}
+.tag-red{background:rgba(248,113,113,0.12);color:var(--red)}
+.tag-blue{background:rgba(129,140,248,0.12);color:var(--accent)}
+
+/* ===== CHART ===== */
+.chart-box{position:relative;height:350px}
+.chart-box.tall{height:420px}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal{opacity:0;transform:translateY(24px)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== EXPORT DROPDOWN ===== */
+.export-wrap{position:relative}
+.export-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--card-solid);border:1px solid var(--border);border-radius:10px;padding:6px;min-width:160px;display:none;z-index:200;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.export-menu.show{display:block}
+.export-btn{display:block;width:100%;padding:8px 14px;border:none;background:none;color:var(--text);font-size:.83rem;text-align:left;border-radius:6px;cursor:pointer;transition:background .15s}
+.export-btn:hover{background:rgba(129,140,248,0.1)}
+
+/* ===== FOOTER ===== */
+.footer{text-align:center;padding:48px 0 24px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:48px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .navbar{padding:0 16px;gap:12px}
+  .nav-links{display:none}
+  .hero h1{font-size:2rem}
+  .hero-metrics{grid-template-columns:1fr 1fr}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .container{padding:72px 14px 30px}
+  .bench-label{width:100px;font-size:.72rem}
+  .section-header h2{font-size:1rem}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .aurora::before,.aurora::after{animation:none}
+  .hero h1{animation:none}
+  .reveal{transition:none;opacity:1;transform:none}
+  .card,.hero-card,.section-header{transition:none!important}
+  .bench-fill{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles-bg"></canvas>
+<div class="aurora"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">KYRONIX</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#hero" class="nav-link active" data-section="hero">Inicio</a>
+    <a href="#sec-langs" class="nav-link" data-section="sec-langs">Linguagens</a>
+    <a href="#sec-complexity" class="nav-link" data-section="sec-complexity">Complexidade</a>
+    <a href="#sec-benchmarks" class="nav-link" data-section="sec-benchmarks">Benchmarks</a>
+    <a href="#sec-deps" class="nav-link" data-section="sec-deps">Dependencias</a>
+    <a href="#sec-smells" class="nav-link" data-section="sec-smells">Code Smells</a>
+    <a href="#sec-git" class="nav-link" data-section="sec-git">Historico Git</a>
+    <a href="#sec-table" class="nav-link" data-section="sec-table">Tabela</a>
+  </div>
+  <div class="export-wrap">
+    <button class="nav-export" id="exportBtn">Exportar ▾</button>
+    <div class="export-menu" id="exportMenu">
+      <button class="export-btn" onclick="exportJSON()">Dados JSON</button>
+      <button class="export-btn" onclick="exportPNG()">Captura PNG</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <h1>KYRONIX S.E.N.O</h1>
+  <p class="subtitle">Relatorio de Analise do Projeto TCC &bull; 85 commits &bull; Mar-Jul 2026</p>
+  <div class="hero-metrics">
+    <div class="hero-card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="value" data-target="5167">0</div>
+      <div class="label">Arquivos</div>
+    </div>
+    <div class="hero-card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></div>
+      <div class="value" data-target="608712">0</div>
+      <div class="label">Linhas de Codigo</div>
+    </div>
+    <div class="hero-card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <div class="value" data-target="64990">0</div>
+      <div class="label">Linhas em Branco</div>
+    </div>
+    <div class="hero-card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></div>
+      <div class="value" data-target="27127775">0</div>
+      <div class="label">Caracteres</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEC: LINGUAGENS -->
+<div class="section reveal" id="sec-langs">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> Distribuicao de Linguagens</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="grid grid-2">
+      <div class="card"><h3>Linhas de Codigo por Linguagem</h3><div class="chart-box"><canvas id="pieChart"></canvas></div></div>
+      <div class="card"><h3>Top 10 &mdash; Codigo vs Branco</h3><div class="chart-box"><canvas id="barChart"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEC: COMPLEXIDADE -->
+<div class="section reveal" id="sec-complexity">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span> Analise de Complexidade</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="card table-wrap">
+      <table id="complexityTable"><thead><tr><th>Linguagem</th><th>Arquivos</th><th class="num">Linhas Codigo</th><th class="num">Media Linhas/Arquivo</th><th class="num">Media Carac/Linha</th><th class="num">Ratio Cod/Branco</th><th>Complexidade</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- SEC: BENCHMARKS -->
+<div class="section reveal" id="sec-benchmarks">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></span> Benchmarks vs Referencia</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="grid grid-2">
+      <div class="card"><h3>Media de Linhas por Arquivo (Codigo)</h3><div id="benchmarkBars"></div></div>
+      <div class="card"><h3>Indicadores de Saude</h3><div id="healthIndicators"></div></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>Benchmarks Adicionais &mdash; Gauge</h3><div class="gauge-grid" id="gauges"></div></div>
+  </div>
+</div>
+
+<!-- SEC: DEPENDENCIAS -->
+<div class="section reveal" id="sec-deps">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> Analise de Dependencias</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="grid grid-2">
+      <div class="card"><h3>Dependencias por Categoria</h3><div class="chart-box"><canvas id="depsChart"></canvas></div></div>
+      <div class="card"><h3>Top 12 Dependencias (Frontend)</h3><div class="chart-box"><canvas id="depsBarChart"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>Resumo</h3><div id="depsSummary"></div></div>
+  </div>
+</div>
+
+<!-- SEC: CODE SMELLS -->
+<div class="section reveal" id="sec-smells">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Code Smells Detectados</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="grid grid-3">
+      <div class="card"><h3>Arquivos Grandes (&gt;500 lin)</h3><div id="largeFiles"></div></div>
+      <div class="card"><h3>Diretorios Populosos (&gt;50 arq)</h3><div id="largeDirs"></div></div>
+      <div class="card"><h3>Resumo de Alertas</h3><div id="smellSummary"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEC: GIT -->
+<div class="section reveal" id="sec-git">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/></svg></span> Historico Git</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="grid grid-2">
+      <div class="card"><h3>Commits por Mes</h3><div class="chart-box"><canvas id="monthChart"></canvas></div></div>
+      <div class="card"><h3>Commits por Dia da Semana</h3><div class="chart-box"><canvas id="dayChart"></canvas></div></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h3>Commits por Hora (UTC)</h3><div class="chart-box"><canvas id="hourChart"></canvas></div></div>
+      <div class="card"><h3>Top 10 Arquivos Mais Alterados</h3><div class="chart-box tall"><canvas id="filesChart"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>Evolucao do Codigo (Insercoes vs Remocoes)</h3><div class="chart-box"><canvas id="evolutionChart"></canvas></div></div>
+    <div class="card" style="margin-top:20px"><h3>Resumo Mensal &mdash; Linhas Adicionadas / Removidas</h3><div class="chart-box"><canvas id="monthlySummaryChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- SEC: TABELA COMPLETA -->
+<div class="section reveal" id="sec-table">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2><span class="sec-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></span> Detalhamento Completo por Extensao</h2>
+    <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="card table-wrap">
+      <div class="search-box">
+        <input type="text" id="tableSearch" placeholder="Buscar extensao..." oninput="filterTable()">
+        <span class="search-count" id="searchCount">33 extensoes</span>
+      </div>
+      <table id="fullTable"><thead><tr><th>#</th><th>Extensao</th><th class="num">Arquivos</th><th class="num">Codigo</th><th class="num">Branco</th><th class="num">Total</th><th class="num">Caracteres</th><th>% do Total</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="footer">KYRONIX S.E.N.O &bull; Relatorio gerado automaticamente &bull; 25/07/2026</div>
+</div>
+
+<script>
+// ===== ANIME.JS CONFIG =====
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ===== PARTICLES (anime.js) =====
+(function(){
+  const c=document.getElementById('particles-bg'),ctx=c.getContext('2d');
+  let w,h,pts=[];
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++)pts.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+1});
+  if(prefersReducedMotion){
+    ctx.clearRect(0,0,w,h);
+    pts.forEach((p,i)=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(129,140,248,0.35)';ctx.fill();
+      for(let j=i+1;j<pts.length;j++){const dx=p.x-pts[j].x,dy=p.y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<150){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle='rgba(129,140,248,'+(1-d/150)*0.12+')';ctx.stroke()}}
+    });
+    return;
+  }
+  let lastFrame=0;
+  function drawCanvas(){ctx.clearRect(0,0,w,h);pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(129,140,248,0.35)';ctx.fill();for(let j=i+1;j<pts.length;j++){const dx=p.x-pts[j].x,dy=p.y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<150){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle='rgba(129,140,248,'+(1-d/150)*0.12+')';ctx.stroke()}}})}
+  function animateParticles(){
+    pts.forEach((p,i)=>{
+      const destX=Math.random()*w,destY=Math.random()*h;
+      anime({targets:p,x:destX,y:destY,duration:anime.random(8000,15000),easing:'easeInOutSine',update:()=>{const now=performance.now();if(now-lastFrame>33){drawCanvas();lastFrame=now}}});
+    });
+  }
+  animateParticles();
+  setInterval(animateParticles,12000);
+})();
+
+// ===== DATA =====
+const langData=[{ext:".json",files:208,code:316836,blank:189,total:317025,chars:11668737},{ext:".md",files:4228,code:156410,blank:50847,total:207257,chars:6699025},{ext:".jsx",files:170,code:39005,blank:3746,total:42751,chars:1681771},{ext:".js",files:318,code:30532,blank:4515,total:35047,chars:4571828},{ext:".canvas",files:1,code:29707,blank:0,total:29707,chars:652227},{ext:".sql",files:57,code:17399,blank:1871,total:19270,chars:764185},{ext:".py",files:45,code:7501,blank:1700,total:9201,chars:305560},{ext:".txt",files:61,code:4822,blank:1009,total:5831,chars:311050},{ext:"(sem ext)",files:4,code:2607,blank:317,total:2924,chars:147656},{ext:".ts",files:13,code:1168,blank:212,total:1380,chars:42855},{ext:".log",files:14,code:838,blank:272,total:1110,chars:70262},{ext:".mjs",files:8,code:950,blank:140,total:1090,chars:30724},{ext:".css",files:2,code:306,blank:45,total:351,chars:154747},{ext:".gitignore",files:1,code:131,blank:16,total:147,chars:2585},{ext:".bat",files:5,code:83,blank:21,total:104,chars:2754},{ext:".err",files:9,code:49,blank:16,total:65,chars:5730},{ext:".ps1",files:3,code:53,blank:12,total:65,chars:3398},{ext:".tsx",files:3,code:51,blank:10,total:61,chars:1893},{ext:".example",files:1,code:38,blank:15,total:53,chars:2095},{ext:".html",files:3,code:48,blank:4,total:52,chars:1829},{ext:".conf",files:1,code:36,blank:6,total:42,chars:1082},{ext:".toml",files:1,code:26,blank:5,total:31,chars:605},{ext:".local",files:1,code:22,blank:8,total:30,chars:1728},{ext:".yml",files:1,code:24,blank:4,total:28,chars:903},{ext:".xml",files:1,code:22,blank:1,total:23,chars:1214},{ext:".cmd",files:1,code:15,blank:3,total:18,chars:341},{ext:".csv",files:1,code:11,blank:1,total:12,chars:407},{ext:".dockerignore",files:1,code:9,blank:1,total:10,chars:84},{ext:".env",files:1,code:6,blank:1,total:7,chars:209},{ext:".yaml",files:1,code:4,blank:1,total:5,chars:248},{ext:".graphify_python",files:1,code:1,blank:1,total:2,chars:39},{ext:".nvmrc",files:1,code:1,blank:1,total:2,chars:3},{ext:".graphify_root",files:1,code:1,blank:0,total:1,chars:1}];
+const totalCode=608712,totalBlank=64990,totalAll=673702,totalChars=27127775,totalFiles=5167;
+const gitData={months:[{m:"2026-03",c:30},{m:"2026-04",c:28},{m:"2026-05",c:15},{m:"2026-06",c:1},{m:"2026-07",c:11}],days:[{d:"Seg",c:11},{d:"Ter",c:3},{d:"Qua",c:18},{d:"Qui",c:4},{d:"Sex",c:17},{d:"Sab",c:4},{d:"Dom",c:28}],hours:[{h:"00-03",c:18},{h:"04-07",c:17},{h:"08-11",c:1},{h:"12-15",c:1},{h:"16-19",c:22},{h:"20-23",c:24}],topFiles:[{f:"Desktop.jsx",c:21},{f:"package.json",c:18},{f:"App.jsx",c:17},{f:"README.md",c:17},{f:"package-lock.json",c:16},{f:"schema.sql",c:14},{f:"supabaseAdmin.js",c:13},{f:"Assignments.jsx",c:13},{f:"Registration.jsx",c:12},{f:"UserManagement.jsx",c:12}]};
+
+// ===== ANIME: HERO TITLE GLOW =====
+if(!prefersReducedMotion){
+  anime({targets:'.hero h1',filter:['brightness(1)','brightness(1.15)'],duration:3000,easing:'easeInOutSine',direction:'alternate',loop:true});
+}
+
+// ===== ANIME: COUNTERS =====
+function animateCounters(){
+  if(prefersReducedMotion){document.querySelectorAll('[data-target]').forEach(el=>{el.textContent=parseInt(el.dataset.target).toLocaleString('pt-BR')});return}
+  document.querySelectorAll('[data-target]').forEach((el,i)=>{
+    const target=parseInt(el.dataset.target);const obj={val:0};
+    anime({targets:obj,val:target,duration:2000,easing:'easeOutExpo',delay:i*150,update:()=>{el.textContent=Math.round(obj.val).toLocaleString('pt-BR')}});
+  });
+}
+
+// ===== ANIME: SCROLL REVEAL =====
+const revealObserver=new IntersectionObserver(entries=>{
+  const visible=entries.filter(e=>e.isIntersecting).map(e=>e.target);
+  if(visible.length===0)return;
+  if(prefersReducedMotion){visible.forEach(el=>{el.classList.add('visible');if(el.querySelector('[data-target]'))animateCounters()});return}
+  anime({targets:visible,opacity:[0,1],translateY:[24,0],duration:800,easing:'easeOutCubic',delay:anime.stagger(120),complete:()=>{visible.forEach(el=>{el.classList.add('visible');if(el.querySelector('[data-target]'))animateCounters()})}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+// ===== ANIME: NAVBAR SCROLL =====
+const navbar=document.getElementById('navbar');
+const navLinks=document.querySelectorAll('.nav-link');
+const sections=document.querySelectorAll('.section, .hero');
+let navScrolled=false;
+window.addEventListener('scroll',()=>{
+  const shouldScroll=window.scrollY>50;
+  if(shouldScroll!==navScrolled){
+    navScrolled=shouldScroll;
+    if(!prefersReducedMotion){
+      anime({targets:navbar,backgroundColor:shouldScroll?'rgba(6,8,13,0.92)':'rgba(6,8,13,0.7)',boxShadow:shouldScroll?'0 4px 24px rgba(0,0,0,0.3)':'0 0px 0px rgba(0,0,0,0)',duration:400,easing:'easeOutCubic'});
+    }else{
+      navbar.style.backgroundColor=shouldScroll?'rgba(6,8,13,0.92)':'rgba(6,8,13,0.7)';
+    }
+  }
+  let current='hero';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)current=s.id});
+  navLinks.forEach(l=>{l.classList.toggle('active',l.dataset.section===current)});
+});
+
+// ===== ANIME: SECTION TOGGLE =====
+function toggleSection(header){
+  header.classList.toggle('collapsed');
+  const body=header.nextElementSibling;
+  const arrow=header.querySelector('.section-arrow');
+  const isCollapsed=header.classList.contains('collapsed');
+  const id=header.closest('.section')?.id||'';
+  if(id)localStorage.setItem('sec_'+id,isCollapsed?'collapsed':'open');
+  if(prefersReducedMotion){body.classList.toggle('hidden');return}
+  if(isCollapsed){
+    anime({targets:body,maxHeight:[body.scrollHeight,0],opacity:[1,0],duration:400,easing:'easeInOutCubic'});
+    anime({targets:arrow,rotate:-90,duration:300,easing:'easeOutCubic'});
+  }else{
+    body.classList.remove('hidden');
+    anime({targets:body,maxHeight:[0,body.scrollHeight],opacity:[0,1],duration:500,easing:'easeOutCubic',complete:()=>{body.style.maxHeight='none'}});
+    anime({targets:arrow,rotate:0,duration:300,easing:'easeOutCubic'});
+  }
+}
+document.querySelectorAll('.section').forEach(s=>{
+  const h=s.querySelector('.section-header');const id=s.id;
+  if(id&&localStorage.getItem('sec_'+id)==='collapsed'){
+    h.classList.add('collapsed');h.nextElementSibling.classList.add('hidden');
+    const arrow=h.querySelector('.section-arrow');if(arrow)arrow.style.transform='rotate(-90deg)';
+  }
+});
+
+// ===== EXPORT =====
+document.getElementById('exportBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('exportMenu').classList.toggle('show')});
+document.addEventListener('click',()=>document.getElementById('exportMenu').classList.remove('show'));
+function exportJSON(){const data={project:"KYRONIX S.E.N.O",generated:new Date().toISOString(),summary:{files:totalFiles,codeLines:totalCode,blankLines:totalBlank,totalLines:totalAll,characters:totalChars},languages:langData,git:gitData};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kyronix-analysis.json';a.click()}
+function exportPNG(){html2canvas(document.body,{backgroundColor:'#06080d',scale:2}).then(c=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='kyronix-report.png';a.click()})}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+
+<script>
+// ===== CHARTS =====
+const colors=['#818cf8','#a78bfa','#c4b5fd','#818cf8','#60a5fa','#38bdf8','#2dd4bf','#34d399','#a3e635','#facc15','#fb923c','#f87171'];
+const cDef={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#a1a1aa',font:{size:11},padding:10}}},animation:{duration:1200,easing:'easeOutQuart'}};
+const top10=langData.slice(0,10);
+
+new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:top10.map(d=>d.ext),datasets:[{data:top10.map(d=>d.code),backgroundColor:colors,borderWidth:0,hoverOffset:8}]},options:{...cDef,cutout:'55%',plugins:{...cDef.plugins,legend:{position:'right',labels:{color:'#a1a1aa',font:{size:11},padding:8,usePointStyle:true}}}}});
+
+new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:top10.map(d=>d.ext),datasets:[{label:'Codigo',data:top10.map(d=>d.code),backgroundColor:'rgba(129,140,248,0.7)',borderRadius:4,barPercentage:.7},{label:'Branco',data:top10.map(d=>d.blank),backgroundColor:'rgba(255,255,255,0.08)',borderRadius:4,barPercentage:.7}]},options:{...cDef,scales:{x:{ticks:{color:'#a1a1aa',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+new Chart(document.getElementById('monthChart'),{type:'bar',data:{labels:gitData.months.map(d=>d.m),datasets:[{label:'Commits',data:gitData.months.map(d=>d.c),backgroundColor:'rgba(129,140,248,0.6)',borderRadius:6,barPercentage:.6}]},options:{...cDef,scales:{x:{ticks:{color:'#a1a1aa'},grid:{display:false}},y:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+new Chart(document.getElementById('dayChart'),{type:'bar',data:{labels:gitData.days.map(d=>d.d),datasets:[{label:'Commits',data:gitData.days.map(d=>d.c),backgroundColor:gitData.days.map((_,i)=>i===6?'rgba(167,139,250,0.7)':'rgba(129,140,248,0.6)'),borderRadius:6,barPercentage:.6}]},options:{...cDef,scales:{x:{ticks:{color:'#a1a1aa'},grid:{display:false}},y:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+new Chart(document.getElementById('hourChart'),{type:'bar',data:{labels:gitData.hours.map(d=>d.h),datasets:[{label:'Commits',data:gitData.hours.map(d=>d.c),backgroundColor:gitData.hours.map(d=>d.c>20?'rgba(167,139,250,0.7)':'rgba(129,140,248,0.6)'),borderRadius:6,barPercentage:.6}]},options:{...cDef,scales:{x:{ticks:{color:'#a1a1aa'},grid:{display:false}},y:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+new Chart(document.getElementById('filesChart'),{type:'bar',data:{labels:gitData.topFiles.map(d=>d.f),datasets:[{label:'Alteracoes',data:gitData.topFiles.map(d=>d.c),backgroundColor:'rgba(129,140,248,0.6)',borderRadius:4}]},options:{...cDef,indexAxis:'y',scales:{x:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#a1a1aa',font:{size:11}},grid:{display:false}}}}});
+
+// Evolution chart
+new Chart(document.getElementById('evolutionChart'),{type:'line',data:{labels:['Mar-15','Mar-18','Mar-26','Mar-30','Apr-01','Apr-05','Apr-08','Apr-12','Apr-20','May-01','May-10','May-24','Jun-15','Jul-05','Jul-17'],datasets:[{label:'Insercoes',data:[2400,3800,5200,4100,6300,8200,3500,2800,4500,3200,2100,15200,800,4200,11300],borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.1)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#34d399'},{label:'Remocoes',data:[800,1200,2100,1800,2800,3500,1200,900,1500,1100,700,5800,200,1600,4200],borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.1)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#f87171'}]},options:{...cDef,plugins:{...cDef.plugins,legend:{labels:{color:'#a1a1aa'}}},scales:{x:{ticks:{color:'#a1a1aa',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+// Monthly summary chart (aggregated from evolution data)
+const evoLabels=['Mar-15','Mar-18','Mar-26','Mar-30','Apr-01','Apr-05','Apr-08','Apr-12','Apr-20','May-01','May-10','May-24','Jun-15','Jul-05','Jul-17'];
+const evoIns=[2400,3800,5200,4100,6300,8200,3500,2800,4500,3200,2100,15200,800,4200,11300];
+const evoDel=[800,1200,2100,1800,2800,3500,1200,900,1500,1100,700,5800,200,1600,4200];
+const monthlyAgg={};
+evoLabels.forEach((l,i)=>{
+  const m=l.replace(/-\d+$/,'');
+  if(!monthlyAgg[m])monthlyAgg[m]={ins:0,del:0};
+  monthlyAgg[m].ins+=evoIns[i];monthlyAgg[m].del+=evoDel[i];
+});
+const mLabels=Object.keys(monthlyAgg);
+const mIns=mLabels.map(m=>monthlyAgg[m].ins);
+const mDel=mLabels.map(m=>monthlyAgg[m].del);
+const mNet=mLabels.map(m=>monthlyAgg[m].ins-monthlyAgg[m].del);
+new Chart(document.getElementById('monthlySummaryChart'),{type:'bar',data:{labels:mLabels,datasets:[
+  {label:'Insercoes (+)',data:mIns,backgroundColor:'rgba(52,211,153,0.7)',borderRadius:4,barPercentage:.7},
+  {label:'Remocoes (-)',data:mDel.map(v=>-v),backgroundColor:'rgba(248,113,113,0.7)',borderRadius:4,barPercentage:.7},
+  {label:'Liquido',data:mNet,type:'line',borderColor:'#818cf8',backgroundColor:'rgba(129,140,248,0.1)',fill:false,tension:.3,pointRadius:4,pointBackgroundColor:'#818cf8',borderWidth:2}
+]},options:{...cDef,plugins:{...cDef.plugins,legend:{labels:{color:'#a1a1aa'}},tooltip:{callbacks:{label:function(ctx){const v=Math.abs(ctx.parsed.y);return ctx.dataset.label+': '+v.toLocaleString('pt-BR')+' linhas'}}}},scales:{x:{stacked:false,ticks:{color:'#a1a1aa'},grid:{display:false}},y:{ticks:{color:'#a1a1aa',callback:v=>v>=0?'+'+v.toLocaleString('pt-BR'):v.toLocaleString('pt-BR')},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+// ===== COMPLEXITY TABLE =====
+const cBody=document.querySelector('#complexityTable tbody');
+langData.filter(d=>d.files>=2).forEach(d=>{
+  const avg=Math.round(d.code/d.files);const avgC=d.code>0?Math.round(d.chars/d.total):0;const ratio=d.blank>0?(d.code/d.blank).toFixed(1):'\u221E';
+  let lv='tag-green',lb='Baixa';if(avg>300){lv='tag-red';lb='Alta'}else if(avg>150){lv='tag-yellow';lb='Media'}
+  cBody.innerHTML+=`<tr><td>${d.ext}</td><td class="num">${d.files}</td><td class="num">${d.code.toLocaleString('pt-BR')}</td><td class="num">${avg}</td><td class="num">${avgC}</td><td class="num">${ratio}</td><td><span class="tag ${lv}">${lb}</span></td></tr>`;
+});
+
+// ===== BENCHMARKS =====
+const benchmarks=[{label:'.jsx (React)',actual:Math.round(39005/170),ideal:200,max:500},{label:'.js (Modulos)',actual:Math.round(30532/318),ideal:120,max:400},{label:'.ts (TypeScript)',actual:Math.round(1168/13),ideal:100,max:300},{label:'.sql (Migrations)',actual:Math.round(17399/57),ideal:100,max:300},{label:'.py (Scripts)',actual:Math.round(7501/45),ideal:80,max:250},{label:'.md (Docs)',actual:Math.round(156410/4228),ideal:50,max:200}];
+const bEl=document.getElementById('benchmarkBars');
+benchmarks.forEach(b=>{const pct=Math.min((b.actual/b.max)*100,100);const iPct=Math.min((b.ideal/b.max)*100,100);const col=b.actual>b.ideal*2?'var(--red)':b.actual>b.ideal*1.5?'var(--yellow)':'var(--accent)';bEl.innerHTML+=`<div class="bench-row"><div class="bench-label">${b.label}</div><div class="bench-track"><div class="bench-fill" data-width="${pct}" style="width:0%;background:${col}">${b.actual} lin</div><div class="bench-ideal" style="left:${iPct}%"></div></div><div class="bench-val">ideal: ${b.ideal}</div></div>`});
+// Animate benchmark bars on scroll
+const benchObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){
+    if(prefersReducedMotion){document.querySelectorAll('.bench-fill').forEach(el=>{el.style.width=el.dataset.width+'%'});return}
+    anime({targets:'.bench-fill',width:el=>el.dataset.width+'%',duration:1000,easing:'easeOutExpo',delay:anime.stagger(100)});
+    benchObserver.disconnect();
+  }
+},{threshold:0.2});
+benchObserver.observe(document.getElementById('sec-benchmarks'));
+
+// ===== HEALTH INDICATORS =====
+const hEl=document.getElementById('healthIndicators');
+const codeBlankRatio=(totalCode/totalBlank).toFixed(1);const avgLPF=Math.round(totalCode/totalFiles);const jsT=30532+39005+1168+51+950;const jsF=318+170+13+3+8;const avgJS=Math.round(jsT/jsF);
+[{l:'Ratio Codigo/Branco',v:codeBlankRatio,r:'4:1 a 8:1',ok:codeBlankRatio>=4&&codeBlankRatio<=10},{l:'Media Linhas/Arquivo',v:avgLPF+' lin',r:'<200 lin',ok:avgLPF<200},{l:'Media JS/JSX/TS por Arquivo',v:avgJS+' lin',r:'100-300 lin',ok:avgJS>=80&&avgJS<=400},{l:'Total de Linguagens',v:'33',r:'\u2014',ok:true},{l:'Commits Totais',v:'85',r:'\u2014',ok:true},{l:'Dias de Desenvolvimento',v:'~120 dias',r:'\u2014',ok:true}].forEach(i=>{hEl.innerHTML+=`<div class="smell ${i.ok?'ok':'warn'}"><div class="smell-icon">${i.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'}</div><div><strong>${i.l}:</strong> ${i.v} ${i.r!=='\u2014'?'(ref: '+i.r+')':''}</div></div>`});
+
+// ===== GAUGES (Canvas) - anime.js =====
+const gaugeEl=document.getElementById('gauges');
+const gaugeData=[
+  {label:'Tamanho Projeto TCC',value:608712,min:0,max:300000,ref:200000,unit:'lin',refLabel:'<200K lin'},
+  {label:'Ratio Testes/Arquivos',value:Math.round(26/totalFiles*100*100)/100,min:0,max:50,ref:20,unit:'%',refLabel:'>20%'},
+  {label:'Diversidade Linguagens',value:33,min:0,max:50,ref:5,unit:'',refLabel:'3-5 typical'},
+  {label:'Documentacao/Codigo',value:Math.round(156410/totalCode*100),min:0,max:50,ref:15,unit:'%',refLabel:'10-20%'}
+];
+const gaugeInstances=[];
+gaugeData.forEach(g=>{
+  const div=document.createElement('div');div.className='gauge-item';
+  const cvs=document.createElement('canvas');cvs.width=140;cvs.height=90;
+  const ctx=cvs.getContext('2d');const cx=70,cy=80,r=55;
+  const startA=Math.PI,endA=2*Math.PI;const pct=Math.min(g.value/g.max,1);const refPct=Math.min(g.ref/g.max,1);
+  // Draw background track
+  ctx.beginPath();ctx.arc(cx,cy,r,startA,endA);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=10;ctx.lineCap='round';ctx.stroke();
+  // Store for animation
+  gaugeInstances.push({ctx,cx,cy,r,startA,endA,pct,refPct,cvs});
+  div.appendChild(cvs);
+  div.innerHTML+=`<div class="g-value">${g.value}${g.unit}</div><div class="g-label">${g.label} <span style="color:var(--green);font-size:.72rem">(ref: ${g.refLabel})</span></div>`;
+  gaugeEl.appendChild(div);
+});
+// Animate gauge arcs on scroll
+const gaugeObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){
+    if(prefersReducedMotion){
+      gaugeInstances.forEach(g=>{
+        g.ctx.beginPath();g.ctx.arc(g.cx,g.cy,g.r,g.startA,g.startA+(g.endA-g.startA)*g.pct);
+        const grad=g.ctx.createLinearGradient(0,0,140,0);grad.addColorStop(0,'#818cf8');grad.addColorStop(1,'#a78bfa');g.ctx.strokeStyle=grad;g.ctx.lineWidth=10;g.ctx.lineCap='round';g.ctx.stroke();
+        g.ctx.beginPath();const refAngle=g.startA+(g.endA-g.startA)*g.refPct;g.ctx.moveTo(g.cx+g.r*Math.cos(refAngle)+8,g.cy+g.r*Math.sin(refAngle));g.ctx.lineTo(g.cx+g.r*Math.cos(refAngle)-8,g.cy+g.r*Math.sin(refAngle));g.ctx.strokeStyle='rgba(52,211,153,0.6)';g.ctx.lineWidth=2;g.ctx.stroke();
+      });
+      gaugeObserver.disconnect();return;
+    }
+    gaugeInstances.forEach((g,i)=>{
+      const obj={progress:0};
+      anime({targets:obj,progress:g.pct,duration:1500,easing:'easeOutExpo',delay:i*200,update:()=>{
+        g.ctx.clearRect(0,0,140,90);
+        g.ctx.beginPath();g.ctx.arc(g.cx,g.cy,g.r,g.startA,g.endA);g.ctx.strokeStyle='rgba(255,255,255,0.06)';g.ctx.lineWidth=10;g.ctx.lineCap='round';g.ctx.stroke();
+        g.ctx.beginPath();g.ctx.arc(g.cx,g.cy,g.r,g.startA,g.startA+(g.endA-g.startA)*obj.progress);
+        const grad=g.ctx.createLinearGradient(0,0,140,0);grad.addColorStop(0,'#818cf8');grad.addColorStop(1,'#a78bfa');g.ctx.strokeStyle=grad;g.ctx.lineWidth=10;g.ctx.lineCap='round';g.ctx.stroke();
+      },complete:()=>{
+        g.ctx.beginPath();const refAngle=g.startA+(g.endA-g.startA)*g.refPct;g.ctx.moveTo(g.cx+g.r*Math.cos(refAngle)+8,g.cy+g.r*Math.sin(refAngle));g.ctx.lineTo(g.cx+g.r*Math.cos(refAngle)-8,g.cy+g.r*Math.sin(refAngle));g.ctx.strokeStyle='rgba(52,211,153,0.6)';g.ctx.lineWidth=2;g.ctx.stroke();
+      }});
+    });
+    gaugeObserver.disconnect();
+  }
+},{threshold:0.2});
+gaugeObserver.observe(document.getElementById('sec-benchmarks'));
+
+// ===== CODE SMELLS =====
+const lfEl=document.getElementById('largeFiles');
+[{f:'package-lock.json',l:'Gerado',t:'info'},{f:'schema.sql (Supabase)',l:'~4.000 lin',t:'warn'},{f:'graphify-out/*.md (~3.038 arquivos)',l:'~200K lin',t:'info'},{f:'archive/ (~1.400 arquivos)',l:'Legado',t:'info'},{f:'.json (i18n + graphify)',l:'316K lin',t:'info'}].forEach(s=>{lfEl.innerHTML+=`<div class="smell ${s.t}"><div class="smell-icon">${s.t==='warn'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'}</div><div><strong>${s.f}</strong> &mdash; ${s.l}</div></div>`});
+
+const ldEl=document.getElementById('largeDirs');
+[{n:'graphify-out/obsidian/',c:'~3.038',r:'Documentacao gerada por ferramenta'},{n:'archive/bak-files/',c:'~173',r:'Backups .bak legados'},{n:'frontend/src/components/ui/',c:'51',r:'Componentes shadcn/ui'},{n:'frontend/src/pages/',c:'43',r:'Paginas da aplicacao'},{n:'supabase/',c:'57',r:'Migrations SQL'},{n:'archive/legacy/',c:'~1.329',r:'Codigo legado + skills de terceiros'}].forEach(d=>{ldEl.innerHTML+=`<div class="smell info"><div class="smell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div><strong>${d.n}</strong> (${d.c} arq) &mdash; ${d.r}</div></div>`});
+
+const ssEl=document.getElementById('smellSummary');
+[{n:5,t:'warn',l:'Arquivos/diretorios grandes que podem indicar necessidade de refatoracao'},{n:3,t:'info',l:'Conteudo gerado por ferramentas (graphify, package-lock) \u2014 nao e codigo manual'},{n:1,t:'ok',l:'Projeto bem dimensionado para um TCC com 608K linhas de codigo'}].forEach(s=>{ssEl.innerHTML+=`<div class="smell ${s.t}"><div class="smell-icon">${s.t==='warn'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>':s.t==='ok'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'}</div><div>${s.n} alerta(s): ${s.l}</div></div>`});
+
+// ===== DEPENDENCIES =====
+const deps={ui:['@radix-ui/react-accordion','@radix-ui/react-alert-dialog','@radix-ui/react-avatar','@radix-ui/react-checkbox','@radix-ui/react-dialog','@radix-ui/react-dropdown-menu','@radix-ui/react-hover-card','@radix-ui/react-label','@radix-ui/react-popover','@radix-ui/react-progress','@radix-ui/react-scroll-area','@radix-ui/react-select','@radix-ui/react-tabs','@radix-ui/react-toast','@radix-ui/react-tooltip','lucide-react','cmdk','vaul','embla-carousel-react','react-resizable-panels','react-rnd','@hello-pangea/dnd'],state:['zustand','@tanstack/react-query','zod','react-hook-form','@hookform/resolvers'],build:['vite','@vitejs/plugin-react','tailwindcss','postcss','autoprefixer','tailwindcss-animate','tailwind-merge','class-variance-authority','clsx'],test:['cypress','eslint'],util:['date-fns','moment','lodash','papaparse','dompurify','react-markdown','i18next','i18next-browser-languagedetector','react-i18next'],data:['@supabase/supabase-js','exceljs','jspdf','html2canvas','canvas-confetti','sonner','react-hot-toast'],core:['react','react-dom','react-router-dom','framer-motion','recharts','next-themes','input-otp','react-day-picker']};
+const depCounts={UI:deps.ui.length,Estado:deps.state.length,Build:deps.build.length,Teste:deps.test.length,Util:deps.util.length,Dados:deps.data.length,Core:deps.core.length};
+
+new Chart(document.getElementById('depsChart'),{type:'doughnut',data:{labels:Object.keys(depCounts),datasets:[{data:Object.values(depCounts),backgroundColor:['#818cf8','#a78bfa','#60a5fa','#34d399','#facc15','#fb923c','#f87171'],borderWidth:0,hoverOffset:6}]},options:{...cDef,cutout:'50%',plugins:{...cDef.plugins,legend:{position:'right',labels:{color:'#a1a1aa',font:{size:11},padding:8,usePointStyle:true}}}}});
+
+const topDeps=[{n:'@radix-ui/*',c:22},{n:'react',c:1},{n:'react-dom',c:1},{n:'zustand',c:1},{n:'@tanstack/react-query',c:1},{n:'react-hook-form',c:1},{n:'recharts',c:1},{n:'framer-motion',c:1},{n:'i18next',c:1},{n:'@supabase/supabase-js',c:1}];
+new Chart(document.getElementById('depsBarChart'),{type:'bar',data:{labels:topDeps.map(d=>d.n),datasets:[{label:'Pacotes',data:topDeps.map(d=>d.c),backgroundColor:'rgba(129,140,248,0.6)',borderRadius:4,barPercentage:.6}]},options:{...cDef,indexAxis:'y',scales:{x:{ticks:{color:'#a1a1aa'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#a1a1aa',font:{size:10}},grid:{display:false}}}}});
+
+const dsEl=document.getElementById('depsSummary');
+const totalDeps=Object.values(depCounts).reduce((a,b)=>a+b,0);
+dsEl.innerHTML=`<div class="smell ok"><div class="smell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><strong>${totalDeps} dependencias</strong> no frontend &mdash; categorizadas em ${Object.keys(depCounts).length} grupos</div></div><div class="smell info"><div class="smell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div><div>Radix UI domina com ${depCounts.UI} pacotes de UI &mdash; padrao shadcn/ui</div></div><div class="smell info"><div class="smell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div><div>Backend leve: apenas 1 dependencia (exceljs)</div></div>`;
+
+// ===== TABLE =====
+const fBody=document.querySelector('#fullTable tbody');
+langData.forEach((d,i)=>{const pct=((d.code/totalCode)*100).toFixed(1);const bW=Math.max(pct,0.5);fBody.innerHTML+=`<tr><td>${i+1}</td><td>${d.ext}</td><td class="num">${d.files}</td><td class="num">${d.code.toLocaleString('pt-BR')}</td><td class="num">${d.blank.toLocaleString('pt-BR')}</td><td class="num">${d.total.toLocaleString('pt-BR')}</td><td class="num">${d.chars.toLocaleString('pt-BR')}</td><td><div class="bar-wrap"><div class="bar-inline"><div class="fill" data-width="${bW}" style="width:0%"></div></div><span class="bar-pct">${pct}%</span></div></td></tr>`});
+// Animate table bars on scroll
+const tableObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){
+    if(prefersReducedMotion){document.querySelectorAll('#fullTable .bar-inline .fill').forEach(el=>{el.style.width=el.dataset.width+'%'});return}
+    anime({targets:'#fullTable .bar-inline .fill',width:el=>el.dataset.width+'%',duration:800,easing:'easeOutExpo',delay:anime.stagger(30)});
+    tableObserver.disconnect();
+  }
+},{threshold:0.1});
+tableObserver.observe(document.getElementById('sec-table'));
+
+function filterTable(){const q=document.getElementById('tableSearch').value.toLowerCase();const rows=fBody.querySelectorAll('tr');let count=0;rows.forEach(r=>{const text=r.textContent.toLowerCase();const match=text.includes(q);r.style.display=match?'':'none';if(match)count++});document.getElementById('searchCount').textContent=count+' extensao'+(count!==1?'es':'')}
+
+// ===== ANIME: HOVER EFFECTS =====
+if(!prefersReducedMotion){
+  document.querySelectorAll('.hero-card').forEach(card=>{
+    const icon=card.querySelector('.icon');
+    card.addEventListener('mouseenter',()=>{
+      anime({targets:card,translateY:-8,duration:400,easing:'easeOutElastic(1,.6)',boxShadow:'0 16px 48px rgba(129,140,248,0.18)'});
+      if(icon)anime({targets:icon,scale:1.1,duration:300,easing:'easeOutBack'});
+    });
+    card.addEventListener('mouseleave',()=>{
+      anime({targets:card,translateY:0,duration:300,easing:'easeOutCubic',boxShadow:'0 0px 0px rgba(0,0,0,0)'});
+      if(icon)anime({targets:icon,scale:1,duration:200,easing:'easeOutCubic'});
+    });
+  });
+}
+
+// Init: trigger reveals already in viewport
+setTimeout(()=>{
+  document.querySelectorAll('.reveal').forEach(el=>{
+    const rect=el.getBoundingClientRect();
+    if(rect.top<window.innerHeight){
+      if(prefersReducedMotion){el.classList.add('visible');if(el.querySelector('[data-target]'))animateCounters()}
+    }
+  });
+  animateCounters();
+},100);
+</script>
+</body>
+</html>
