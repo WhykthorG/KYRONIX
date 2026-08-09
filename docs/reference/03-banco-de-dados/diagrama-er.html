@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama ER — KYRONIX S.E.N.O</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+        .header { padding: 24px; background: #1e293b; border-bottom: 1px solid #334155; }
+        .header h1 { font-size: 24px; margin-bottom: 8px; }
+        .header p { color: #94a3b8; font-size: 14px; }
+        .controls { padding: 12px 24px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; gap: 8px; flex-wrap: wrap; }
+        .controls button { padding: 6px 12px; border: 1px solid #475569; background: #334155; color: #e2e8f0; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .controls button:hover { background: #475569; }
+        .controls button.active { background: #3b82f6; border-color: #3b82f6; }
+        .search { padding: 6px 12px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; border-radius: 6px; font-size: 13px; width: 250px; }
+        .container { padding: 24px; overflow-x: auto; }
+        .domain { margin-bottom: 32px; }
+        .domain-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; color: #60a5fa; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+        .tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .table-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; overflow: hidden; transition: all 0.2s; }
+        .table-card:hover { border-color: #3b82f6; box-shadow: 0 0 20px rgba(59, 130, 246, 0.1); }
+        .table-card.highlight { border-color: #f59e0b; box-shadow: 0 0 20px rgba(245, 158, 11, 0.2); }
+        .table-header { padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        .table-name { font-weight: 700; font-size: 14px; color: #f8fafc; font-family: 'Fira Code', monospace; }
+        .table-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #1e40af; color: #93c5fd; }
+        .table-columns { padding: 8px 14px; max-height: 200px; overflow-y: auto; }
+        .column { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 12px; }
+        .column-key { color: #fbbf24; font-weight: 600; }
+        .column-fk { color: #a78bfa; }
+        .column-type { color: #64748b; font-family: monospace; font-size: 11px; margin-left: auto; }
+        .column-required { color: #f87171; }
+        .stats { padding: 12px 24px; background: #1e293b; border-top: 1px solid #334155; position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 24px; font-size: 13px; color: #94a3b8; }
+        .stat { display: flex; gap: 6px; }
+        .stat-value { color: #60a5fa; font-weight: 600; }
+        @media (max-width: 768px) { .tables { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Diagrama ER — KYRONIX S.E.N.O</h1>
+        <p>39 tabelas | PostgreSQL via Supabase | Multi-tenant com RLS</p>
+    </div>
+    <div class="controls">
+        <input type="text" class="search" placeholder="Buscar tabela ou coluna..." id="search">
+        <button class="active" data-filter="all">Todas</button>
+        <button data-filter="auth">Auth/Perfis</button>
+        <button data-filter="academic">Acadêmico</button>
+        <button data-filter="grades">Notas</button>
+        <button data-filter="attendance">Presença</button>
+        <button data-filter="communication">Comunicação</button>
+        <button data-filter="webrtc">WebRTC</button>
+        <button data-filter="calendar">Calendário</button>
+        <button data-filter="records">Registros</button>
+        <button data-filter="library">Biblioteca</button>
+        <button data-filter="management">Gestão</button>
+        <button data-filter="enterprise">Enterprise</button>
+    </div>
+    <div class="container" id="tables-container"></div>
+    <div class="stats">
+        <div class="stat">Tabelas: <span class="stat-value" id="table-count">39</span></div>
+        <div class="stat">Visíveis: <span class="stat-value" id="visible-count">39</span></div>
+        <div class="stat">Colunas totais: <span class="stat-value">250+</span></div>
+        <div class="stat">Índices: <span class="stat-value">50+</span></div>
+    </div>
+
+<script>
+const schema = {
+    auth: {
+        title: "Autenticação e Perfis",
+        tables: [
+            { name: "user_profiles", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID", fk: "auth.users" },
+                { name: "user_email", type: "TEXT", unique: true },
+                { name: "full_name", type: "TEXT", required: true },
+                { name: "profile_type", type: "TEXT", check: "aluno/professor/..." },
+                { name: "status", type: "TEXT", default: "ativo" },
+                { name: "is_first_login", type: "BOOLEAN", default: "true" },
+                { name: "phone", type: "TEXT" },
+                { name: "address", type: "JSONB" },
+                { name: "avatar_url", type: "TEXT" },
+                { name: "created_at", type: "TIMESTAMPTZ" },
+                { name: "updated_at", type: "TIMESTAMPTZ" }
+            ]},
+            { name: "user_workspace_state", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "user_id", type: "UUID", fk: "auth.users", unique: true },
+                { name: "workspace_state", type: "JSONB" },
+                { name: "created_at", type: "TIMESTAMPTZ" }
+            ]}
+        ]
+    },
+    academic: {
+        title: "Alunos e Acadêmico",
+        tables: [
+            { name: "students", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "registration_number", type: "TEXT", unique: true },
+                { name: "full_name", type: "TEXT", required: true },
+                { name: "cpf", type: "TEXT", unique: true },
+                { name: "birth_date", type: "DATE" },
+                { name: "gender", type: "TEXT" },
+                { name: "email", type: "TEXT" },
+                { name: "address", type: "JSONB" },
+                { name: "enrollment_status", type: "TEXT" },
+                { name: "current_class_id", type: "UUID", fk: "classes" },
+                { name: "guardian_name", type: "TEXT" },
+                { name: "attachments", type: "JSONB" },
+                { name: "created_at", type: "TIMESTAMPTZ" }
+            ]},
+            { name: "teachers", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "employee_id", type: "TEXT", unique: true },
+                { name: "full_name", type: "TEXT", required: true },
+                { name: "cpf", type: "TEXT", unique: true },
+                { name: "subject_ids", type: "UUID[]" },
+                { name: "certifications", type: "JSONB" },
+                { name: "status", type: "TEXT" },
+                { name: "created_at", type: "TIMESTAMPTZ" }
+            ]},
+            { name: "subjects", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "code", type: "TEXT", unique: true },
+                { name: "name", type: "TEXT", required: true },
+                { name: "weekly_hours", type: "NUMERIC" },
+                { name: "syllabus", type: "TEXT" },
+                { name: "is_mandatory", type: "BOOLEAN" }
+            ]},
+            { name: "classes", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "name", type: "TEXT", required: true },
+                { name: "coordinator_id", type: "UUID", fk: "teachers" },
+                { name: "teacher_ids", type: "UUID[]" },
+                { name: "subject_ids", type: "UUID[]" },
+                { name: "max_students", type: "INTEGER" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "guardian_student_links", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "guardian_profile_id", type: "UUID", fk: "user_profiles" },
+                { name: "student_id", type: "UUID", fk: "students" }
+            ]}
+        ]
+    },
+    grades: {
+        title: "Notas e Avaliações",
+        tables: [
+            { name: "grades", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "bimester", type: "INTEGER", check: "1-4" },
+                { name: "score", type: "NUMERIC" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "assignments", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "title", type: "TEXT", required: true },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "due_date", type: "TIMESTAMPTZ" },
+                { name: "max_score", type: "NUMERIC" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "submissions", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "assignment_id", type: "UUID", fk: "assignments" },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "score", type: "NUMERIC" },
+                { name: "file_urls", type: "JSONB" }
+            ]},
+            { name: "assignment_views", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "assignment_id", type: "UUID", fk: "assignments" },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "view_count", type: "INTEGER" }
+            ]}
+        ]
+    },
+    attendance: {
+        title: "Presença",
+        tables: [
+            { name: "attendance", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "date", type: "DATE", required: true },
+                { name: "status", type: "TEXT", check: "presente/ausente/..." },
+                { name: "lesson_number", type: "INTEGER" }
+            ]}
+        ]
+    },
+    communication: {
+        title: "Comunicação",
+        tables: [
+            { name: "messages", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "sender_id", type: "UUID" },
+                { name: "recipient_type", type: "TEXT" },
+                { name: "recipient_ids", type: "UUID[]" },
+                { name: "subject", type: "TEXT", required: true },
+                { name: "content", type: "TEXT", required: true },
+                { name: "priority", type: "TEXT" },
+                { name: "channels", type: "TEXT[]" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "direct_messages", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "conversation_id", type: "TEXT", required: true },
+                { name: "sender_email", type: "TEXT" },
+                { name: "recipient_email", type: "TEXT" },
+                { name: "message_type", type: "TEXT" },
+                { name: "content", type: "TEXT" },
+                { name: "read", type: "BOOLEAN" }
+            ]},
+            { name: "chat_conversations", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "type", type: "TEXT", check: "direct/group" },
+                { name: "direct_key", type: "TEXT" },
+                { name: "title", type: "TEXT" },
+                { name: "created_by_email", type: "TEXT" }
+            ]},
+            { name: "chat_conversation_participants", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "conversation_id", type: "UUID", fk: "chat_conversations" },
+                { name: "participant_email", type: "TEXT" },
+                { name: "role", type: "TEXT" }
+            ]},
+            { name: "chat_academic_groups", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "conversation_id", type: "UUID", fk: "chat_conversations" },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "subject_id", type: "UUID", fk: "subjects" }
+            ]}
+        ]
+    },
+    webrtc: {
+        title: "WebRTC / Chamadas",
+        tables: [
+            { name: "chat_call_sessions", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "conversation_id", type: "UUID", fk: "chat_conversations" },
+                { name: "initiator_email", type: "TEXT" },
+                { name: "call_type", type: "TEXT", check: "audio/video" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "chat_call_signals", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "call_session_id", type: "UUID", fk: "chat_call_sessions" },
+                { name: "signal_type", type: "TEXT" },
+                { name: "payload", type: "JSONB" }
+            ]},
+            { name: "chat_call_participants", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "call_session_id", type: "UUID", fk: "chat_call_sessions" },
+                { name: "participant_email", type: "TEXT" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "chat_call_recordings", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "call_session_id", type: "UUID", fk: "chat_call_sessions" },
+                { name: "bucket", type: "TEXT" },
+                { name: "file_path", type: "TEXT" },
+                { name: "duration_seconds", type: "INTEGER" }
+            ]}
+        ]
+    },
+    calendar: {
+        title: "Calendário e Horários",
+        tables: [
+            { name: "events", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "title", type: "TEXT", required: true },
+                { name: "type", type: "TEXT" },
+                { name: "start_date", type: "TIMESTAMPTZ" },
+                { name: "end_date", type: "TIMESTAMPTZ" },
+                { name: "target_audience", type: "TEXT" },
+                { name: "class_ids", type: "UUID[]" },
+                { name: "status", type: "TEXT" }
+            ]},
+            { name: "schedules", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "day_of_week", type: "INTEGER" },
+                { name: "start_time", type: "TIME" },
+                { name: "room", type: "TEXT" }
+            ]},
+            { name: "teacher_calendar_events", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "title", type: "TEXT" },
+                { name: "visibility", type: "TEXT" },
+                { name: "recurrence", type: "TEXT" }
+            ]}
+        ]
+    },
+    records: {
+        title: "Registros Acadêmicos",
+        tables: [
+            { name: "class_diary", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "date", type: "DATE" },
+                { name: "content", type: "TEXT" }
+            ]},
+            { name: "lesson_plans", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "title", type: "TEXT", required: true },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "teacher_id", type: "UUID", fk: "teachers" },
+                { name: "tags", type: "TEXT[]" }
+            ]}
+        ]
+    },
+    library: {
+        title: "Biblioteca",
+        tables: [
+            { name: "library_items", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "title", type: "TEXT", required: true },
+                { name: "type", type: "TEXT", check: "livro/periodico/..." },
+                { name: "isbn", type: "TEXT" },
+                { name: "author", type: "TEXT" },
+                { name: "total_copies", type: "INTEGER" },
+                { name: "available_copies", type: "INTEGER" },
+                { name: "tags", type: "TEXT[]" }
+            ]},
+            { name: "library_loans", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "item_id", type: "UUID", fk: "library_items" },
+                { name: "borrower_id", type: "UUID" },
+                { name: "loan_date", type: "DATE" },
+                { name: "due_date", type: "DATE" },
+                { name: "status", type: "TEXT" }
+            ]}
+        ]
+    },
+    management: {
+        title: "Gestão de Alunos",
+        tables: [
+            { name: "goals", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "title", type: "TEXT" },
+                { name: "progress_percentage", type: "NUMERIC" }
+            ]},
+            { name: "goal_tasks", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "goal_id", type: "UUID", fk: "goals" },
+                { name: "student_id", type: "UUID", fk: "students" }
+            ]},
+            { name: "occurrences", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "type", type: "TEXT" },
+                { name: "severity", type: "TEXT", check: "leve/moderada/..." },
+                { name: "guardian_notified", type: "BOOLEAN" }
+            ]},
+            { name: "homework", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "subject_id", type: "UUID", fk: "subjects" },
+                { name: "class_id", type: "UUID", fk: "classes" },
+                { name: "title", type: "TEXT" },
+                { name: "due_date", type: "TIMESTAMPTZ" }
+            ]},
+            { name: "homework_completions", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "homework_id", type: "UUID", fk: "homework" },
+                { name: "student_id", type: "UUID", fk: "students" },
+                { name: "status", type: "TEXT" }
+            ]}
+        ]
+    },
+    enterprise: {
+        title: "Enterprise / Multi-Tenant",
+        tables: [
+            { name: "notifications", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "recipient_email", type: "TEXT" },
+                { name: "event_type", type: "TEXT" },
+                { name: "title", type: "TEXT" },
+                { name: "app_status", type: "TEXT" },
+                { name: "channels", type: "TEXT[]" }
+            ]},
+            { name: "app_settings", columns: [
+                { name: "id", type: "TEXT", pk: true, default: "'system'" },
+                { name: "tenant_id", type: "UUID" },
+                { name: "school_name", type: "TEXT" },
+                { name: "language", type: "TEXT", default: "'pt-BR'" }
+            ]},
+            { name: "audit_logs", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "tenant_id", type: "UUID" },
+                { name: "entity_table", type: "TEXT" },
+                { name: "record_id", type: "UUID" },
+                { name: "action", type: "TEXT", check: "create/update/delete" },
+                { name: "actor_email", type: "TEXT" },
+                { name: "changed_fields", type: "TEXT[]" },
+                { name: "previous_record", type: "JSONB" },
+                { name: "new_record", type: "JSONB" }
+            ]},
+            { name: "observability_logs", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "channel", type: "TEXT", check: "frontend/backend" },
+                { name: "event_type", type: "TEXT" },
+                { name: "level", type: "TEXT" },
+                { name: "trace_id", type: "TEXT" }
+            ]},
+            { name: "system_events", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "event_type", type: "TEXT" },
+                { name: "status", type: "TEXT" },
+                { name: "idempotency_key", type: "TEXT", unique: true },
+                { name: "payload", type: "JSONB" }
+            ]},
+            { name: "idempotency_keys", columns: [
+                { name: "id", type: "UUID", pk: true },
+                { name: "scope", type: "TEXT" },
+                { name: "idempotency_key", type: "TEXT" },
+                { name: "request_hash", type: "TEXT" },
+                { name: "status", type: "TEXT" }
+            ]}
+        ]
+    }
+};
+
+function renderTables(filter = 'all', search = '') {
+    const container = document.getElementById('tables-container');
+    container.innerHTML = '';
+    let count = 0;
+
+    for (const [domain, data] of Object.entries(schema)) {
+        if (filter !== 'all' && domain !== filter) continue;
+
+        const filtered = data.tables.filter(t => {
+            if (!search) return true;
+            const s = search.toLowerCase();
+            return t.name.toLowerCase().includes(s) ||
+                   t.columns.some(c => c.name.toLowerCase().includes(s));
+        });
+
+        if (filtered.length === 0) continue;
+        count += filtered.length;
+
+        const div = document.createElement('div');
+        div.className = 'domain';
+        div.innerHTML = `<div class="domain-title">${data.title}</div><div class="tables">${
+            filtered.map(t => `
+                <div class="table-card" data-search="${t.name} ${t.columns.map(c=>c.name).join(' ')}">
+                    <div class="table-header">
+                        <span class="table-name">${t.name}</span>
+                        <span class="table-badge">${t.columns.length} cols</span>
+                    </div>
+                    <div class="table-columns">
+                        ${t.columns.map(c => `
+                            <div class="column">
+                                <span class="column-key">${c.pk ? '🔑' : c.fk ? '🔗' : '·'}</span>
+                                <span class="${c.required ? 'column-required' : ''}">${c.name}</span>
+                                <span class="column-type">${c.type}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('')
+        }</div>`;
+        container.appendChild(div);
+    }
+
+    document.getElementById('visible-count').textContent = count;
+}
+
+document.getElementById('search').addEventListener('input', (e) => {
+    const activeBtn = document.querySelector('.controls button.active');
+    renderTables(activeBtn.dataset.filter, e.target.value);
+});
+
+document.querySelectorAll('.controls button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTables(btn.dataset.filter, document.getElementById('search').value);
+    });
+});
+
+document.getElementById('table-count').textContent = Object.values(schema).reduce((a, d) => a + d.tables.length, 0);
+renderTables();
+</script>
+</body>
+</html>
