@@ -1,4 +1,4 @@
--- ßâ×ßâáßâØßâößâÑßâóßâÿ ßâößâÑßâíßâÖßâÜßâúßâûßâÿßâúßâáßâÉßâô Whykthor GSV-ßâÿßâí ßâøßâÿßâößâá ßâ¿ßâößâÿßâÑßâøßâ£ßâÉ.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 BEGIN;
 
 -- Repairs stale audit trigger functions that still write INSERT/UPDATE/DELETE

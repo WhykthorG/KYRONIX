@@ -1,4 +1,4 @@
--- ð¡ð¢Ðì ð▒Ê»ÐéÐìÐìð│ð┤ÐìÐàÊ»Ê»ð¢ð©ð╣ð│ ð▒Ê»ÐàÐìð╗ð┤ ð¢Ðî Whyktor GSV Ê»ð╣ð╗ð┤ð▓ÐìÐÇð╗Ðìð┤Ðìð│.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS guardian_student_links (
@@ -21,6 +21,9 @@ CREATE TRIGGER trg_guardian_student_links_updated_at
   BEFORE UPDATE ON guardian_student_links
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+-- NOTA: auth_linked_student_ids() tambÃ©m Ã© definida em schema.sql (linha ~1984).
+-- Esta definiÃ§Ã£o usada CREATE OR REPLACE para compatibilidade standalone.
+-- A versÃ£o canÃ´nica estÃ¡ em schema.sql â€” atualize lÃ¡ em primeiro lugar.
 CREATE OR REPLACE FUNCTION auth_linked_student_ids()
 RETURNS TABLE(student_id UUID) AS $$
   SELECT guardian_student_links.student_id

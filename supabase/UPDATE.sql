@@ -1,9 +1,19 @@
--- ð¡ð¢Ðì ð▒Ê»ÐéÐìÐìð│ð┤ÐìÐàÊ»Ê»ð¢ð©ð╣ð│ ð▒Ê»ÐàÐìð╗ð┤ ð¢Ðî Whyktor GSV Ê»ð╣ð╗ð┤ð▓ÐìÐÇð╗Ðìð┤Ðìð│.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - UPDATE
+-- AVISO: Este e um arquivo DUMP consolidado (referencia historica).
+-- NAO aplicar junto com schema.sql - contem definicoes duplicadas.
+-- Fonte de verdade: schema.sql + migration_*.sql (aplicar individualmente).
+-- ============================================================
+-- NO aplicar junto com schema.sql  contm definies duplicadas.
+-- Fonte de verdade: schema.sql + migration_*.sql (aplicar individualmente).
 -- ============================================================
 -- UPDATE.sql
 -- Consolidado enxuto gerado apenas a partir de migration_*.sql
 -- Ordem de aplicacao recomendada do projeto
 -- ============================================================
+
+-- Extenses necessrias (schema.sql  a fonte cannica para estas)
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- >>> BEGIN migration_security_baseline.sql
 -- ============================================================
@@ -951,7 +961,7 @@ COMMIT;
 -- >>> BEGIN migration_search_workspace_rpc.sql
 BEGIN;
 
--- Leitura de ocorrências para perfis com occurrences.read (RLS antes só cobria escrita).
+-- Leitura de ocorrÃªncias para perfis com occurrences.read (RLS antes sÃ³ cobria escrita).
 DROP POLICY IF EXISTS "staff read occurrences" ON occurrences;
 CREATE POLICY "staff read occurrences" ON occurrences
   FOR SELECT USING (auth_has_permission('occurrences.read'));
@@ -990,8 +1000,8 @@ AS $$
       'students'::text AS entity_key,
       s.id AS record_id,
       coalesce(s.full_name, 'Aluno sem nome')::text AS title,
-      concat_ws(' • ',
-        CASE WHEN s.registration_number IS NOT NULL THEN 'Matrícula ' || s.registration_number END,
+      concat_ws(' â€¢ ',
+        CASE WHEN s.registration_number IS NOT NULL THEN 'MatrÃ­cula ' || s.registration_number END,
         s.email,
         s.current_grade
       )::text AS subtitle,
@@ -1029,7 +1039,7 @@ AS $$
       'teachers'::text,
       t.id,
       coalesce(t.full_name, 'Professor sem nome')::text,
-      concat_ws(' • ', t.email, CASE WHEN t.employee_id IS NOT NULL THEN 'Matrícula ' || t.employee_id END)::text,
+      concat_ws(' â€¢ ', t.email, CASE WHEN t.employee_id IS NOT NULL THEN 'MatrÃ­cula ' || t.employee_id END)::text,
       coalesce(t.status, 'professor')::text,
       'teachers'::text,
       'Professores'::text,
@@ -1062,7 +1072,7 @@ AS $$
       'classes'::text,
       c.id,
       coalesce(c.name, 'Turma sem nome')::text,
-      concat_ws(' • ', c.grade_level, c.year::text, c.classroom)::text,
+      concat_ws(' â€¢ ', c.grade_level, c.year::text, c.classroom)::text,
       coalesce(c.status, c.shift, 'turma')::text,
       'classes'::text,
       'Turmas'::text,
@@ -1095,7 +1105,7 @@ AS $$
       'subjects'::text,
       s.id,
       coalesce(s.name, 'Disciplina sem nome')::text,
-      concat_ws(' • ', s.code, s.grade_level)::text,
+      concat_ws(' â€¢ ', s.code, s.grade_level)::text,
       coalesce(s.area, CASE WHEN s.is_active IS FALSE THEN 'inativa' ELSE 'ativa' END)::text,
       'subjects'::text,
       'Disciplinas'::text,
@@ -1125,7 +1135,7 @@ AS $$
     SELECT
       'assignments'::text,
       a.id,
-      coalesce(a.title, 'Atividade sem título')::text,
+      coalesce(a.title, 'Atividade sem tÃ­tulo')::text,
       left(regexp_replace(coalesce(a.description, a.instructions, ''), E'\\s+', ' ', 'g'), 96)::text,
       coalesce(a.status, a.type, 'atividade')::text,
       'assignments'::text,
@@ -1187,11 +1197,11 @@ AS $$
     SELECT
       'occurrences'::text,
       o.id,
-      coalesce(o.title, 'Ocorrência sem título')::text,
-      concat_ws(' • ', o.type, o.date::text, o.reporter_name)::text,
-      coalesce(o.severity, o.status, 'ocorrência')::text,
+      coalesce(o.title, 'OcorrÃªncia sem tÃ­tulo')::text,
+      concat_ws(' â€¢ ', o.type, o.date::text, o.reporter_name)::text,
+      coalesce(o.severity, o.status, 'ocorrÃªncia')::text,
       'occurrences'::text,
-      'Ocorrências'::text,
+      'OcorrÃªncias'::text,
       lower(
         coalesce(o.title, '') || ' ' ||
         coalesce(o.description, '') || ' ' ||
@@ -1222,9 +1232,9 @@ AS $$
     SELECT
       'library'::text,
       li.id,
-      coalesce(li.title, 'Item sem título')::text,
-      concat_ws(' • ', li.author, li.isbn)::text,
-      coalesce(li.type::text, CASE WHEN li.available_copies > 0 THEN 'disponível' ELSE 'indisponível' END)::text,
+      coalesce(li.title, 'Item sem tÃ­tulo')::text,
+      concat_ws(' â€¢ ', li.author, li.isbn)::text,
+      coalesce(li.type::text, CASE WHEN li.available_copies > 0 THEN 'disponÃ­vel' ELSE 'indisponÃ­vel' END)::text,
       'library'::text,
       'Biblioteca'::text,
       lower(
@@ -1257,11 +1267,11 @@ AS $$
     SELECT
       'events'::text,
       e.id,
-      coalesce(e.title, 'Evento sem título')::text,
-      concat_ws(' • ', e.location, e.start_date::text)::text,
+      coalesce(e.title, 'Evento sem tÃ­tulo')::text,
+      concat_ws(' â€¢ ', e.location, e.start_date::text)::text,
       coalesce(e.type, e.status, 'evento')::text,
       'schoolcalendar'::text,
-      'Calendário'::text,
+      'CalendÃ¡rio'::text,
       lower(
         coalesce(e.title, '') || ' ' ||
         coalesce(e.description, '') || ' ' ||
@@ -1290,11 +1300,11 @@ AS $$
     SELECT
       'users'::text,
       up.id,
-      coalesce(up.full_name, 'Usuário sem nome')::text,
-      concat_ws(' • ', up.user_email, up.department)::text,
-      coalesce(up.profile_type, up.status, 'usuário')::text,
+      coalesce(up.full_name, 'UsuÃ¡rio sem nome')::text,
+      concat_ws(' â€¢ ', up.user_email, up.department)::text,
+      coalesce(up.profile_type, up.status, 'usuÃ¡rio')::text,
       'users'::text,
-      'Usuários'::text,
+      'UsuÃ¡rios'::text,
       lower(
         coalesce(up.full_name, '') || ' ' ||
         coalesce(up.user_email, '') || ' ' ||
@@ -1380,7 +1390,7 @@ COMMIT;
 
 -- >>> BEGIN migration_enrollment_transaction.sql
 -- ============================================================
--- Milestone 1 — Matrícula transacional server-side
+-- Milestone 1 â€” MatrÃ­cula transacional server-side
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION admin_create_enrollment_transaction(

@@ -1,15 +1,15 @@
--- Migração: Alertas de Faltas Excessivas — EduGest
+﻿﻿-- Migracao: Alertas de Faltas Excessivas - EduGest
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Adicionar coluna de limite de faltas ─────────────────────
+--  Adicionar coluna de limite de faltas 
 DO $$ BEGIN
   ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS absence_threshold INTEGER DEFAULT 25;
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Função para verificar alertas de faltas ──────────────────
+--  Funo para verificar alertas de faltas 
 CREATE OR REPLACE FUNCTION check_absence_alerts()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -40,7 +40,7 @@ BEGIN
     SELECT name INTO v_student_name FROM students WHERE id = NEW.student_id;
     SELECT name INTO v_class_name FROM classes WHERE id = NEW.class_id;
 
-    -- Inserir notificação de alerta
+    -- Inserir notificaÃ§Ã£o de alerta
     INSERT INTO notifications (
       recipient_id,
       recipient_type,
@@ -52,7 +52,7 @@ BEGIN
     ) VALUES (
       NEW.student_id,
       'student',
-      'Alerta de Frequência',
+      'Alerta de FrequÃªncia',
       'O aluno ' || COALESCE(v_student_name, 'N/A') || ' atingiu ' || v_absence_count || ' falta(s) na turma ' || COALESCE(v_class_name, 'N/A') || '.',
       'attendance_alert',
       jsonb_build_object(
@@ -70,7 +70,7 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── Criar trigger para alertas de faltas ────────────────────
+-- â”€â”€ Criar trigger para alertas de faltas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP TRIGGER IF EXISTS trg_check_absence_alerts ON attendance;
 CREATE TRIGGER trg_check_absence_alerts
   AFTER INSERT ON attendance
@@ -78,7 +78,7 @@ CREATE TRIGGER trg_check_absence_alerts
   WHEN (NEW.status = 'ausente')
   EXECUTE FUNCTION check_absence_alerts();
 
--- ── Adicionar tipo de notificação ────────────────────────────
--- O tipo 'attendance_alert' já está sendo usado na função acima
+-- â”€â”€ Adicionar tipo de notificaÃ§Ã£o â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+-- O tipo 'attendance_alert' jÃ¡ estÃ¡ sendo usado na funÃ§Ã£o acima
 
 COMMIT;

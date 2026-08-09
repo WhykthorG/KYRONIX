@@ -1,4 +1,4 @@
--- P├Âr├Âjek ╔øm╔ø cua lat k╔ø╔øliw ╔ø Whykthor GSV.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS security_request_windows (

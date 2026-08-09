@@ -1,11 +1,11 @@
--- ðæÐïð╗ ËÖð╣ð▒ðÁÐÇÊÖðÁ ÐéÐâð╗ÐïÊ╗Ðïð¢Ðüð░ Whyktor GSV ð║ð¥ð╝ð┐ð░ð¢ð©ÐÅÊ╗Ðï ðÁÐéðÁÐêÐéðÁÐÇËÖ.
+﻿﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - Criar Acesso de Aluno
 -- Cria acesso completo para um aluno no Supabase.
 -- Ajuste os valores no bloco DECLARE antes de executar.
 --
 -- O script:
 -- 1) cria ou atualiza o registro do aluno em `students`
 -- 2) cria ou atualiza o perfil em `user_profiles` com `profile_type = 'aluno'`
--- 3) cria ou atualiza o usuário em `auth.users`
+-- 3) cria ou atualiza o usurio em `auth.users`
 -- 4) recria a identidade de email em `auth.identities` quando a tabela existir
 
 DO $$

@@ -1,9 +1,9 @@
--- Migração: Trancamento de Matrícula — EduGest
+﻿﻿-- Migracao: Trancamento de Matricula - EduGest
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Adicionar status 'trancado' à tabela students ────────────
+--  Adicionar status 'trancado'  tabela students 
 DO $$ BEGIN
   ALTER TABLE students DROP CONSTRAINT IF EXISTS students_enrollment_status_check;
 EXCEPTION WHEN undefined_object THEN NULL;
@@ -11,11 +11,11 @@ END $$;
 
 DO $$ BEGIN
   ALTER TABLE students ADD CONSTRAINT students_enrollment_status_check
-    CHECK (enrollment_status IN ('ativo','inativo','transferido','formado','evadido','pendente','trancado'));
+     CHECK (enrollment_status IN ('ativo','inativo','transferido','formado','evadido','pendente','trancado','suspenso'));
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
--- ── Adicionar colunas para trancamento ───────────────────────
+-- â”€â”€ Adicionar colunas para trancamento â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DO $$ BEGIN
   ALTER TABLE students ADD COLUMN IF NOT EXISTS lock_start_date DATE;
 EXCEPTION WHEN duplicate_column THEN NULL;
@@ -31,13 +31,13 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Adicionar coluna de motivo de desativação ────────────────
+-- â”€â”€ Adicionar coluna de motivo de desativaÃ§Ã£o â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DO $$ BEGIN
   ALTER TABLE students ADD COLUMN IF NOT EXISTS deactivation_reason TEXT;
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Função para trancar matrícula ────────────────────────────
+-- â”€â”€ FunÃ§Ã£o para trancar matrÃ­cula â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE FUNCTION lock_student_enrollment(
   p_student_id UUID,
   p_reason TEXT DEFAULT NULL,
@@ -50,11 +50,11 @@ BEGIN
   SELECT * INTO v_student FROM students WHERE id = p_student_id FOR UPDATE;
   
   IF v_student IS NULL THEN
-    RAISE EXCEPTION 'Aluno não encontrado.';
+    RAISE EXCEPTION 'Aluno nÃ£o encontrado.';
   END IF;
   
   IF v_student.enrollment_status = 'trancado' THEN
-    RAISE EXCEPTION 'Matrícula já está trancada.';
+    RAISE EXCEPTION 'MatrÃ­cula jÃ¡ estÃ¡ trancada.';
   END IF;
   
   UPDATE students
@@ -75,7 +75,7 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── Função para destrancar matrícula ─────────────────────────
+-- â”€â”€ FunÃ§Ã£o para destrancar matrÃ­cula â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE FUNCTION unlock_student_enrollment(
   p_student_id UUID
 )
@@ -86,11 +86,11 @@ BEGIN
   SELECT * INTO v_student FROM students WHERE id = p_student_id FOR UPDATE;
   
   IF v_student IS NULL THEN
-    RAISE EXCEPTION 'Aluno não encontrado.';
+    RAISE EXCEPTION 'Aluno nÃ£o encontrado.';
   END IF;
   
   IF v_student.enrollment_status != 'trancado' THEN
-    RAISE EXCEPTION 'Matrícula não está trancada.';
+    RAISE EXCEPTION 'MatrÃ­cula nÃ£o estÃ¡ trancada.';
   END IF;
   
   UPDATE students
@@ -109,7 +109,7 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── RLS: Políticas para funções RPC ──────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para funÃ§Ãµes RPC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 REVOKE ALL ON FUNCTION lock_student_enrollment(UUID, TEXT, DATE) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION lock_student_enrollment(UUID, TEXT, DATE) TO authenticated;
 

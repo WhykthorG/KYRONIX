@@ -1,9 +1,9 @@
--- ßâ×ßâáßâØßâößâÑßâóßâÿ ßâößâÑßâíßâÖßâÜßâúßâûßâÿßâúßâáßâÉßâô Whykthor GSV-ßâÿßâí ßâøßâÿßâößâá ßâ¿ßâößâÿßâÑßâøßâ£ßâÉ.
+﻿﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 -- ============================================================
--- SCRIPT UNIFICADO — Sistema de Gestão Escolar (Project WG)
+-- SCRIPT UNIFICADO  Sistema de Gesto Escolar (Project WG)
 -- Gerado a partir de todos os scripts recebidos
--- Ordem: Extensions → Core Functions → Tables → Indexes →
---        Triggers → RLS → Policies → RPCs → Seed Data
+-- Ordem: Extensions  Core Functions  Tables  Indexes 
+--        Triggers  RLS  Policies  RPCs  Seed Data
 -- ============================================================
 
 
@@ -12,6 +12,7 @@
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 
 -- ============================================================
@@ -120,7 +121,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   full_name           TEXT,
   profile_type        TEXT NOT NULL DEFAULT 'aluno'
                       CHECK (profile_type IN ('aluno','professor','coordenador','secretario','administrador','responsavel')),
-  status              TEXT NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo','inativo','pendente')),
+   status              TEXT NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo','inativo','pendente','suspenso')),
   phone               TEXT,
   birth_date          DATE,
   document_id         TEXT,
@@ -239,7 +240,7 @@ CREATE TABLE IF NOT EXISTS students (
   attachments           JSONB DEFAULT '[]',
   notes                 TEXT,
   enrollment_status     TEXT NOT NULL DEFAULT 'pendente'
-                        CHECK (enrollment_status IN ('ativo','inativo','transferido','formado','evadido','pendente')),
+                        CHECK (enrollment_status IN ('ativo','inativo','transferido','formado','evadido','pendente','trancado','suspenso')),
   enrollment_date       DATE,
   current_class_id      UUID,
   current_grade         TEXT,
@@ -378,7 +379,36 @@ BEGIN
 END;
 $$;
 
--- 3.5 GUARDIAN STUDENT LINKS
+-- 3.5 CLASS ENROLLMENTS (matrículas / vínculos turma-aluno)
+CREATE TABLE IF NOT EXISTS class_enrollments (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_id        UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  class_id          UUID NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  academic_year     INTEGER NOT NULL,
+  start_date        DATE NOT NULL,
+  end_date          DATE,
+  status            TEXT NOT NULL DEFAULT 'ativa'
+                    CHECK (status IN ('ativa','encerrada','transferida','cancelada')),
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (student_id, class_id, academic_year)
+);
+
+DROP TRIGGER IF EXISTS trg_class_enrollments_updated_at ON class_enrollments;
+CREATE TRIGGER trg_class_enrollments_updated_at
+  BEFORE UPDATE ON class_enrollments
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE INDEX IF NOT EXISTS idx_class_enrollments_student
+  ON class_enrollments(student_id);
+CREATE INDEX IF NOT EXISTS idx_class_enrollments_class
+  ON class_enrollments(class_id);
+CREATE INDEX IF NOT EXISTS idx_class_enrollments_status
+  ON class_enrollments(status);
+CREATE INDEX IF NOT EXISTS idx_class_enrollments_year
+  ON class_enrollments(academic_year);
+
+-- 3.6 GUARDIAN STUDENT LINKS
 CREATE TABLE IF NOT EXISTS guardian_student_links (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   guardian_profile_id UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
@@ -393,7 +423,7 @@ CREATE TRIGGER trg_guardian_student_links_updated_at
   BEFORE UPDATE ON guardian_student_links
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.6 ATTENDANCE
+-- 3.7 ATTENDANCE
 CREATE TABLE IF NOT EXISTS attendance (
   id                         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id                 UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -415,7 +445,7 @@ CREATE TRIGGER trg_attendance_updated_at
   BEFORE UPDATE ON attendance
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.7 GRADES
+-- 3.8 GRADES
 CREATE TABLE IF NOT EXISTS grades (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id      UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -443,7 +473,7 @@ CREATE TRIGGER trg_grades_updated_at
   BEFORE UPDATE ON grades
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.8 ASSIGNMENTS
+-- 3.9 ASSIGNMENTS
 CREATE TABLE IF NOT EXISTS assignments (
   id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title                 TEXT NOT NULL,
@@ -496,7 +526,7 @@ BEGIN
 END;
 $$;
 
--- 3.9 SUBMISSIONS
+-- 3.10 SUBMISSIONS
 CREATE TABLE IF NOT EXISTS submissions (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   assignment_id      UUID NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
@@ -524,7 +554,7 @@ CREATE TRIGGER trg_submissions_updated_at
   BEFORE UPDATE ON submissions
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.9.1 ASSIGNMENT VIEWS
+-- 3.10.1 ASSIGNMENT VIEWS
 CREATE TABLE IF NOT EXISTS assignment_views (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   assignment_id      UUID NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
@@ -542,7 +572,7 @@ CREATE TRIGGER trg_assignment_views_updated_at
   BEFORE UPDATE ON assignment_views
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.10 MESSAGES
+-- 3.11 MESSAGES
 CREATE TABLE IF NOT EXISTS messages (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sender_id       UUID,
@@ -573,7 +603,7 @@ CREATE TRIGGER trg_messages_updated_at
   BEFORE UPDATE ON messages
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.11 EVENTS (school calendar)
+-- 3.12 EVENTS (school calendar)
 CREATE TABLE IF NOT EXISTS events (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title                TEXT NOT NULL,
@@ -600,7 +630,7 @@ CREATE TRIGGER trg_events_updated_at
   BEFORE UPDATE ON events
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.12 SCHEDULES
+-- 3.13 SCHEDULES
 CREATE TABLE IF NOT EXISTS schedules (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   class_id    UUID NOT NULL REFERENCES classes(id)  ON DELETE CASCADE,
@@ -622,7 +652,7 @@ CREATE TRIGGER trg_schedules_updated_at
   BEFORE UPDATE ON schedules
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.13 CLASS DIARY
+-- 3.14 CLASS DIARY
 CREATE TABLE IF NOT EXISTS class_diary (
   id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   class_id              UUID NOT NULL REFERENCES classes(id)  ON DELETE CASCADE,
@@ -653,7 +683,7 @@ CREATE TRIGGER trg_class_diary_updated_at
   BEFORE UPDATE ON class_diary
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.14 LESSON PLANS
+-- 3.15 LESSON PLANS
 CREATE TABLE IF NOT EXISTS lesson_plans (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title            TEXT NOT NULL,
@@ -683,7 +713,7 @@ CREATE TRIGGER trg_lesson_plans_updated_at
   BEFORE UPDATE ON lesson_plans
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.15 LIBRARY ITEMS
+-- 3.16 LIBRARY ITEMS
 CREATE TABLE IF NOT EXISTS library_items (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title            TEXT NOT NULL,
@@ -713,7 +743,7 @@ CREATE TRIGGER trg_library_items_updated_at
   BEFORE UPDATE ON library_items
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.16 LIBRARY LOANS
+-- 3.17 LIBRARY LOANS
 CREATE TABLE IF NOT EXISTS library_loans (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   item_id       UUID NOT NULL REFERENCES library_items(id) ON DELETE RESTRICT,
@@ -736,7 +766,7 @@ CREATE TRIGGER trg_library_loans_updated_at
   BEFORE UPDATE ON library_loans
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.17 GOALS
+-- 3.18 GOALS
 CREATE TABLE IF NOT EXISTS goals (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id          UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -769,7 +799,7 @@ CREATE TRIGGER trg_goals_updated_at
   BEFORE UPDATE ON goals
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.18 GOAL TASKS
+-- 3.19 GOAL TASKS
 CREATE TABLE IF NOT EXISTS goal_tasks (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   goal_id         UUID NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
@@ -793,7 +823,7 @@ CREATE TRIGGER trg_goal_tasks_updated_at
   BEFORE UPDATE ON goal_tasks
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.19 OCCURRENCES
+-- 3.20 OCCURRENCES
 CREATE TABLE IF NOT EXISTS occurrences (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id        UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -824,7 +854,7 @@ CREATE TRIGGER trg_occurrences_updated_at
   BEFORE UPDATE ON occurrences
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.20 NOTIFICATIONS
+-- 3.21 NOTIFICATIONS
 CREATE TABLE IF NOT EXISTS notifications (
   id                     UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   tenant_id              UUID DEFAULT current_tenant_id(),
@@ -858,7 +888,7 @@ CREATE TRIGGER trg_notifications_updated_at
   BEFORE UPDATE ON notifications
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.21 SYSTEM EVENTS
+-- 3.22 SYSTEM EVENTS
 CREATE TABLE IF NOT EXISTS system_events (
   id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   tenant_id           UUID DEFAULT current_tenant_id(),
@@ -882,7 +912,7 @@ CREATE TRIGGER trg_system_events_updated_at
   BEFORE UPDATE ON system_events
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.22 IDEMPOTENCY KEYS
+-- 3.23 IDEMPOTENCY KEYS
 CREATE TABLE IF NOT EXISTS idempotency_keys (
   id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   tenant_id           UUID DEFAULT current_tenant_id(),
@@ -905,7 +935,7 @@ CREATE TRIGGER trg_idempotency_keys_updated_at
   BEFORE UPDATE ON idempotency_keys
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.23 TEACHER CALENDAR EVENTS
+-- 3.24 TEACHER CALENDAR EVENTS
 CREATE TABLE IF NOT EXISTS teacher_calendar_events (
   id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   teacher_id              UUID NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
@@ -936,7 +966,7 @@ CREATE TRIGGER trg_teacher_cal_updated_at
   BEFORE UPDATE ON teacher_calendar_events
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.24 HOMEWORK
+-- 3.25 HOMEWORK
 CREATE TABLE IF NOT EXISTS homework (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title             TEXT NOT NULL,
@@ -958,7 +988,7 @@ CREATE TRIGGER trg_homework_updated_at
   BEFORE UPDATE ON homework
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.25 HOMEWORK COMPLETIONS
+-- 3.26 HOMEWORK COMPLETIONS
 CREATE TABLE IF NOT EXISTS homework_completions (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   homework_id   UUID NOT NULL REFERENCES homework(id) ON DELETE CASCADE,
@@ -976,7 +1006,7 @@ CREATE TRIGGER trg_hw_completions_updated_at
   BEFORE UPDATE ON homework_completions
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 3.26 DIRECT MESSAGES
+-- 3.27 DIRECT MESSAGES
 CREATE TABLE IF NOT EXISTS direct_messages (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id        UUID DEFAULT current_tenant_id(),
@@ -1710,7 +1740,7 @@ CREATE TABLE IF NOT EXISTS chat_call_recordings (
   created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 3.27 USER WORKSPACE STATE
+-- 3.28 USER WORKSPACE STATE
 CREATE TABLE IF NOT EXISTS user_workspace_state (
   user_id    UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   state      JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -1976,17 +2006,18 @@ RETURNS TEXT[] AS $$
       'assignments.read','assignments.write','calendar.read','teacher_calendar.view',
       'messages.read','messages.write','library.read','occurrences.read','occurrences.write',
       'diary.write','lesson_plans.write','goals.read.all','teacher_portal.view',
-      'academic_record.view','submissions.read.all','submissions.grade','direct_chat.use'
-    ]::TEXT[]
-    WHEN 'secretario' THEN ARRAY[
+      'academic_record.view','submissions.read.all','submissions.grade','direct_chat.use','schedules.respond'
+     ]::TEXT[]
+     WHEN 'secretario' THEN ARRAY[
       'dashboard.view','students.read','students.write','teachers.read',
       'classes.read','classes.write','subjects.read','grades.read','attendance.read',
       'calendar.read','messages.read','messages.write','library.read','library.write',
       'library_loans.read','library_loans.write','reports.view','occurrences.read',
       'occurrences.write','academic_record.view','registration.view','enrollments.manage',
-      'settings.read','settings.write','audit.read','events.write','direct_chat.use'
-    ]::TEXT[]
-    WHEN 'coordenador' THEN ARRAY[
+      'settings.read','settings.write','audit.read','events.write','direct_chat.use','courses.write',
+      'internships.write','laboratories.write','schedules.respond'
+     ]::TEXT[]
+     WHEN 'coordenador' THEN ARRAY[
       'dashboard.view','students.read','students.write','teachers.read','teachers.write',
       'classes.read','classes.write','subjects.read','subjects.write','grades.read','grades.write',
       'attendance.read','attendance.write','assignments.read','assignments.write','calendar.read',
@@ -1995,9 +2026,11 @@ RETURNS TEXT[] AS $$
       'diary.write','lesson_plans.write','goals.read.all','teacher_portal.view','academic_record.view',
       'registration.view','enrollments.manage','users.manage','users.manage.administrative',
       'settings.read','settings.write','audit.read','events.write','submissions.read.all',
-      'submissions.grade','direct_chat.use'
-    ]::TEXT[]
-    WHEN 'administrador' THEN ARRAY[
+      'submissions.grade','direct_chat.use','tcc.write','internship_companies.write',
+      'courses.write','internships.write','laboratories.write','schedules.manage',
+      'schedules.respond','schedules.audit','schedules.publish','schedules.view'
+     ]::TEXT[]
+     WHEN 'administrador' THEN ARRAY[
       'dashboard.view','students.read','students.write','teachers.read','teachers.write',
       'classes.read','classes.write','subjects.read','subjects.write','grades.read','grades.write',
       'attendance.read','attendance.write','assignments.read','assignments.write','calendar.read',
@@ -2006,9 +2039,11 @@ RETURNS TEXT[] AS $$
       'occurrences.read','occurrences.write','diary.write','lesson_plans.write','goals.read.all',
       'teacher_portal.view','academic_record.view','registration.view','enrollments.manage',
       'users.manage','users.manage.administrative','settings.read','settings.write','audit.read',
-      'events.write','submissions.read.all','submissions.grade','direct_chat.use'
-    ]::TEXT[]
-    ELSE ARRAY[]::TEXT[]
+      'events.write','submissions.read.all','submissions.grade','direct_chat.use','tcc.write',
+      'internship_companies.write','courses.write','internships.write','laboratories.write',
+      'schedules.manage','schedules.respond','schedules.audit','schedules.publish','schedules.view'
+     ]::TEXT[]
+     ELSE ARRAY[]::TEXT[]
   END;
 $$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public;
 
@@ -2092,7 +2127,7 @@ DECLARE
   audited_table TEXT;
 BEGIN
   FOREACH audited_table IN ARRAY ARRAY[
-    'user_profiles','students','teachers','subjects','classes','attendance','grades',
+    'user_profiles','students','teachers','subjects','classes','class_enrollments','attendance','grades',
     'assignments','submissions','assignment_views','messages','events','schedules','class_diary','lesson_plans',
     'library_items','library_loans','goals','goal_tasks','occurrences','app_settings',
     'teacher_calendar_events','homework','homework_completions','direct_messages'
@@ -2148,6 +2183,7 @@ ALTER TABLE guardian_student_links   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE teachers                 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subjects                 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE classes                  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE class_enrollments        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE attendance               ENABLE ROW LEVEL SECURITY;
 ALTER TABLE grades                   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assignments              ENABLE ROW LEVEL SECURITY;
@@ -2378,8 +2414,44 @@ CREATE POLICY "admin write classes" ON classes
     auth_has_permission('classes.write')
     AND tenant_matches_current(tenant_id)
   )
+   WITH CHECK (
+     auth_has_permission('classes.write')
+     AND tenant_matches_current(tenant_id)
+   );
+
+-- class_enrollments
+DROP POLICY IF EXISTS "staff read class_enrollments" ON class_enrollments;
+DROP POLICY IF EXISTS "staff write class_enrollments" ON class_enrollments;
+DROP POLICY IF EXISTS "student read own class_enrollments" ON class_enrollments;
+DROP POLICY IF EXISTS "guardian read linked class_enrollments" ON class_enrollments;
+
+CREATE POLICY "staff read class_enrollments" ON class_enrollments
+  FOR SELECT USING (
+    auth_profile_type() IN ('administrador','coordenador','secretario','professor')
+    AND tenant_matches_current(tenant_id)
+  );
+
+CREATE POLICY "staff write class_enrollments" ON class_enrollments
+  FOR ALL
+  USING (
+    auth_has_permission('enrollments.manage')
+    AND tenant_matches_current(tenant_id)
+  )
   WITH CHECK (
-    auth_has_permission('classes.write')
+    auth_has_permission('enrollments.manage')
+    AND tenant_matches_current(tenant_id)
+  );
+
+CREATE POLICY "student read own class_enrollments" ON class_enrollments
+  FOR SELECT USING (
+    student_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
+    AND tenant_matches_current(tenant_id)
+  );
+
+CREATE POLICY "guardian read linked class_enrollments" ON class_enrollments
+  FOR SELECT USING (
+    auth_has_permission('guardian_portal.view')
+    AND student_id IN (SELECT auth_linked_student_ids.student_id FROM auth_linked_student_ids())
     AND tenant_matches_current(tenant_id)
   );
 

@@ -1,9 +1,9 @@
--- Migração: Módulo de Laboratórios — KYRONIX S.E.N.O
+﻿﻿-- Migracao: Modulo de Laboratorios - KYRONIX S.E.N.O
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Tabela de laboratórios ───────────────────────────────────
+--  Tabela de laboratrios 
 CREATE TABLE IF NOT EXISTS laboratories (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name              TEXT NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS laboratories (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de reservas ───────────────────────────────────────
+-- â”€â”€ Tabela de reservas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS lab_reservations (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   lab_id            UUID NOT NULL REFERENCES laboratories(id) ON DELETE CASCADE,
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS lab_reservations (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de equipamentos ───────────────────────────────────
+-- â”€â”€ Tabela de equipamentos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS lab_equipment (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   lab_id            UUID NOT NULL REFERENCES laboratories(id) ON DELETE CASCADE,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS lab_equipment (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de empréstimos de materiais ───────────────────────
+-- â”€â”€ Tabela de emprÃ©stimos de materiais â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS lab_material_loans (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   lab_id            UUID NOT NULL REFERENCES laboratories(id) ON DELETE CASCADE,
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS lab_material_loans (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de histórico de utilização ────────────────────────
+-- â”€â”€ Tabela de histÃ³rico de utilizaÃ§Ã£o â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS lab_usage_logs (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   lab_id            UUID NOT NULL REFERENCES laboratories(id) ON DELETE CASCADE,
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS lab_usage_logs (
   created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Índices ──────────────────────────────────────────────────
+-- â”€â”€ Ãndices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE INDEX IF NOT EXISTS idx_laboratories_status ON laboratories(status);
 CREATE INDEX IF NOT EXISTS idx_lab_reservations_lab ON lab_reservations(lab_id);
 CREATE INDEX IF NOT EXISTS idx_lab_reservations_date ON lab_reservations(date);
@@ -116,7 +116,7 @@ CREATE INDEX IF NOT EXISTS idx_lab_material_loans_borrower ON lab_material_loans
 CREATE INDEX IF NOT EXISTS idx_lab_usage_logs_lab ON lab_usage_logs(lab_id);
 CREATE INDEX IF NOT EXISTS idx_lab_usage_logs_date ON lab_usage_logs(date);
 
--- ── Triggers updated_at ──────────────────────────────────────
+-- â”€â”€ Triggers updated_at â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP TRIGGER IF EXISTS trg_laboratories_updated_at ON laboratories;
 CREATE TRIGGER trg_laboratories_updated_at
   BEFORE UPDATE ON laboratories
@@ -137,14 +137,14 @@ CREATE TRIGGER trg_lab_material_loans_updated_at
   BEFORE UPDATE ON lab_material_loans
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ── RLS: Habilitar ───────────────────────────────────────────
+-- â”€â”€ RLS: Habilitar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ALTER TABLE laboratories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lab_reservations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lab_equipment ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lab_material_loans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lab_usage_logs ENABLE ROW LEVEL SECURITY;
 
--- ── RLS: Políticas para laboratories ─────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para laboratories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read laboratories" ON laboratories;
 CREATE POLICY "staff read laboratories" ON laboratories
   FOR SELECT USING (
@@ -160,7 +160,7 @@ CREATE POLICY "staff write laboratories" ON laboratories
     auth_has_permission('laboratories.write')
   );
 
--- ── RLS: Políticas para lab_reservations ─────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para lab_reservations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read lab_reservations" ON lab_reservations;
 CREATE POLICY "staff read lab_reservations" ON lab_reservations
   FOR SELECT USING (
@@ -184,7 +184,7 @@ CREATE POLICY "staff write lab_reservations" ON lab_reservations
     )
   );
 
--- ── RLS: Políticas para lab_equipment ────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para lab_equipment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read lab_equipment" ON lab_equipment;
 CREATE POLICY "staff read lab_equipment" ON lab_equipment
   FOR SELECT USING (
@@ -200,7 +200,7 @@ CREATE POLICY "staff write lab_equipment" ON lab_equipment
     auth_has_permission('laboratories.write')
   );
 
--- ── RLS: Políticas para lab_material_loans ───────────────────
+-- â”€â”€ RLS: PolÃ­ticas para lab_material_loans â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read lab_material_loans" ON lab_material_loans;
 CREATE POLICY "staff read lab_material_loans" ON lab_material_loans
   FOR SELECT USING (
@@ -222,7 +222,7 @@ CREATE POLICY "student read own lab_material_loans" ON lab_material_loans
     borrower_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
   );
 
--- ── RLS: Políticas para lab_usage_logs ───────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para lab_usage_logs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read lab_usage_logs" ON lab_usage_logs;
 CREATE POLICY "staff read lab_usage_logs" ON lab_usage_logs
   FOR SELECT USING (

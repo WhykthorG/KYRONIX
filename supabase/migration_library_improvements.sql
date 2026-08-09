@@ -1,9 +1,9 @@
--- Migração: Melhorias no módulo de Biblioteca — KYRONIX S.E.N.O
+﻿﻿-- Migracao: Melhorias no modulo de Biblioteca - KYIRONIX S.E.N.O
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Tabela de reservas de biblioteca ─────────────────────────
+--  Tabela de reservas de biblioteca 
 CREATE TABLE IF NOT EXISTS library_reservations (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   item_id       UUID NOT NULL REFERENCES library_items(id) ON DELETE CASCADE,
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS library_reservations (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de multas da biblioteca ───────────────────────────
+-- â”€â”€ Tabela de multas da biblioteca â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS library_fines (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   loan_id       UUID NOT NULL REFERENCES library_loans(id) ON DELETE CASCADE,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS library_fines (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Adicionar colunas na tabela library_loans ────────────────
+-- â”€â”€ Adicionar colunas na tabela library_loans â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DO $$ BEGIN
   ALTER TABLE library_loans ADD COLUMN IF NOT EXISTS renewal_requested BOOLEAN DEFAULT FALSE;
 EXCEPTION WHEN duplicate_column THEN NULL;
@@ -48,7 +48,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Índices ──────────────────────────────────────────────────
+-- â”€â”€ Ãndices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE INDEX IF NOT EXISTS idx_library_reservations_item ON library_reservations(item_id);
 CREATE INDEX IF NOT EXISTS idx_library_reservations_borrower ON library_reservations(borrower_id);
 CREATE INDEX IF NOT EXISTS idx_library_reservations_status ON library_reservations(status);
@@ -56,7 +56,7 @@ CREATE INDEX IF NOT EXISTS idx_library_fines_loan ON library_fines(loan_id);
 CREATE INDEX IF NOT EXISTS idx_library_fines_borrower ON library_fines(borrower_id);
 CREATE INDEX IF NOT EXISTS idx_library_fines_status ON library_fines(status);
 
--- ── Triggers updated_at ──────────────────────────────────────
+-- â”€â”€ Triggers updated_at â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP TRIGGER IF EXISTS trg_library_reservations_updated_at ON library_reservations;
 CREATE TRIGGER trg_library_reservations_updated_at
   BEFORE UPDATE ON library_reservations
@@ -67,11 +67,11 @@ CREATE TRIGGER trg_library_fines_updated_at
   BEFORE UPDATE ON library_fines
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ── RLS: Habilitar ───────────────────────────────────────────
+-- â”€â”€ RLS: Habilitar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ALTER TABLE library_reservations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE library_fines ENABLE ROW LEVEL SECURITY;
 
--- ── RLS: Políticas para library_reservations ─────────────────
+-- â”€â”€ RLS: PolÃ­ticas para library_reservations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read library_reservations" ON library_reservations;
 CREATE POLICY "staff read library_reservations" ON library_reservations
   FOR SELECT USING (
@@ -99,7 +99,7 @@ CREATE POLICY "student create library_reservations" ON library_reservations
     borrower_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
   );
 
--- ── RLS: Políticas para library_fines ────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para library_fines â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read library_fines" ON library_fines;
 CREATE POLICY "staff read library_fines" ON library_fines
   FOR SELECT USING (
@@ -121,7 +121,7 @@ CREATE POLICY "student read own library_fines" ON library_fines
     borrower_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
   );
 
--- ── Função para calcular multa automaticamente ───────────────
+-- â”€â”€ FunÃ§Ã£o para calcular multa automaticamente â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE FUNCTION calculate_library_fine(p_loan_id UUID)
 RETURNS NUMERIC AS $$
 DECLARE
@@ -146,7 +146,7 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── Função para processar devolução com multa ────────────────
+-- â”€â”€ FunÃ§Ã£o para processar devoluÃ§Ã£o com multa â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE FUNCTION process_library_return(
   p_loan_id UUID,
   p_return_date DATE DEFAULT CURRENT_DATE
@@ -160,11 +160,11 @@ BEGIN
   SELECT * INTO v_loan FROM library_loans WHERE id = p_loan_id FOR UPDATE;
   
   IF v_loan IS NULL THEN
-    RAISE EXCEPTION 'Empréstimo não encontrado.';
+    RAISE EXCEPTION 'EmprÃ©stimo nÃ£o encontrado.';
   END IF;
   
   IF v_loan.status = 'devolvido' THEN
-    RAISE EXCEPTION 'Empréstimo já foi devolvido.';
+    RAISE EXCEPTION 'EmprÃ©stimo jÃ¡ foi devolvido.';
   END IF;
   
   v_fine_amount := calculate_library_fine(p_loan_id);
@@ -187,7 +187,7 @@ BEGIN
       v_loan.borrower_id,
       v_loan.borrower_type,
       v_fine_amount,
-      'Atraso na devolução',
+      'Atraso na devoluÃ§Ã£o',
       GREATEST(0, p_return_date - v_loan.due_date),
       'pendente'
     )
@@ -203,7 +203,7 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── RLS: Políticas para funções RPC ──────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para funÃ§Ãµes RPC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 REVOKE ALL ON FUNCTION calculate_library_fine(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION calculate_library_fine(UUID) TO authenticated;
 

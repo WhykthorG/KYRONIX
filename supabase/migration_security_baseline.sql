@@ -1,4 +1,4 @@
--- ðæÐïð╗ ËÖð╣ð▒ðÁÐÇÊÖðÁ ÐéÐâð╗ÐïÊ╗Ðïð¢Ðüð░ Whyktor GSV ð║ð¥ð╝ð┐ð░ð¢ð©ÐÅÊ╗Ðï ðÁÐéðÁÐêÐéðÁÐÇËÖ.
+﻿﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 -- ============================================================
 -- Security baseline for direct-client access
 -- Apply this in Supabase SQL Editor before exposing the app
@@ -6,6 +6,9 @@
 
 BEGIN;
 
+-- NOTA: auth_profile_type() tambm  definida em schema.sql (linha ~1970).
+-- Esta definio usada CREATE OR REPLACE para compatibilidade standalone.
+-- A verso cannica est em schema.sql  atualize l em primeiro lugar.
 CREATE OR REPLACE FUNCTION auth_profile_type()
 RETURNS TEXT AS $$
   SELECT profile_type FROM user_profiles

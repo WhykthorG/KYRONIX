@@ -1,32 +1,32 @@
--- Migração: Melhorias no módulo de Gestão de Usuários — EduGest
+﻿﻿-- Migracao: Melhorias no modulo de Gestao de Usuarios - EduGest
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Adicionar coluna de motivo de desativação ────────────────
+--  Adicionar coluna de motivo de desativao 
 DO $$ BEGIN
   ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS deactivation_reason TEXT;
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Adicionar coluna de último acesso ────────────────────────
+--  Adicionar coluna de ltimo acesso 
 DO $$ BEGIN
   ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Adicionar coluna de contagem de logins ───────────────────
+-- â”€â”€ Adicionar coluna de contagem de logins â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DO $$ BEGIN
   ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS login_count INTEGER DEFAULT 0;
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Índices ──────────────────────────────────────────────────
+-- â”€â”€ Ãndices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE INDEX IF NOT EXISTS idx_user_profiles_status ON user_profiles(status);
 CREATE INDEX IF NOT EXISTS idx_user_profiles_profile_type ON user_profiles(profile_type);
 CREATE INDEX IF NOT EXISTS idx_user_profiles_email ON user_profiles(user_email);
 
--- ── Função para registrar último acesso ──────────────────────
+-- â”€â”€ FunÃ§Ã£o para registrar Ãºltimo acesso â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE FUNCTION update_user_last_login(p_user_id UUID)
 RETURNS VOID AS $$
 BEGIN
@@ -38,11 +38,11 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── RLS: Políticas para funções RPC ──────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para funÃ§Ãµes RPC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 REVOKE ALL ON FUNCTION update_user_last_login(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION update_user_last_login(UUID) TO authenticated;
 
--- ── Adicionar permissões para gestão de laboratórios e TCC ──
+-- â”€â”€ Adicionar permissÃµes para gestÃ£o de laboratÃ³rios e TCC â”€â”€
 DO $$ BEGIN
   ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS custom_permissions JSONB DEFAULT '[]'::jsonb;
 EXCEPTION WHEN duplicate_column THEN NULL;

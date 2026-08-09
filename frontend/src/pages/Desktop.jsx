@@ -4,7 +4,7 @@ import { AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { School,
-  RefreshCw, LayoutGrid, Info, Plus, Palette, Feather
+  RefreshCw, LayoutGrid, Info, Plus, Feather
 } from 'lucide-react';
 import Window from '@/components/desktop/Window';
 import Taskbar from '@/components/desktop/Taskbar';
@@ -26,7 +26,6 @@ import { usePermissions } from '@/components/hooks/usePermissions';
 import { useAuth } from '@/lib/AuthContext';
 import { canAccessPage } from '@shared/contracts/access';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -498,7 +497,7 @@ export default function Desktop() {
         className="fixed inset-0 overflow-hidden select-none"
         contentClassName="h-full"
         profileKey={currentProfile?.id || user?.email || user?.id || null}
-        forceStatic={isLightMode}
+        forceStatic={isLightMode && backgroundMode === 'animado'}
       >
         <NotificationBar onOpenApp={openApp} />
         <GlobalSearchBar
@@ -593,20 +592,6 @@ export default function Desktop() {
 
         {/* @ts-ignore - shadcn wrappers typing in JS */}
         <ContextMenuItem
-          onClick={isLightMode ? undefined : () => setBackgroundMode(backgroundMode === 'animado' ? 'estatico' : 'animado')}
-          disabled={isLightMode}
-          className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50"
-        >
-          <Palette className="w-4 h-4 mr-2 text-violet-400" />
-          {isLightMode
-            ? 'Fundo animado bloqueado no modo leve'
-            : backgroundMode === 'animado'
-              ? 'Usar fundo estático'
-              : 'Usar fundo animado'}
-        </ContextMenuItem>
-
-        {/* @ts-ignore - shadcn wrappers typing in JS */}
-        <ContextMenuItem
           onClick={toggleDesktopPerformanceMode}
           className="hover:bg-white/10 cursor-pointer focus:bg-white/20 p-2 rounded-lg m-1 transition-all"
         >
@@ -695,37 +680,72 @@ export default function Desktop() {
               <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-white">
-                    {backgroundMode === 'animado' ? 'Animado' : 'Estatico'}
+                    {backgroundMode === 'animado' ? 'Animado' : backgroundMode === 'estatico' ? 'Estático' : 'Sólido'}
                   </p>
                   <p className="mt-1 text-xs text-slate-400">
                     {backgroundMode === 'animado'
                       ? 'Usa vídeos animados como fundo.'
-                      : 'Usa imagens fixas como fundo.'}
+                      : backgroundMode === 'estatico'
+                        ? 'Usa imagens fixas como fundo.'
+                        : 'Usa uma cor sólida como fundo.'}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
-                    Estático
-                  </span>
-                  <Switch
-                    disabled={isLightMode}
-                    checked={backgroundMode === 'animado'}
-                    onCheckedChange={(checked) => {
-                      if (isLightMode) return;
-                      setBackgroundMode(checked ? 'animado' : 'estatico');
-                    }}
-                    aria-label="Alternar fundo animado ou estático"
-                  />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
-                    Animado
-                  </span>
+                <div className="flex items-center gap-1">
+                  {['animado', 'estatico', 'solido'].map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        if (isLightMode && mode === 'animado') return;
+                        setBackgroundMode(mode);
+                      }}
+                      disabled={isLightMode && mode === 'animado'}
+                      className={[
+                        'px-2.5 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-[0.14em] transition-all',
+                        backgroundMode === mode
+                          ? 'bg-white/20 text-white border border-white/20'
+                          : 'text-white/60 hover:text-white hover:bg-white/10 border border-transparent',
+                        isLightMode && mode === 'animado'
+                          ? 'opacity-50 cursor-not-allowed'
+                          : '',
+                      ].join(' ')}
+                    >
+                      {mode === 'animado' ? 'Animado' : mode === 'estatico' ? 'Estático' : 'Sólido'}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 {backgroundAssets.map((option) => {
                   const isSelected = backgroundAssetId === option.id;
+
+                  if (option.assetType === 'solid') {
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setBackgroundSelection(option.type, option.id)}
+                        className={[
+                          'overflow-hidden rounded-2xl border text-left transition-all',
+                          isSelected
+                            ? 'border-white/30 bg-white/10 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]'
+                            : 'border-white/10 bg-white/5 hover:bg-white/8',
+                        ].join(' ')}
+                      >
+                        <div className="relative aspect-[4/3] overflow-hidden" style={{ backgroundColor: option.source }}>
+                          <div className="absolute inset-0 bg-black/10" />
+                          <span className="absolute left-2 top-2 rounded-full border border-white/20 bg-black/35 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-white">
+                            Sólido
+                          </span>
+                        </div>
+                        <div className="p-2">
+                          <p className="text-xs font-semibold text-white">{option.label}</p>
+                        </div>
+                      </button>
+                    );
+                  }
 
                   return (
                     <button

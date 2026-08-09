@@ -19,6 +19,7 @@
   "scripts": {
     "dev": "node scripts/vite-dev.mjs",
     "dev:frontend": "node scripts/vite-dev.mjs",
+    "zip": "node scripts/zip-project.mjs",
     "build": "node scripts/vite-build.mjs",
     "preview": "node scripts/vite-preview.mjs",
     "lint": "eslint frontend/src --quiet",

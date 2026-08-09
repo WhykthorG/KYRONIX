@@ -1,4 +1,4 @@
--- ßâ×ßâáßâØßâößâÑßâóßâÿ ßâößâÑßâíßâÖßâÜßâúßâûßâÿßâúßâáßâÉßâô Whykthor GSV-ßâÿßâí ßâøßâÿßâößâá ßâ¿ßâößâÿßâÑßâøßâ£ßâÉ.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - Chat em tempo real
 -- Chat realtime suite: multimedia messages, conversations, calls and private storage
 
 ALTER TABLE public.direct_messages

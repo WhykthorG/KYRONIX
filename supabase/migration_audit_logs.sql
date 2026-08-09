@@ -1,4 +1,4 @@
--- Þ®▓Úáàþø«Õ«îÕà¿þö▒ Whykthor GSV Þú¢õ¢£
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - Auditoria
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS audit_logs (
@@ -22,6 +22,9 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_record_id ON audit_logs(record_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_email ON audit_logs(actor_email);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
 
+-- NOTA: audit_request_header(), audit_changed_fields() e create_audit_log_entry() tambÃ©m sÃ£o
+-- definidas em schema.sql. Estas definiÃ§Ãµes usam CREATE OR REPLACE para compatibilidade standalone.
+-- A versÃ£o canÃ´nica estÃ¡ em schema.sql â€” atualize lÃ¡ em primeiro lugar.
 CREATE OR REPLACE FUNCTION audit_request_header(header_name TEXT)
 RETURNS TEXT AS $$
   SELECT NULLIF(

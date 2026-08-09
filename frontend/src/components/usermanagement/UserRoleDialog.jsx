@@ -10,8 +10,6 @@ const UserRoleDialog = ({ isOpen, onClose, onSaveRole, currentRole }) => {
     }
   }, [currentRole, isOpen]);
 
-  ];
-
   const handleSave = () => {
     onSaveRole?.(selectedRole);
     onClose?.();

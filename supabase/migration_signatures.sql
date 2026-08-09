@@ -1,9 +1,9 @@
--- Migração: Assinatura Eletrônica — EduGest
+﻿﻿-- Migracao: Assinatura Eletronica - EduGest
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Tabela de assinaturas de documentos ──────────────────────
+--  Tabela de assinaturas de documentos 
 CREATE TABLE IF NOT EXISTS document_signatures (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   document_type     TEXT NOT NULL,
@@ -22,22 +22,22 @@ CREATE TABLE IF NOT EXISTS document_signatures (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Índices ──────────────────────────────────────────────────
+-- â”€â”€ Ãndices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE INDEX IF NOT EXISTS idx_document_signatures_document ON document_signatures(document_type, document_id);
 CREATE INDEX IF NOT EXISTS idx_document_signatures_signer ON document_signatures(signer_id);
 CREATE INDEX IF NOT EXISTS idx_document_signatures_status ON document_signatures(status);
 CREATE INDEX IF NOT EXISTS idx_document_signatures_hash ON document_signatures(signature_hash);
 
--- ── Triggers updated_at ──────────────────────────────────────
+-- â”€â”€ Triggers updated_at â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP TRIGGER IF EXISTS trg_document_signatures_updated_at ON document_signatures;
 CREATE TRIGGER trg_document_signatures_updated_at
   BEFORE UPDATE ON document_signatures
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ── RLS: Habilitar ───────────────────────────────────────────
+-- â”€â”€ RLS: Habilitar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ALTER TABLE document_signatures ENABLE ROW LEVEL SECURITY;
 
--- ── RLS: Políticas para document_signatures ──────────────────
+-- â”€â”€ RLS: PolÃ­ticas para document_signatures â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read document_signatures" ON document_signatures;
 CREATE POLICY "staff read document_signatures" ON document_signatures
   FOR SELECT USING (

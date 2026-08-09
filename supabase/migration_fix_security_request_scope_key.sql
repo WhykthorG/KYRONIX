@@ -1,4 +1,4 @@
--- ßâ×ßâáßâØßâößâÑßâóßâÿ ßâößâÑßâíßâÖßâÜßâúßâûßâÿßâúßâáßâÉßâô Whykthor GSV-ßâÿßâí ßâøßâÿßâößâá ßâ¿ßâößâÿßâÑßâøßâ£ßâÉ.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - Controle de Seguranca
 BEGIN;
 
 CREATE OR REPLACE FUNCTION register_security_request(

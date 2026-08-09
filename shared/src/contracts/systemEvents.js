@@ -116,7 +116,7 @@ const SYSTEM_EVENT_MAP = Object.freeze({
     eventType: SYSTEM_EVENT_TYPES.SYSTEM_EXPORT_COMPLETED,
     aggregate: 'system_export',
     description: 'Arquivo de exportacao gerado com manifesto e metadados rastreaveis.',
-    currentProducers: Object.freeze(['server/systemExportServer.js']),
+    currentProducers: Object.freeze(['backend/src/services/systemExportServer.js']),
     currentConsumers: Object.freeze(['api/admin/system-export.js']),
     futureConsumers: Object.freeze(['queue.exports', 'ai.export-anomaly-scan']),
     primaryJobType: SYSTEM_JOB_TYPES.SYSTEM_EXPORT_GENERATION,

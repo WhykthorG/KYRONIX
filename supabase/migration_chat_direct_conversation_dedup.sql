@@ -1,4 +1,4 @@
--- ðƒÐÇð¥ðÁð║Ðé ð┐ð¥ð╗ð¢ð¥ÐüÐéÐîÐÄ ÐÇð░ðÀÐÇð░ð▒ð¥Ðéð░ð¢ ðúð©ð║Ðéð¥ÐÇð¥ð╝ ðôðíðÆ.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 -- Canonical direct conversations: collapse duplicates and enforce one conversation per pair.
 
 CREATE OR REPLACE FUNCTION public.normalize_chat_participant_email(p_value TEXT)

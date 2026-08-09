@@ -23,11 +23,13 @@ export default function ProjectBackgroundVideo({
     assetId || profilePreference.backgroundAssetId,
   );
   const useStaticBackground = resolvedOption?.assetType === 'image';
+  const useSolidBackground = resolvedOption?.assetType === 'solid';
 
   return (
     <div className={cn('relative isolate overflow-hidden', className)}>
       {useStaticBackground ? (
         <img
+          key={resolvedOption?.id || 'fallback'}
           src={resolvedOption.source}
           alt=""
           aria-hidden="true"
@@ -36,8 +38,16 @@ export default function ProjectBackgroundVideo({
             videoClassName
           )}
         />
+      ) : useSolidBackground ? (
+        <div
+          key={resolvedOption?.id || 'fallback'}
+          aria-hidden="true"
+          className={cn('pointer-events-none absolute inset-0', videoClassName)}
+          style={{ backgroundColor: resolvedOption.source }}
+        />
       ) : (
         <video
+          key={resolvedOption?.id || 'fallback'}
           className={cn(
             'pointer-events-none absolute inset-0 h-full w-full object-cover',
             videoClassName

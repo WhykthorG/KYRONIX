@@ -1,4 +1,4 @@
--- Þ®▓Úáàþø«Õ«îÕà¿þö▒ Whykthor GSV Þú¢õ¢£
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV)
 BEGIN;
 
 ALTER TABLE public.library_items

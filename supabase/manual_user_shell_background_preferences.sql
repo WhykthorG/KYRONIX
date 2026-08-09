@@ -1,4 +1,4 @@
--- Bu proje tamamen Whykthor GSV taraf─▒ndan yap─▒lm─▒┼ƒt─▒r.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - Manual User Shell Preferences
 BEGIN;
 
 DO $$

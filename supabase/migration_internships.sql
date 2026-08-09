@@ -1,9 +1,9 @@
--- Migração: Módulo de Estágio Supervisionado — KYRONIX S.E.N.O
+﻿﻿-- Migracao: Modulo de Estagio Supervisionado - KYRONIX S.E.N.O
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Tabela de empresas conveniadas ────────────────────────────
+--  Tabela de empresas conveniadas 
 CREATE TABLE IF NOT EXISTS internship_companies (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name              TEXT NOT NULL,
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS internship_companies (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de supervisores de estágio ─────────────────────────
+-- â”€â”€ Tabela de supervisores de estÃ¡gio â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS internship_supervisors (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id        UUID NOT NULL REFERENCES internship_companies(id) ON DELETE CASCADE,
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS internship_supervisors (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela principal de estágios ──────────────────────────────
+-- â”€â”€ Tabela principal de estÃ¡gios â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS internships (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id        UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS internships (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de diário de estágio ──────────────────────────────
+-- â”€â”€ Tabela de diÃ¡rio de estÃ¡gio â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS internship_diary (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   internship_id     UUID NOT NULL REFERENCES internships(id) ON DELETE CASCADE,
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS internship_diary (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de avaliações de estágio ──────────────────────────
+-- â”€â”€ Tabela de avaliaÃ§Ãµes de estÃ¡gio â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS internship_evaluations (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   internship_id     UUID NOT NULL REFERENCES internships(id) ON DELETE CASCADE,
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS internship_evaluations (
   created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Índices ──────────────────────────────────────────────────
+-- â”€â”€ Ãndices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE INDEX IF NOT EXISTS idx_internship_companies_status ON internship_companies(status);
 CREATE INDEX IF NOT EXISTS idx_internship_supervisors_company ON internship_supervisors(company_id);
 CREATE INDEX IF NOT EXISTS idx_internships_student ON internships(student_id);
@@ -110,7 +110,7 @@ CREATE INDEX IF NOT EXISTS idx_internship_diary_internship ON internship_diary(i
 CREATE INDEX IF NOT EXISTS idx_internship_diary_date ON internship_diary(date);
 CREATE INDEX IF NOT EXISTS idx_internship_evaluations_internship ON internship_evaluations(internship_id);
 
--- ── Triggers updated_at ──────────────────────────────────────
+-- â”€â”€ Triggers updated_at â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP TRIGGER IF EXISTS trg_internship_companies_updated_at ON internship_companies;
 CREATE TRIGGER trg_internship_companies_updated_at
   BEFORE UPDATE ON internship_companies
@@ -131,14 +131,14 @@ CREATE TRIGGER trg_internship_diary_updated_at
   BEFORE UPDATE ON internship_diary
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ── RLS: Habilitar ───────────────────────────────────────────
+-- â”€â”€ RLS: Habilitar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ALTER TABLE internship_companies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE internship_supervisors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE internships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE internship_diary ENABLE ROW LEVEL SECURITY;
 ALTER TABLE internship_evaluations ENABLE ROW LEVEL SECURITY;
 
--- ── RLS: Políticas para internship_companies ─────────────────
+-- â”€â”€ RLS: PolÃ­ticas para internship_companies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read internship_companies" ON internship_companies;
 CREATE POLICY "staff read internship_companies" ON internship_companies
   FOR SELECT USING (
@@ -154,7 +154,7 @@ CREATE POLICY "staff write internship_companies" ON internship_companies
     auth_has_permission('internship_companies.write')
   );
 
--- ── RLS: Políticas para internship_supervisors ───────────────
+-- â”€â”€ RLS: PolÃ­ticas para internship_supervisors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read internship_supervisors" ON internship_supervisors;
 CREATE POLICY "staff read internship_supervisors" ON internship_supervisors
   FOR SELECT USING (
@@ -164,13 +164,13 @@ CREATE POLICY "staff read internship_supervisors" ON internship_supervisors
 DROP POLICY IF EXISTS "staff write internship_supervisors" ON internship_supervisors;
 CREATE POLICY "staff write internship_supervisors" ON internship_supervisors
   FOR ALL USING (
-    auth_has_permission('internship_companies.write')
+    auth_has_permission('internships.write')
   )
   WITH CHECK (
-    auth_has_permission('internship_companies.write')
+    auth_has_permission('internships.write')
   );
 
--- ── RLS: Políticas para internships ──────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para internships â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read internships" ON internships;
 CREATE POLICY "staff read internships" ON internships
   FOR SELECT USING (
@@ -199,7 +199,7 @@ CREATE POLICY "guardian read linked internships" ON internships
     AND student_id IN (SELECT student_id FROM auth_linked_student_ids())
   );
 
--- ── RLS: Políticas para internship_diary ─────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para internship_diary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read internship_diary" ON internship_diary;
 CREATE POLICY "staff read internship_diary" ON internship_diary
   FOR SELECT USING (
@@ -247,7 +247,7 @@ CREATE POLICY "student write own internship_diary" ON internship_diary
     )
   );
 
--- ── RLS: Políticas para internship_evaluations ───────────────
+-- â”€â”€ RLS: PolÃ­ticas para internship_evaluations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read internship_evaluations" ON internship_evaluations;
 CREATE POLICY "staff read internship_evaluations" ON internship_evaluations
   FOR SELECT USING (

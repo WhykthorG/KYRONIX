@@ -1,9 +1,9 @@
--- Migração: Melhorias no módulo de Avaliações — KYRONIX S.E.N.O
+﻿﻿-- Migracao: Melhorias no modulo de Avaliacoes - KYRONIX S.E.N.O
 -- Whykthor GSV
 
 BEGIN;
 
--- ── Tabela de segunda chamada ────────────────────────────────
+--  Tabela de segunda chamada 
 CREATE TABLE IF NOT EXISTS second_chances (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id        UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS second_chances (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de conselho de classe ─────────────────────────────
+-- â”€â”€ Tabela de conselho de classe â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS class_councils (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   class_id          UUID NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS class_councils (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Tabela de decisões do conselho ───────────────────────────
+-- â”€â”€ Tabela de decisÃµes do conselho â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS council_decisions (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   council_id        UUID NOT NULL REFERENCES class_councils(id) ON DELETE CASCADE,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS council_decisions (
   created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ── Índices ──────────────────────────────────────────────────
+-- â”€â”€ Ãndices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE INDEX IF NOT EXISTS idx_second_chances_student ON second_chances(student_id);
 CREATE INDEX IF NOT EXISTS idx_second_chances_subject ON second_chances(subject_id);
 CREATE INDEX IF NOT EXISTS idx_second_chances_class ON second_chances(class_id);
@@ -73,7 +73,7 @@ CREATE INDEX IF NOT EXISTS idx_class_councils_date ON class_councils(scheduled_d
 CREATE INDEX IF NOT EXISTS idx_council_decisions_council ON council_decisions(council_id);
 CREATE INDEX IF NOT EXISTS idx_council_decisions_student ON council_decisions(student_id);
 
--- ── Triggers updated_at ──────────────────────────────────────
+-- â”€â”€ Triggers updated_at â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP TRIGGER IF EXISTS trg_second_chances_updated_at ON second_chances;
 CREATE TRIGGER trg_second_chances_updated_at
   BEFORE UPDATE ON second_chances
@@ -84,12 +84,12 @@ CREATE TRIGGER trg_class_councils_updated_at
   BEFORE UPDATE ON class_councils
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ── RLS: Habilitar ───────────────────────────────────────────
+-- â”€â”€ RLS: Habilitar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ALTER TABLE second_chances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE class_councils ENABLE ROW LEVEL SECURITY;
 ALTER TABLE council_decisions ENABLE ROW LEVEL SECURITY;
 
--- ── RLS: Políticas para second_chances ───────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para second_chances â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read second_chances" ON second_chances;
 CREATE POLICY "staff read second_chances" ON second_chances
   FOR SELECT USING (
@@ -111,7 +111,7 @@ CREATE POLICY "student read own second_chances" ON second_chances
     student_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
   );
 
--- ── RLS: Políticas para class_councils ───────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para class_councils â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read class_councils" ON class_councils;
 CREATE POLICY "staff read class_councils" ON class_councils
   FOR SELECT USING (
@@ -127,7 +127,7 @@ CREATE POLICY "staff write class_councils" ON class_councils
     auth_has_permission('grades.write')
   );
 
--- ── RLS: Políticas para council_decisions ────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para council_decisions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DROP POLICY IF EXISTS "staff read council_decisions" ON council_decisions;
 CREATE POLICY "staff read council_decisions" ON council_decisions
   FOR SELECT USING (
@@ -149,14 +149,14 @@ CREATE POLICY "student read own council_decisions" ON council_decisions
     student_id IN (SELECT id FROM students WHERE email = auth.jwt() ->> 'email')
   );
 
--- ── Adicionar tipo de avaliação melhorado ────────────────────
+-- â”€â”€ Adicionar tipo de avaliaÃ§Ã£o melhorado â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DO $$ BEGIN
   ALTER TABLE assignments ADD COLUMN IF NOT EXISTS evaluation_type TEXT
-    CHECK (evaluation_type IN ('prova','trabalho','projeto','apresentacao','pratica','oral','lição_de_casa','participacao','outro'));
+    CHECK (evaluation_type IN ('prova','trabalho','projeto','apresentacao','pratica','oral','liÃ§Ã£o_de_casa','participacao','outro'));
 EXCEPTION WHEN duplicate_column THEN NULL;
 END $$;
 
--- ── Função para buscar alunos elegíveis para segunda chamada ──
+-- â”€â”€ FunÃ§Ã£o para buscar alunos elegÃ­veis para segunda chamada â”€â”€
 CREATE OR REPLACE FUNCTION get_eligible_students_for_second_chance(
   p_class_id UUID,
   p_subject_id UUID,
@@ -220,7 +220,7 @@ BEGIN
 END;
 $ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- ── RLS: Políticas para funções RPC ──────────────────────────
+-- â”€â”€ RLS: PolÃ­ticas para funÃ§Ãµes RPC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 REVOKE ALL ON FUNCTION get_eligible_students_for_second_chance(UUID, UUID, INTEGER, INTEGER) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION get_eligible_students_for_second_chance(UUID, UUID, INTEGER, INTEGER) TO authenticated;
 

@@ -1,4 +1,4 @@
--- ┌ñÏ▒┘êÏ»┘ê┘é Ïº┘è┘å Ï»┌ñÏ▒Ï¿┘êÏºÏ¬ Ï│┌ñ┘å┘ê┘ç┌¢ Ïº┘ê┘ä┘è┘ç Whyktor GSV.
+﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - User Shell
 BEGIN;
 
 DO $$

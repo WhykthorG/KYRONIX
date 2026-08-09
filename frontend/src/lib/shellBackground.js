@@ -84,6 +84,57 @@ const MOBILE_BACKGROUND_ASSETS = [
   },
 ];
 
+const SOLID_BACKGROUND_ASSETS = [
+  {
+    id: 'solido:preto',
+    source: '#000000',
+    label: 'Preto',
+    color: '#000000',
+  },
+  {
+    id: 'solido:azul-noturno',
+    source: '#0f172a',
+    label: 'Azul Noturno',
+    color: '#0f172a',
+  },
+  {
+    id: 'solido:roxo-escuro',
+    source: '#2d1b4e',
+    label: 'Roxo Escuro',
+    color: '#2d1b4e',
+  },
+  {
+    id: 'solido:verde-floresta',
+    source: '#1a3c2a',
+    label: 'Verde Floresta',
+    color: '#1a3c2a',
+  },
+  {
+    id: 'solido:cinza-claro',
+    source: '#e5e5e5',
+    label: 'Cinza Claro',
+    color: '#e5e5e5',
+  },
+  {
+    id: 'solido:branco',
+    source: '#ffffff',
+    label: 'Branco',
+    color: '#ffffff',
+  },
+  {
+    id: 'solido:azul-claro',
+    source: '#93c5fd',
+    label: 'Azul Claro',
+    color: '#93c5fd',
+  },
+  {
+    id: 'solido:lavanda',
+    source: '#c4b5fd',
+    label: 'Lavanda',
+    color: '#c4b5fd',
+  },
+];
+
 export const SHELL_BACKGROUND_TYPES = Object.freeze([
   {
     id: 'animado',
@@ -95,13 +146,18 @@ export const SHELL_BACKGROUND_TYPES = Object.freeze([
     label: 'Estático',
     description: 'Plano de fundo fixo com imagens da pasta `src/assets/estatico`.',
   },
+  {
+    id: 'solido',
+    label: 'Sólido',
+    description: 'Plano de fundo com cor sólida pré-definida.',
+  },
 ]);
 
 function normalizeMode(mode) {
   if (mode === 'animated') return 'animado';
   if (mode === 'static') return 'estatico';
   if (mode === 'movel') return 'animado';
-  if (mode === 'animado' || mode === 'estatico') return mode;
+  if (mode === 'animado' || mode === 'estatico' || mode === 'solido') return mode;
   return 'animado';
 }
 
@@ -126,28 +182,32 @@ function getAssetBaseName(assetId) {
 
 function buildBackgroundAssets(items, type) {
   return items.map((item) => {
-    const extension = item.fileName.split('.').pop()?.toLowerCase() || '';
-    const assetType = type === 'animado' ? 'video' : 'image';
-    const mimeType = assetType === 'video'
-      ? (extension === 'mp4' ? 'video/mp4' : 'video/webm')
-      : (
-          extension === 'png' ? 'image/png'
-          : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
-          : extension === 'svg' ? 'image/svg+xml'
-          : 'image/webp'
-        );
+    const extension = type === 'solido' ? '' : item.fileName.split('.').pop()?.toLowerCase() || '';
+    const assetType = type === 'animado' ? 'video' : type === 'solido' ? 'solid' : 'image';
+    const mimeType = type === 'solido'
+      ? 'color/solid'
+      : assetType === 'video'
+        ? (extension === 'mp4' ? 'video/mp4' : 'video/webm')
+        : (
+            extension === 'png' ? 'image/png'
+            : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
+            : extension === 'svg' ? 'image/svg+xml'
+            : 'image/webp'
+          );
 
     return {
       id: item.id,
       type,
       label: item.label || humanizeFileName(item.fileName),
-      description: assetType === 'video'
+      description: type === 'animado'
         ? 'Vídeo da pasta `src/assets/video`.'
-        : 'Imagem da pasta `src/assets/estatico`.',
+        : type === 'solido'
+          ? 'Cor sólida pré-definida.'
+          : 'Imagem da pasta `src/assets/estatico`.',
       assetType,
       source: item.source,
       mimeType,
-      fileName: item.fileName,
+      fileName: item.fileName || '',
       extension,
     };
   });
@@ -156,6 +216,7 @@ function buildBackgroundAssets(items, type) {
 export const SHELL_BACKGROUND_ASSETS = Object.freeze({
   animado: buildBackgroundAssets(MOBILE_BACKGROUND_ASSETS, 'animado'),
   estatico: buildBackgroundAssets(STATIC_BACKGROUND_ASSETS, 'estatico'),
+  solido: buildBackgroundAssets(SOLID_BACKGROUND_ASSETS, 'solido'),
 });
 
 export const DEFAULT_SHELL_BACKGROUND_MODE = 'animado';
@@ -163,6 +224,7 @@ export const DEFAULT_SHELL_BACKGROUND_MODE = 'animado';
 export const DEFAULT_SHELL_BACKGROUND_ASSET_ID = (
   SHELL_BACKGROUND_ASSETS[DEFAULT_SHELL_BACKGROUND_MODE][0]?.id
   || SHELL_BACKGROUND_ASSETS.estatico[0]?.id
+  || SHELL_BACKGROUND_ASSETS.solido[0]?.id
   || null
 );
 

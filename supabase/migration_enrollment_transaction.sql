@@ -1,6 +1,6 @@
--- ðƒÐÇð¥ðÁð║Ðé ð┐ð¥ð╗ð¢ð¥ÐüÐéÐîÐÄ ÐÇð░ðÀÐÇð░ð▒ð¥Ðéð░ð¢ ðúð©ð║Ðéð¥ÐÇð¥ð╝ ðôðíðÆ.
+﻿﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - Matricula Transacional
 -- ============================================================
--- Milestone 1 — Matrícula transacional server-side
+-- Milestone 1  Matrcula transacional server-side
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION admin_create_enrollment_transaction(

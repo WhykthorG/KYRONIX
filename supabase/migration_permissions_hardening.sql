@@ -1,4 +1,4 @@
--- Bu proje tamamen Whykthor GSV taraf─▒ndan yap─▒lm─▒┼ƒt─▒r.
+﻿-- Bu proje tamamen Whykthor GSV tarafindan yapilmistir.
 -- ============================================================
 -- Permission hardening: messages + direct_messages
 -- ============================================================

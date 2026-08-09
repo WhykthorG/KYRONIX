@@ -1,5 +1,8 @@
 # Dependencias e build
 node_modules/
+.agents/
+.kilo/
+.mimocode/
 dist/
 coverage/
 .vite/
@@ -111,8 +114,15 @@ patch.txt
 
 # Diretórios de saída e planejamento local
 output/
+graphify-out/*
+memoria/*
 plano/
 plano2/
+graphify-out
+memoria
+agents/
+kilo/
+mimocode/
 
 TODO-zip.md
 clean_conflicts.js

@@ -1,4 +1,4 @@
--- P├Âr├Âjek ╔øm╔ø cua lat k╔ø╔øliw ╔ø Whykthor GSV.
+﻿﻿-- Projeto: Sistema de Gestao Escolar (Whykthor GSV) - RBAC
 -- ============================================================
 -- RBAC permission helpers for RLS-sensitive policies
 -- Mirrors the static permission matrix used by the application
@@ -6,6 +6,9 @@
 
 BEGIN;
 
+-- NOTA: auth_profile_type() e auth_permissions_for_profile() tambm so definidas em schema.sql.
+-- Estas definies usam CREATE OR REPLACE para compatibilidade standalone.
+-- A verso cannica est em schema.sql  atualize l em primeiro lugar.
 CREATE OR REPLACE FUNCTION auth_profile_type()
 RETURNS TEXT AS $$
   SELECT profile_type FROM user_profiles
@@ -54,7 +57,8 @@ RETURNS TEXT[] AS $$
       'academic_record.view',
       'submissions.read.all',
       'submissions.grade',
-      'direct_chat.use'
+      'direct_chat.use',
+      'schedules.respond'
     ]::TEXT[]
     WHEN 'secretario' THEN ARRAY[
       'dashboard.view',
@@ -83,7 +87,11 @@ RETURNS TEXT[] AS $$
       'settings.write',
       'audit.read',
       'events.write',
-      'direct_chat.use'
+      'direct_chat.use',
+      'courses.write',
+      'internships.write',
+      'laboratories.write',
+      'schedules.respond'
     ]::TEXT[]
     WHEN 'coordenador' THEN ARRAY[
       'dashboard.view',
@@ -126,7 +134,17 @@ RETURNS TEXT[] AS $$
       'events.write',
       'submissions.read.all',
       'submissions.grade',
-      'direct_chat.use'
+      'direct_chat.use',
+      'tcc.write',
+      'internship_companies.write',
+      'courses.write',
+      'internships.write',
+      'laboratories.write',
+      'schedules.manage',
+      'schedules.respond',
+      'schedules.audit',
+      'schedules.publish',
+      'schedules.view'
     ]::TEXT[]
     WHEN 'administrador' THEN ARRAY[
       'dashboard.view',
@@ -171,7 +189,17 @@ RETURNS TEXT[] AS $$
       'events.write',
       'submissions.read.all',
       'submissions.grade',
-      'direct_chat.use'
+      'direct_chat.use',
+      'tcc.write',
+      'internship_companies.write',
+      'courses.write',
+      'internships.write',
+      'laboratories.write',
+      'schedules.manage',
+      'schedules.respond',
+      'schedules.audit',
+      'schedules.publish',
+      'schedules.view'
     ]::TEXT[]
     ELSE ARRAY[]::TEXT[]
   END;
