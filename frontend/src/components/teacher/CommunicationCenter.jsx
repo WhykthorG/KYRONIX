@@ -16,20 +16,21 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { MessageApi, StudentApi } from '@/services/supabaseApi';
+import { createManagedMessage } from '@/lib/notificationsClient';
 import {
-  buildMessagePayload,
   getMessageRecipientLabel,
   MESSAGE_CHANNELS,
   MESSAGE_PRIORITIES,
   MESSAGE_RECIPIENT_TYPES,
   TEACHER_CENTER_RECIPIENT_OPTIONS,
+  normalizeMessagePayload,
 } from '@shared/contracts/messages';
 
 
 const EMPTY_FORM = {
   recipient_type: MESSAGE_RECIPIENT_TYPES.CLASS,
   recipient_ids: [],
-  class_id: '',
+  class_id: null,
   subject: '',
   content: '',
   priority: MESSAGE_PRIORITIES.NORMAL,
@@ -44,6 +45,7 @@ export default function CommunicationCenter({ classes, senderType = 'professor' 
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!authUser?.id) return;
@@ -101,15 +103,10 @@ export default function CommunicationCenter({ classes, senderType = 'professor' 
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
+    setSending(true);
 
     try {
-      const payload = buildMessagePayload({
-        formData,
-        sender: authUser,
-        senderType,
-      });
-
-
+      await createManagedMessage(normalizeMessagePayload(formData));
 
       toast.success('Mensagem enviada com sucesso!');
       setShowMessageDialog(false);
@@ -118,6 +115,8 @@ export default function CommunicationCenter({ classes, senderType = 'professor' 
     } catch (error) {
       toast.error(error.message || 'Erro ao enviar mensagem');
       console.error(error);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -321,7 +320,7 @@ export default function CommunicationCenter({ classes, senderType = 'professor' 
             {(formData.recipient_type === MESSAGE_RECIPIENT_TYPES.CLASS || formData.recipient_type === MESSAGE_RECIPIENT_TYPES.STUDENT) && (
               <div>
                 <Label>Selecione a Turma</Label>
-                <Select value={formData.class_id} onValueChange={(value) => setFormData({ ...formData, class_id: value })}>
+                  <Select value={formData.class_id} onValueChange={(value) => setFormData({ ...formData, class_id: value || null })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Escolha uma turma" />
                   </SelectTrigger>
@@ -414,9 +413,13 @@ export default function CommunicationCenter({ classes, senderType = 'professor' 
               <Button type="button" variant="outline" onClick={() => setShowMessageDialog(false)}>
                 Cancelar
               </Button>
-              <Button type="submit">
-                <Send className="w-4 h-4 mr-2" />
-                Enviar Mensagem
+              <Button type="submit" disabled={sending}>
+                {sending ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4 mr-2" />
+                )}
+                {sending ? 'Enviando...' : 'Enviar Mensagem'}
               </Button>
             </div>
           </form>

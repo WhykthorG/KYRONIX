@@ -59,7 +59,7 @@ export default async function handler(req, res) {
     const requester = await requirePermissionRequest(req, PERMISSIONS.USERS_MANAGE);
     const auditActor = getAuditActorFromRequester(requester);
 
-    const userId = typeof req.query?.userId === 'string' ? req.query.userId : '';
+    const userId = typeof req.params?.userId === 'string' ? req.params.userId : '';
     if (!userId) {
       return sendJson(res, 400, { error: 'userId e obrigatorio.' });
     }

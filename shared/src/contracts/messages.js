@@ -134,6 +134,28 @@ export function buildMessagePayload({
   };
 }
 
+export function normalizeMessagePayload(formData) {
+  const recipientType = normalizeMessageRecipientType(formData?.recipient_type);
+  const recipientIds = Array.isArray(formData?.recipient_ids)
+    ? formData.recipient_ids.filter((id) => typeof id === 'string' && id.trim().length > 0)
+    : [];
+  const classId = typeof formData?.class_id === 'string' && formData.class_id.trim()
+    ? formData.class_id.trim()
+    : null;
+  const channels = normalizeMessageChannels(formData?.channels);
+
+  return {
+    recipient_type: recipientType || MESSAGE_RECIPIENT_TYPES.CLASS,
+    recipient_ids: recipientIds,
+    class_id: classId,
+    subject: typeof formData?.subject === 'string' ? formData.subject.trim() : '',
+    content: typeof formData?.content === 'string' ? formData.content.trim() : '',
+    priority: typeof formData?.priority === 'string' ? formData.priority : MESSAGE_PRIORITIES.NORMAL,
+    category: typeof formData?.category === 'string' ? formData.category.trim() : 'comunicado',
+    channels,
+  };
+}
+
 export function filterMessagesForStudent(messages, studentRecord) {
   if (!studentRecord) return [];
 

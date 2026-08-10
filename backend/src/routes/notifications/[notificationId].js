@@ -22,8 +22,8 @@ export default async function handler(req, res) {
 
     const requester = await requireAuthenticatedRequest(req);
     const notificationClient = createRequestScopedClient(req);
-    const notificationId = typeof req.query?.notificationId === 'string'
-      ? req.query.notificationId
+    const notificationId = typeof req.params?.notificationId === 'string'
+      ? req.params.notificationId
       : '';
 
     if (!notificationId) {

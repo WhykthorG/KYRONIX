@@ -26,6 +26,7 @@ import {
 import { getNotificationPresentation } from '@shared/contracts/notifications';
 import { getWindowPreviewSnapshot, requestWindowPreviewCapture } from '@/components/desktop/Window';
 import { useNow } from '@/hooks/useNow';
+import i18n from '@/i18n';
 
 const TASKBAR_HEIGHT = 48;
 const PREVIEW_WIDTH = 280;

@@ -29,13 +29,13 @@ import { usePermissions } from '@/components/hooks/usePermissions';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
 import {
-  buildMessagePayload,
   filterMessagesForStudent,
   getMessageRecipientLabel,
   MESSAGE_RECIPIENT_TYPES,
   MESSAGE_STATUSES,
   normalizeMessageStatus,
   STAFF_MESSAGE_RECIPIENT_OPTIONS,
+  normalizeMessagePayload,
 } from '@shared/contracts/messages';
 import {
   canCreateOwnClassMessages,
@@ -47,7 +47,7 @@ import { useGlobalSearchNavigation } from '@/hooks/useGlobalSearchNavigation';
 const EMPTY_FORM = {
   channels: ['app'],
   recipient_type: MESSAGE_RECIPIENT_TYPES.ALL,
-  class_id: '',
+  class_id: null,
   subject: '',
   content: '',
   category: 'comunicado',
@@ -157,18 +157,7 @@ export default function Messages({ globalSearch }) {
       return;
     }
 
-    try {
-      const payload = buildMessagePayload({
-        formData,
-        sender: user,
-        senderType: isStudent ? 'aluno' : profileType,
-        studentContext: isStudent ? student : null,
-      });
-
-      createMutation.mutate(payload);
-    } catch (error) {
-      toast.error(error.message || 'Não foi possível enviar o comunicado.');
-    }
+    createMutation.mutate(normalizeMessagePayload(formData));
   };
 
   const handleChannelToggle = (channel) => {
@@ -270,7 +259,7 @@ export default function Messages({ globalSearch }) {
             recipient_type: canCreateClassMessage || isStudent
               ? MESSAGE_RECIPIENT_TYPES.CLASS
               : MESSAGE_RECIPIENT_TYPES.ALL,
-            class_id: canCreateClassMessage || isStudent ? student?.current_class_id || '' : '',
+            class_id: canCreateClassMessage || isStudent ? student?.current_class_id || null : null,
           });
           setShowForm(true);
         } : undefined}
@@ -459,7 +448,7 @@ export default function Messages({ globalSearch }) {
                     onValueChange={(value) => setFormData({
                       ...formData,
                       recipient_type: value,
-                      class_id: value === MESSAGE_RECIPIENT_TYPES.CLASS ? formData.class_id : '',
+                      class_id: value === MESSAGE_RECIPIENT_TYPES.CLASS ? formData.class_id : null,
                     })}
                   >
                     <SelectTrigger>
@@ -478,7 +467,7 @@ export default function Messages({ globalSearch }) {
                   <Label>Turma</Label>
                   <Select
                     value={formData.class_id || (isStudent ? student?.current_class_id || '' : '')}
-                    onValueChange={(value) => setFormData({ ...formData, class_id: value })}
+                    onValueChange={(value) => setFormData({ ...formData, class_id: value || null })}
                     disabled={isStudent}
                   >
                     <SelectTrigger>
